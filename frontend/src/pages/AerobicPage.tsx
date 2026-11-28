@@ -9,12 +9,14 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { aerobicSummary, toAerobicEntries, type AerobicEntry } from '../lib/aerobic'
 import { formatMonthName, formatShortDate, formatWeekday, todayIso } from '../lib/dates'
 import { ACTIVITY_LABELS } from '../lib/labels'
+import { staggerDelay } from '../lib/motion'
 
 export function AerobicPage() {
   const { modal } = App.useApp()
   const [entries, setEntries] = useState<AerobicEntry[]>([])
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  const [loaded, setLoaded] = useState(false)
 
   const reload = useCallback(async () => {
     try {
@@ -22,6 +24,8 @@ export function AerobicPage() {
       setError(null)
     } catch (err) {
       setError(err)
+    } finally {
+      setLoaded(true)
     }
   }, [])
 
@@ -68,8 +72,8 @@ export function AerobicPage() {
         </Button>
       </header>
       <ErrorMessage error={error} />
-      <div className="stack">
-        <AerobicWeeksCard entries={entries} today={today} />
+      <div className="stack m-still">
+        <AerobicWeeksCard entries={entries} today={today} ready={loaded} />
         {entries.length === 0 ? (
           <div className="empty">No aerobic logged yet.</div>
         ) : (
@@ -80,8 +84,12 @@ export function AerobicPage() {
               <span>Min</span>
               <span />
             </div>
-            {entries.map((entry) => (
-              <article key={entry.id} className="aerobic-row">
+            {entries.map((entry, index) => (
+              <article
+                key={entry.id}
+                className="aerobic-row m-rise m-hover-row"
+                style={{ animationDelay: `${staggerDelay(index, { baseMs: 220, stepMs: 40, maxMs: 700 })}ms` }}
+              >
                 <span>
                   <span className="workout-day">{formatShortDate(entry.date)}</span>
                   <br />

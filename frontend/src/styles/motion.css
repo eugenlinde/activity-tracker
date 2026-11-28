@@ -1,0 +1,87 @@
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-pop: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes m-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes m-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes m-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes m-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes m-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes m-ring {
+  0% { box-shadow: 0 0 0 0 rgba(168, 185, 163, 0.4); }
+  70%, 100% { box-shadow: 0 0 0 9px rgba(168, 185, 163, 0); }
+}
+@keyframes m-halo {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+
+.content > * { animation: m-rise 0.5s var(--ease-out) backwards; }
+.content > *:nth-child(2) { animation-delay: 0.06s; }
+.content > *:nth-child(3) { animation-delay: 0.12s; }
+.content > *:nth-child(n + 4) { animation-delay: 0.18s; }
+
+.m-stagger,
+.m-still { animation: none !important; }
+.m-stagger > * { animation: m-rise 0.55s var(--ease-out) backwards; }
+.m-stagger > *:nth-child(1) { animation-delay: 0.08s; }
+.m-stagger > *:nth-child(2) { animation-delay: 0.16s; }
+.m-stagger > *:nth-child(3) { animation-delay: 0.24s; }
+.m-stagger > *:nth-child(n + 4) { animation-delay: 0.32s; }
+
+.m-rise { animation: m-rise 0.45s var(--ease-out) backwards; }
+.m-fade { animation: m-fade 0.5s ease backwards; }
+.m-pop { animation: m-pop 0.4s var(--ease-pop) backwards; }
+.m-wipe { animation: m-wipe 1.2s cubic-bezier(0.45, 0, 0.2, 1) 0.25s backwards; }
+.m-grow { transform-box: fill-box; transform-origin: 50% 100%; animation: m-grow 0.6s var(--ease-out) backwards; }
+.m-halo { transform-box: fill-box; transform-origin: center; animation: m-halo 2.6s ease-out 1.6s infinite backwards; }
+.m-ring { animation: m-ring 3s ease-out 1.2s infinite; }
+
+.panel { transition: border-color 0.2s; }
+.m-hover-row { transition: border-color 0.18s, background-color 0.18s, transform 0.18s; }
+.m-hover-cell { transition: border-color 0.15s, background-color 0.15s, transform 0.12s; }
+.m-hover-cell:active { transform: scale(0.96); }
+
+@media (hover: hover) {
+  .panel:hover { border-color: var(--border); }
+  .m-hover-row:hover { border-color: #3a414b; background-color: #1f242b; transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content > *,
+  .m-stagger > *,
+  .m-rise,
+  .m-fade,
+  .m-pop,
+  .m-wipe,
+  .m-grow,
+  .m-halo,
+  .m-ring {
+    animation: none !important;
+  }
+  .panel,
+  .m-hover-row,
+  .m-hover-cell {
+    transition: none !important;
+  }
+  .m-hover-row:hover,
+  .m-hover-cell:active {
+    transform: none;
+  }
+}

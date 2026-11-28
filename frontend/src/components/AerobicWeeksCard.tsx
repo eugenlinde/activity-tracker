@@ -77,7 +77,7 @@ export function AerobicWeeksCard({ entries, today, ready }: Props) {
               )}
               {ready && (
                 <text
-                  className="m-fade"
+                  className="m-fade aerobic-value"
                   style={{ animationDelay: `${barDelay + 350}ms` }}
                   x={bar.centerX}
                   y={bar.valueY}
@@ -88,7 +88,14 @@ export function AerobicWeeksCard({ entries, today, ready }: Props) {
                   {bar.minutes}
                 </text>
               )}
-              <text x={bar.centerX} y={AEROBIC_CHART.labelY} textAnchor="middle" fontSize="11" fill={palette.muted}>
+              <text
+                className="aerobic-date"
+                x={bar.centerX}
+                y={AEROBIC_CHART.labelY}
+                textAnchor="middle"
+                fontSize="11"
+                fill={palette.muted}
+              >
                 {formatShortDate(bar.monday)}
               </text>
             </g>

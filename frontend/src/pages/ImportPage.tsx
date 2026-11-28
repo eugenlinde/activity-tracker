@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent, type DragEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Alert, Button, Checkbox, Input, Select, Steps, Tag } from 'antd'
-import { InboxOutlined } from '@ant-design/icons'
+import { CheckOutlined, FileTextOutlined, InboxOutlined } from '@ant-design/icons'
+import '../styles/import.css'
 import { importsApi } from '../api/imports'
 import type { ImportPreview, ImportResult } from '../api/types'
 import { ErrorMessage } from '../components/ErrorMessage'
@@ -16,7 +17,10 @@ import {
   type ImportSelection,
 } from '../lib/importing'
 
-type Stage = 'upload' | 'review' | 'done'
+import { staggerDelay } from '../lib/motion'
+import { remainingReadingMs, SKELETON_ROWS } from '../lib/importReading'
+
+type Stage = 'upload' | 'reading' | 'review' | 'done'
 
 const STAGES: Stage[] = ['upload', 'review', 'done']
 
@@ -46,17 +50,31 @@ export function ImportPage() {
   const [dragging, setDragging] = useState(false)
 
   async function read(file: File, year?: number) {
+    const fromUpload = stage === 'upload'
+    const startedAt = Date.now()
     setError(null)
     setBusy(true)
+    if (fromUpload) {
+      setFileName(file.name)
+      setStage('reading')
+    }
+    async function waitMinimum() {
+      if (!fromUpload) return
+      const remaining = remainingReadingMs(startedAt, Date.now())
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining))
+    }
     try {
       const read = await importsApi.preview(file, year)
+      await waitMinimum()
       setFile(file)
       setFileName(file.name)
       setPreview(read)
       setSelection(initialSelection(read))
       setStage('review')
     } catch (err) {
+      await waitMinimum()
       setError(err)
+      if (fromUpload) setStage('upload')
     } finally {
       setBusy(false)
     }
@@ -130,7 +148,7 @@ export function ImportPage() {
       </header>
       <Steps
         size="small"
-        current={STAGES.indexOf(stage)}
+        current={stage === 'reading' ? 1 : STAGES.indexOf(stage)}
         items={[{ title: 'Upload' }, { title: 'Review' }, { title: 'Done' }]}
       />
       <ErrorMessage error={error} />
@@ -138,7 +156,11 @@ export function ImportPage() {
       {stage === 'upload' && (
         <section className="panel">
           <label
-            className={dragging ? 'import-drop import-drop-active' : 'import-drop'}
+            className={
+              dragging
+                ? 'import-drop import-drop-active import-drop-zone import-drop-zone-active'
+                : 'import-drop import-drop-zone'
+            }
             onDragOver={(e) => {
               e.preventDefault()
               setDragging(true)
@@ -147,14 +169,41 @@ export function ImportPage() {
             onDrop={onDrop}
           >
             <InboxOutlined aria-hidden="true" style={{ fontSize: 32 }} />
-            <strong>{busy ? 'Reading the file…' : 'Drop a CSV file here, or click to choose'}</strong>
+            <strong>Drop a CSV file here, or click to choose</strong>
             <span className="muted">.csv · a training plan with weeks side by side, or body weight and daily steps by date</span>
-            <input type="file" accept=".csv,text/csv" onChange={onChoose} disabled={busy} hidden />
+            <input type="file" accept=".csv,text/csv" onChange={onChoose} hidden />
           </label>
           <p className="muted">
             To be read, the file's content is sent to an AI service (OpenRouter). Nothing is saved until you
             confirm on the next step. In Excel: File → Save As → CSV.
           </p>
+        </section>
+      )}
+
+      {stage === 'reading' && (
+        <section className="panel" aria-live="polite">
+          <div className="import-reading-line">
+            <FileTextOutlined aria-hidden="true" />
+            <span className="import-reading-name">{fileName}</span>
+            <span className="import-reading-text">Reading the file…</span>
+          </div>
+          <div className="import-skeleton" aria-hidden="true">
+            {SKELETON_ROWS.map(([first, second], index) => (
+              <div
+                className="import-skeleton-row"
+                key={index}
+                style={{
+                  animationDelay: `${staggerDelay(index, { baseMs: 200, stepMs: 240, maxMs: 1400 })}ms`,
+                }}
+              >
+                <div className="import-skeleton-square" />
+                <div className="import-skeleton-bar import-skeleton-bar-fixed" />
+                <div className="import-skeleton-bar" style={{ width: `${first}%` }} />
+                <div className="import-skeleton-bar" style={{ width: `${second}%` }} />
+              </div>
+            ))}
+            <div className="import-scan" />
+          </div>
         </section>
       )}
 
@@ -239,7 +288,11 @@ export function ImportPage() {
               </div>
               <div className="stack">
                 {preview.workouts.map((workout, index) => (
-                  <div className="import-workout" key={index}>
+                  <div
+                    className="import-workout m-rise"
+                    key={index}
+                    style={{ animationDelay: `${staggerDelay(index, { baseMs: 100, stepMs: 45, maxMs: 600 })}ms` }}
+                  >
                     <div className="row">
                       <Checkbox
                         checked={selection.workouts[index].include}
@@ -373,6 +426,9 @@ export function ImportPage() {
 
       {stage === 'done' && result && (
         <section className="panel">
+          <div className="import-check m-pop" style={{ animationDelay: '0.15s' }} aria-hidden="true">
+            <CheckOutlined />
+          </div>
           <div className="panel-head">
             <h2>Imported</h2>
           </div>

@@ -6,7 +6,12 @@ import { useAuth } from '../auth/AuthContext'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Field } from '../components/Field'
 
+import { loginGridCells } from '../lib/loginGrid'
+import '../styles/login.css'
+
 type Mode = 'login' | 'signup'
+
+const GRID_CELLS = loginGridCells()
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -21,6 +26,7 @@ export function LoginPage() {
   const [lastName, setLastName] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  const [failures, setFailures] = useState(0)
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -35,31 +41,59 @@ export function LoginPage() {
       navigate(from, { replace: true })
     } catch (err) {
       setError(err)
+      setFailures((n) => n + 1)
     } finally {
       setBusy(false)
     }
   }
 
+  const formClass =
+    'login-form' + (failures > 0 ? (failures % 2 === 1 ? ' login-shake-a' : ' login-shake-b') : '')
+
   return (
-    <div className="centered">
-      <form className="panel form auth-card" onSubmit={onSubmit}>
+    <div className="login-page">
+      <div className="login-visual">
+        <div className="login-grid" aria-hidden="true">
+          {GRID_CELLS.map((c) => (
+            <div key={c.week * 7 + c.day} className="login-cell" style={{ animationDelay: c.enterDelayMs + 'ms' }}>
+              <div className="login-cell-glow" style={{ background: c.color, animationDelay: c.glowDelayMs + 'ms' }} />
+            </div>
+          ))}
+        </div>
+        <div className="login-tagline">
+          <h2>Your training, quietly kept.</h2>
+          <div className="login-tagline-sub">
+            Workouts, aerobic, diet and body metrics in one log — seen only by the people you choose.
+          </div>
+        </div>
+      </div>
+      <div className="login-main">
+      <form className={formClass} onSubmit={onSubmit}>
         <div className="logo" style={{ padding: 0 }}>
           <span className="logo-dot" />
           tracker
         </div>
-        <h1>{mode === 'login' ? 'Log in' : 'Sign up'}</h1>
+        <div>
+          <h1 className="login-title">{mode === 'login' ? 'Sign in' : 'Create account'}</h1>
+          <div className="login-subtitle">
+            {mode === 'login'
+              ? 'Pick up where you left off.'
+              : 'Takes a minute. Your log stays private until you share it.'}
+          </div>
+        </div>
         {mode === 'signup' && (
           <div className="form-grid">
             <Field label="First name">
-              <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} required minLength={2} />
+              <Input size="large" value={firstName} onChange={(e) => setFirstName(e.target.value)} required minLength={2} />
             </Field>
             <Field label="Last name">
-              <Input value={lastName} onChange={(e) => setLastName(e.target.value)} required minLength={2} />
+              <Input size="large" value={lastName} onChange={(e) => setLastName(e.target.value)} required minLength={2} />
             </Field>
           </div>
         )}
         <Field label="Email">
           <Input
+            size="large"
             type="email"
             autoComplete="email"
             value={email}
@@ -69,6 +103,7 @@ export function LoginPage() {
         </Field>
         <Field label="Password">
           <Input.Password
+            size="large"
             autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -76,14 +111,22 @@ export function LoginPage() {
             minLength={mode === 'signup' ? 8 : undefined}
           />
         </Field>
-        <ErrorMessage error={error} />
-        <Button type="primary" htmlType="submit" loading={busy} block>
-          {mode === 'login' ? 'Log in' : 'Create account'}
+        {error != null && (
+          <div className="login-error">
+            <ErrorMessage error={error} />
+          </div>
+        )}
+        <Button type="primary" htmlType="submit" loading={busy} size="large" block>
+          {mode === 'login' ? 'Sign in' : 'Create account'}
         </Button>
-        <Button type="link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
-          {mode === 'login' ? 'Need an account? Sign up' : 'Have an account? Log in'}
-        </Button>
+        <div className="login-switch">
+          {mode === 'login' ? 'No account yet? ' : 'Already registered? '}
+          <Button type="link" htmlType="button" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
+            {mode === 'login' ? 'Create one' : 'Sign in'}
+          </Button>
+        </div>
       </form>
+      </div>
     </div>
   )
 }

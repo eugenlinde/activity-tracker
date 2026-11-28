@@ -7,6 +7,7 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { Field } from '../components/Field'
 import { formatDateTime } from '../lib/datetime'
 import { garminStatusText } from '../lib/garmin'
+import { staggerDelay } from '../lib/motion'
 
 export function GarminPage() {
   const [status, setStatus] = useState<GarminStatusResponse | null>(null)
@@ -71,12 +72,14 @@ export function GarminPage() {
         </div>
         {status === null ? null : status.connected ? (
           <div className="stack">
-            <p>
+            <p className="m-rise" style={{ animationDelay: `${staggerDelay(0, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}>
               Garmin key added on{' '}
               {status.connectedAt ? formatDateTime(status.connectedAt) : ''}.
             </p>
-            <p>{garminStatusText(status, formatDateTime)}</p>
-            <div>
+            <p className="m-rise" style={{ animationDelay: `${staggerDelay(1, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}>
+              {garminStatusText(status, formatDateTime)}
+            </p>
+            <div className="m-rise" style={{ animationDelay: `${staggerDelay(2, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}>
               <Popconfirm
                 title="Remove the Garmin key? Steps already fetched stay."
                 okText="Remove"

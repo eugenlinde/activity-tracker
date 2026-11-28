@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { App, Avatar, Button, Input } from 'antd'
+import { App, Button, Input } from 'antd'
 import { PlusOutlined, RightOutlined } from '@ant-design/icons'
 import { sharesApi } from '../api/shares'
 import type { ShareResponse } from '../api/types'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Field } from '../components/Field'
-import { palette } from '../theme'
+import { staggerDelay } from '../lib/motion'
+import '../styles/people.css'
 
 function initialOf(email: string): string {
   return email.charAt(0).toUpperCase()
@@ -104,10 +105,18 @@ export function SharesPage() {
           <div className="empty">Nobody can see your log right now.</div>
         ) : (
           <div className="stack">
-            {given.map((s) => (
-              <div key={s.id} className="person">
-                <Avatar style={{ background: palette.sage, color: palette.ground }}>{initialOf(s.email)}</Avatar>
-                <span className="person-name">{s.email}</span>
+            {given.map((s, index) => (
+              <div
+                key={s.id}
+                className="person m-rise m-hover-row"
+                style={{ animationDelay: `${staggerDelay(index, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}
+              >
+                <div className="person-id">
+                  <span className="person-avatar person-avatar-given" aria-hidden="true">
+                    {initialOf(s.email)}
+                  </span>
+                  <span className="person-name">{s.email}</span>
+                </div>
                 <Button danger onClick={() => revoke(s)}>
                   Revoke
                 </Button>
@@ -128,10 +137,18 @@ export function SharesPage() {
           <div className="empty">Nobody has shared a log with you.</div>
         ) : (
           <div className="stack">
-            {received.map((s) => (
-              <div key={s.id} className="person">
-                <Avatar style={{ background: palette.blue, color: palette.ground }}>{initialOf(s.email)}</Avatar>
-                <span className="person-name">{s.email}</span>
+            {received.map((s, index) => (
+              <div
+                key={s.id}
+                className="person m-rise m-hover-row"
+                style={{ animationDelay: `${staggerDelay(index, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}
+              >
+                <div className="person-id">
+                  <span className="person-avatar person-avatar-received" aria-hidden="true">
+                    {initialOf(s.email)}
+                  </span>
+                  <span className="person-name">{s.email}</span>
+                </div>
                 <Button
                   icon={<RightOutlined />}
                   iconPlacement="end"

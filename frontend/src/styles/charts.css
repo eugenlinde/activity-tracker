@@ -1,0 +1,36 @@
+.chart-stack {
+  display: grid;
+}
+
+.chart-stack > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  display: block;
+  min-width: 0;
+}
+
+.chart-dot {
+  transition: fill 0.15s ease;
+}
+
+.chart-bar {
+  transition: filter 0.15s ease;
+}
+
+@media (hover: hover) {
+  .chart-dot:hover {
+    fill: var(--sage);
+  }
+
+  .chart-bar:hover {
+    filter: brightness(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-dot,
+  .chart-bar {
+    transition: none;
+  }
+}

@@ -8,6 +8,13 @@
   }
 }
 
+@media (max-width: 760px) {
+  .aerobic-value,
+  .aerobic-date {
+    font-size: 18px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aerobic-bar {
     transition: none;

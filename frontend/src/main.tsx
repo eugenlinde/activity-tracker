@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App as AntApp, ConfigProvider } from 'antd'
 import '@fontsource-variable/manrope'
+import './index.css'
+import './styles/motion.css'
 import App from './App'
 import { AuthProvider } from './auth/AuthContext'
 import { sendClientError } from './api/clientErrors'
@@ -10,7 +12,6 @@ import { tokenStore } from './api/client'
 import { createClientErrorReporter, routePatternOf } from './lib/clientErrors'
 import { ROUTE_PATTERNS } from './lib/routes'
 import { appTheme } from './theme'
-import './index.css'
 
 const reportClientError = createClientErrorReporter(sendClientError, () => !!tokenStore.get())
 const currentRoute = () => routePatternOf(window.location.pathname, ROUTE_PATTERNS)

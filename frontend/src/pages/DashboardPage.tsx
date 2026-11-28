@@ -12,7 +12,7 @@ export function DashboardPage() {
           <h1>Overview</h1>
         </div>
       </header>
-      <div className="dashboard-grid">
+      <div className="dashboard-grid m-stagger">
         <WeightCard />
         <StepsCard />
         <CalendarCard />

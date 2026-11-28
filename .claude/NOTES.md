@@ -931,7 +931,8 @@ maps onto this project. Nothing decided yet. Proposals given:
   (opacity 0) for seconds. Not a defect of the app; a second look
   after a screenshot shows them.
 - Found on the way, older than tonight: the aerobic chart's numbers and
-  dates are about 6px on a phone. Issue 133.
+  dates are about 6px on a phone. Issue 133, built by the factory
+  (pull request 134), looked at on a 360px screen, merged.
 - Not verified: nobody has looked at production or staging in a real
   browser with real data; reduced-motion was read in the CSS, not
   tried with the system setting.

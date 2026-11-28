@@ -18,6 +18,39 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 .nav a.on{color:#E6E8EB;background:#22272E}
 .burger{display:none;font:inherit;background:transparent;border:1px solid #2E343D;border-radius:8px;color:#E6E8EB;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .burger:hover{background:#22272E}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes grow2{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(168,185,163,.4)}70%,100%{box-shadow:0 0 0 9px rgba(168,185,163,0)}}
+@keyframes halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}
+main > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards}
+main > *:nth-child(2){animation-delay:.06s}
+main > *:nth-child(3){animation-delay:.12s}
+main > *:nth-child(n+4){animation-delay:.18s}
+.cards,.still{animation:none !important}
+.cards > *{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards;transition:border-color .2s}
+.cards > *:nth-child(1){animation-delay:.08s}
+.cards > *:nth-child(2){animation-delay:.16s}
+.cards > *:nth-child(3){animation-delay:.24s}
+.cards > *:nth-child(n+4){animation-delay:.32s}
+.cards > section:hover{border-color:#2E343D}
+.rise{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+.fadein{animation:fade .5s ease backwards}
+.pop{animation:pop .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.wipe{animation:wipe 1.2s cubic-bezier(.45,0,.2,1) .25s backwards}
+.bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.7,.2,1) backwards}
+.bar.alt{animation-name:grow2}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out 1.6s infinite backwards}
+.ring{animation:ring 3s ease-out 1.2s infinite}
+.overlay{animation:fade .2s ease backwards !important}
+.dialog{animation:rise .3s cubic-bezier(.2,.7,.2,1) backwards}
+.navuser a{display:inline-flex;padding:0;min-height:44px;font-size:13px;font-weight:400;flex:0 0 auto}
+.navuser a:hover{background:transparent}
+.navlinks.open ~ .navuser{display:block;padding:0 14px 8px !important;margin-top:0 !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 @media (max-width: 760px){
   .nav{flex:1 1 100% !important;padding:8px 16px !important;border-right:0 !important;border-bottom:1px solid #22272E}
   .nav .logo{padding:0 !important}
@@ -42,6 +75,8 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 .st{font:inherit;font-weight:500;font-size:14px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #2E343D;background:#181C22;color:#E6E8EB;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}
 .st:hover{background:#22272E}
 .st.on{border-color:#E6E8EB;background:#22272E}
+.day,.st{transition:border-color .15s,background .15s,transform .12s}
+.day:active{transform:scale(.96)}
 </style>
 </helmet>
 <div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #15181D; color: #E6E8EB; font-family: Manrope, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
@@ -68,7 +103,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
   </div>
   <div class="navuser" style="margin-top: auto; padding: 14px; color: #8E97A3; font-size: 13px; line-height: 1.4">
     <div style="color: #E6E8EB; font-weight: 500">Eugen L.</div>
-    <div>Signed in</div>
+    <a href="Login.dc.html">Sign out</a>
   </div>
 </nav>
 
@@ -88,7 +123,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
     </div>
   </header>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px">
+  <div class="cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px">
     <sc-for list="{{charts}}" as="ch" hint-placeholder-count="3">
       <section style="background: #1B1F25; border: 1px solid #22272E; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
@@ -99,16 +134,20 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
           <span style="font-family: Manrope, system-ui, sans-serif; font-size: 34px; font-weight: 300; line-height: 1">{{ch.now}}<span style="font-size: 16px; color: #8E97A3; margin-left: 3px">{{ch.unit}}</span></span>
           <span style="font-size: 13px; color: {{ch.deltaColor}}">{{ch.delta}}</span>
         </div>
-        <svg viewBox="0 0 300 110" style="width: 100%; height: auto; display: block" role="img" aria-label="{{ch.aria}}">
+        <div style="display: grid">
+        <svg viewBox="0 0 300 110" style="grid-area: 1 / 1; width: 100%; height: auto; display: block" role="img" aria-label="{{ch.aria}}">
           <line x1="4" y1="20" x2="296" y2="20" stroke="#22272E" stroke-width="1"></line>
           <line x1="4" y1="55" x2="296" y2="55" stroke="#22272E" stroke-width="1"></line>
           <line x1="4" y1="90" x2="296" y2="90" stroke="#22272E" stroke-width="1"></line>
-          <path d="{{ch.area}}" fill="{{ch.color}}" fill-opacity="0.08"></path>
-          <polyline points="{{ch.pts}}" fill="none" stroke="{{ch.color}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
-          <circle cx="{{ch.lastX}}" cy="{{ch.lastY}}" r="3.5" fill="#15181D" stroke="{{ch.color}}" stroke-width="2"></circle>
           <text x="4" y="106" fill="#8E97A3" font-size="10" font-family="Manrope, sans-serif">30 Jul</text>
           <text x="296" y="106" fill="#8E97A3" font-size="10" font-family="Manrope, sans-serif" text-anchor="end">22 Oct</text>
         </svg>
+        <svg class="wipe" viewBox="0 0 300 110" style="grid-area: 1 / 1; width: 100%; height: auto; display: block" aria-hidden="true">
+          <path d="{{ch.area}}" fill="{{ch.color}}" fill-opacity="0.08"></path>
+          <polyline points="{{ch.pts}}" fill="none" stroke="{{ch.color}}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <circle cx="{{ch.lastX}}" cy="{{ch.lastY}}" r="3.5" fill="#15181D" stroke="{{ch.color}}" stroke-width="2"></circle>
+        </svg>
+        </div>
       </section>
     </sc-for>
   </div>
@@ -133,7 +172,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
             <button type="button" class="day {{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.aria}}">
               <span style="font-size: 13px; font-weight: 500">{{c.num}}</span>
               <sc-if value="{{c.hasStatus}}" hint-placeholder-val="{{true}}">
-                <span style="width: 22px; height: 22px; border-radius: 6px; background: {{c.color}}; color: #15181D; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{c.letter}}</span>
+                <span class="pop" style="animation-delay: {{c.delay}}; width: 22px; height: 22px; border-radius: 6px; background: {{c.color}}; color: #15181D; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{c.letter}}</span>
               </sc-if>
               <sc-if value="{{c.hasNote}}" hint-placeholder-val="{{false}}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8E97A3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
@@ -154,8 +193,8 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
   </div>
 
   <sc-if value="{{modalOpen}}" hint-placeholder-val="{{false}}">
-    <div style="position: fixed; inset: 0; background: rgba(21, 24, 29, 0.74); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; box-sizing: border-box">
-      <div role="dialog" aria-modal="true" aria-label="Log diet for the day" style="width: 100%; max-width: 440px; background: #1B1F25; border: 1px solid #2E343D; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+    <div class="overlay" style="position: fixed; inset: 0; background: rgba(21, 24, 29, 0.74); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; box-sizing: border-box">
+      <div class="dialog" role="dialog" aria-modal="true" aria-label="Log diet for the day" style="width: 100%; max-width: 440px; background: #1B1F25; border: 1px solid #2E343D; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
           <div>
             <div style="font-size: 13px; color: #8E97A3">How did you eat on</div>
@@ -187,6 +226,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    this._born = Date.now();
     this.state = {
       selected: 22,
       modalOpen: false,
@@ -214,6 +254,7 @@ class Component extends DCLogic {
     const sel = this.state.selected;
     const lead = 3; // 1 Oct 2026 is a Thursday → Mon-first offset 3
     const cells = [];
+    const settled = Date.now() - this._born > 1500;
     for (let i = 0; i < lead; i++) cells.push({ blank: true, isDay: false });
     for (let d = 1; d <= 31; d++) {
       const e = entries[d];
@@ -223,6 +264,7 @@ class Component extends DCLogic {
         cls: (d === sel ? 'sel ' : '') + (future ? 'future' : ''),
         hasStatus: !!e, color: e ? meta[e.s].color : '', label: e ? meta[e.s].label : '', letter: e ? meta[e.s].letter : '',
         hasNote: !!(e && e.note),
+        delay: settled ? '0ms' : (300 + d * 14) + 'ms',
         aria: d + ' October' + (e ? ', ' + meta[e.s].label : ''),
         pick: () => { if (!future) this.setState({ selected: d, modalOpen: true }); }
       });

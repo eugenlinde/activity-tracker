@@ -891,3 +891,16 @@ maps onto this project. Nothing decided yet. Proposals given:
   permission check refused it and the developer was asked again. A
   rebuilt pull request needs its own "ok".
 
+
+## 2026-11-29 — Design motion layer: issues for the factory
+
+- The developer shared the newer Design canvas (9 boards: login board
+  new, a motion layer on all pages, a "reading the file" stage in
+  import). Copied to `docs/design/prototype/` with neutral sample data.
+- The app already has the prototype's static look (colours, Manrope,
+  layout). What is missing: entrance animations, chart animations,
+  hover effects, the login page's two-column look, the import reading
+  stage.
+- Split into small issues (foundation first, then one per page, each
+  with its own CSS file); decisions in DECISIONS. The builder approves
+  specs, the developer merges.

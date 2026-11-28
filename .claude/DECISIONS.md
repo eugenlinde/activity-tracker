@@ -1782,3 +1782,35 @@ validation errors to the server's log, which can carry a value a user
 typed. Left as is until the developer decides, because the issue text
 points to that log for the message.
 
+
+## 2026-11-29 — Motion layer of the design: no new library, plain CSS (builder's call; scope is the developer's)
+
+**Decided by the developer:** build the newer prototype (page-load
+animations, chart animations, hover effects on rows and cells, the new
+login page) through the factory as small issues, in order; every page
+stays usable on a phone; the builder acts as project manager, writes the
+issues, answers the spec agent and approves specs; the developer merges.
+
+**Builder's calls:**
+
+- No animation library (Motion / framer-motion was the candidate) and no
+  chart library. Everything the developer liked is an entrance, a hover
+  or a chart drawing itself; CSS keyframes and one small count-up hook
+  do all of it, as the prototype itself does. A library would also have
+  to be added by hand first: the implementation agent may not touch the
+  frontend's package files. Cost if wrong: exit animations and layout
+  animations (a row sliding out when deleted) are not practical without
+  one; adding Motion later is one dependency and no rewrite.
+- Ant Design stays as it is.
+- One shared file `frontend/src/styles/motion.css` (keyframes, helper
+  classes, the reduced-motion rule) and `frontend/src/lib/motion.ts`
+  come first; every later issue puts its CSS in its own new file under
+  `frontend/src/styles/` and leaves `index.css` alone. Reason: two open
+  factory pull requests that both append to `index.css` conflict, and a
+  conflict costs a rebuild.
+- Animations are switched off for people whose system asks for reduced
+  motion; hover movement only where a real pointer exists
+  (`hover: hover`).
+- The prototype copy in `docs/design/prototype/` is refreshed from the
+  Design canvas (motion layer, login board); sample people and
+  addresses kept neutral as before.

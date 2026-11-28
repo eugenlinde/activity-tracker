@@ -14,6 +14,7 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons'
 import { useAuth } from '../auth/AuthContext'
+import '../styles/nav.css'
 
 const NAV_ITEMS = [
   { key: '/', icon: <AppstoreOutlined />, label: 'Dashboard' },
@@ -40,6 +41,7 @@ export function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [burgerUsed, setBurgerUsed] = useState(false)
 
   function onLogout() {
     logout()
@@ -56,18 +58,28 @@ export function Layout() {
       <nav className="sidebar" aria-label="Main">
         <div className="navtop">
           <div className="logo">
-            <span className="logo-dot" />
+            <span className="logo-dot m-pop" style={{ animationDelay: '200ms' }} />
             tracker
           </div>
           <Button
             className="burger"
             aria-label="Menu"
             aria-expanded={menuOpen}
-            icon={menuOpen ? <CloseOutlined /> : <MenuOutlined />}
-            onClick={() => setMenuOpen((open) => !open)}
+            icon={
+              <span
+                key={menuOpen ? 'close' : 'menu'}
+                className={burgerUsed ? 'nav-burger-icon m-fade' : 'nav-burger-icon'}
+              >
+                {menuOpen ? <CloseOutlined /> : <MenuOutlined />}
+              </span>
+            }
+            onClick={() => {
+              setBurgerUsed(true)
+              setMenuOpen((open) => !open)
+            }}
           />
         </div>
-        <div className={menuOpen ? 'navlinks open' : 'navlinks'}>
+        <div className={menuOpen ? 'navlinks open m-rise' : 'navlinks'}>
           <Menu
             mode="inline"
             items={NAV_ITEMS}
@@ -76,7 +88,13 @@ export function Layout() {
           />
           <div className="navuser">
             <span>Signed in</span>
-            <Button type="text" size="small" icon={<LogoutOutlined />} onClick={onLogout}>
+            <Button
+              className="nav-signout"
+              type="text"
+              size="small"
+              icon={<LogoutOutlined />}
+              onClick={onLogout}
+            >
               Sign out
             </Button>
           </div>

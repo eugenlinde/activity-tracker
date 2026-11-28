@@ -18,6 +18,39 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 .nav a.on{color:#E6E8EB;background:#22272E}
 .burger{display:none;font:inherit;background:transparent;border:1px solid #2E343D;border-radius:8px;color:#E6E8EB;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .burger:hover{background:#22272E}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes grow2{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(168,185,163,.4)}70%,100%{box-shadow:0 0 0 9px rgba(168,185,163,0)}}
+@keyframes halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}
+main > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards}
+main > *:nth-child(2){animation-delay:.06s}
+main > *:nth-child(3){animation-delay:.12s}
+main > *:nth-child(n+4){animation-delay:.18s}
+.cards,.still{animation:none !important}
+.cards > *{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards;transition:border-color .2s}
+.cards > *:nth-child(1){animation-delay:.08s}
+.cards > *:nth-child(2){animation-delay:.16s}
+.cards > *:nth-child(3){animation-delay:.24s}
+.cards > *:nth-child(n+4){animation-delay:.32s}
+.cards > section:hover{border-color:#2E343D}
+.rise{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+.fadein{animation:fade .5s ease backwards}
+.pop{animation:pop .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.wipe{animation:wipe 1.2s cubic-bezier(.45,0,.2,1) .25s backwards}
+.bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.7,.2,1) backwards}
+.bar.alt{animation-name:grow2}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out 1.6s infinite backwards}
+.ring{animation:ring 3s ease-out 1.2s infinite}
+.overlay{animation:fade .2s ease backwards !important}
+.dialog{animation:rise .3s cubic-bezier(.2,.7,.2,1) backwards}
+.navuser a{display:inline-flex;padding:0;min-height:44px;font-size:13px;font-weight:400;flex:0 0 auto}
+.navuser a:hover{background:transparent}
+.navlinks.open ~ .navuser{display:block;padding:0 14px 8px !important;margin-top:0 !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 @media (max-width: 760px){
   .nav{flex:1 1 100% !important;padding:8px 16px !important;border-right:0 !important;border-bottom:1px solid #22272E}
   .nav .logo{padding:0 !important}
@@ -64,7 +97,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
   </div>
   <div class="navuser" style="margin-top: auto; padding: 14px; color: #8E97A3; font-size: 13px; line-height: 1.4">
     <div style="color: #E6E8EB; font-weight: 500">Eugen L.</div>
-    <div>Signed in</div>
+    <a href="Login.dc.html">Sign out</a>
   </div>
 </nav>
 
@@ -84,7 +117,8 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":560}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { menuOpen: false }; }
+  constructor(props) { super(props);
+    this._born = Date.now(); this.state = { menuOpen: false }; }
   renderVals() {
     const m = !!this.state.menuOpen;
     return { menuOpen: m, menuClosed: !m, menuCls: m ? 'open' : '', toggleMenu: () => this.setState({ menuOpen: !m }) };

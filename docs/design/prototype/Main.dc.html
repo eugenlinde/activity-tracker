@@ -18,6 +18,39 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 .nav a.on{color:#E6E8EB;background:#22272E}
 .burger{display:none;font:inherit;background:transparent;border:1px solid #2E343D;border-radius:8px;color:#E6E8EB;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .burger:hover{background:#22272E}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes grow2{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(168,185,163,.4)}70%,100%{box-shadow:0 0 0 9px rgba(168,185,163,0)}}
+@keyframes halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}
+main > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards}
+main > *:nth-child(2){animation-delay:.06s}
+main > *:nth-child(3){animation-delay:.12s}
+main > *:nth-child(n+4){animation-delay:.18s}
+.cards,.still{animation:none !important}
+.cards > *{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards;transition:border-color .2s}
+.cards > *:nth-child(1){animation-delay:.08s}
+.cards > *:nth-child(2){animation-delay:.16s}
+.cards > *:nth-child(3){animation-delay:.24s}
+.cards > *:nth-child(n+4){animation-delay:.32s}
+.cards > section:hover{border-color:#2E343D}
+.rise{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+.fadein{animation:fade .5s ease backwards}
+.pop{animation:pop .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.wipe{animation:wipe 1.2s cubic-bezier(.45,0,.2,1) .25s backwards}
+.bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.7,.2,1) backwards}
+.bar.alt{animation-name:grow2}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out 1.6s infinite backwards}
+.ring{animation:ring 3s ease-out 1.2s infinite}
+.overlay{animation:fade .2s ease backwards !important}
+.dialog{animation:rise .3s cubic-bezier(.2,.7,.2,1) backwards}
+.navuser a{display:inline-flex;padding:0;min-height:44px;font-size:13px;font-weight:400;flex:0 0 auto}
+.navuser a:hover{background:transparent}
+.navlinks.open ~ .navuser{display:block;padding:0 14px 8px !important;margin-top:0 !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 @media (max-width: 760px){
   .nav{flex:1 1 100% !important;padding:8px 16px !important;border-right:0 !important;border-bottom:1px solid #22272E}
   .nav .logo{padding:0 !important}
@@ -61,7 +94,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
   </div>
   <div class="navuser" style="margin-top: auto; padding: 14px; color: #8E97A3; font-size: 13px; line-height: 1.4">
     <div style="color: #E6E8EB; font-weight: 500">Eugen L.</div>
-    <div>Signed in</div>
+    <a href="Login.dc.html">Sign out</a>
   </div>
 </nav>
 
@@ -77,7 +110,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
     </div>
   </header>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 20px">
+  <div class="cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 20px">
 
     <!-- Weight -->
     <section style="background: #1B1F25; border: 1px solid #22272E; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
@@ -90,20 +123,25 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
         <span style="font-weight: 500; color: #A8B9A3">{{weightDelta}} kg</span>
         <span style="color: #8E97A3; font-size: 14px">since {{weightFirstLabel}}</span>
       </div>
-      <svg viewBox="0 0 560 200" style="width: 100%; height: auto; display: block" role="img" aria-label="Weight over the last 12 weeks">
+      <div style="display: grid">
+      <svg viewBox="0 0 560 200" style="grid-area: 1 / 1; width: 100%; height: auto; display: block" role="img" aria-label="Weight over the last 12 weeks">
         <line x1="8" y1="40" x2="552" y2="40" stroke="#22272E" stroke-width="1"></line>
         <line x1="8" y1="100" x2="552" y2="100" stroke="#22272E" stroke-width="1"></line>
         <line x1="8" y1="160" x2="552" y2="160" stroke="#22272E" stroke-width="1"></line>
-        <path d="{{weightArea}}" fill="#A8B9A3" fill-opacity="0.08"></path>
-        <polyline points="{{weightPts}}" fill="none" stroke="#A8B9A3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
-        <sc-for list="{{weightDots}}" as="d" hint-placeholder-count="12">
-          <circle cx="{{d.x}}" cy="{{d.y}}" r="3.5" fill="#15181D" stroke="#A8B9A3" stroke-width="2"></circle>
-        </sc-for>
         <text x="8" y="36" fill="#8E97A3" font-size="11" font-family="Manrope, sans-serif">{{weightMax}}</text>
         <text x="8" y="156" fill="#8E97A3" font-size="11" font-family="Manrope, sans-serif">{{weightMin}}</text>
         <text x="8" y="194" fill="#8E97A3" font-size="11" font-family="Manrope, sans-serif">{{weightFirstLabel}}</text>
         <text x="552" y="194" fill="#8E97A3" font-size="11" font-family="Manrope, sans-serif" text-anchor="end">{{weightLastLabel}}</text>
       </svg>
+      <svg class="wipe" viewBox="0 0 560 200" style="grid-area: 1 / 1; width: 100%; height: auto; display: block" aria-hidden="true">
+        <path d="{{weightArea}}" fill="#A8B9A3" fill-opacity="0.08"></path>
+        <polyline points="{{weightPts}}" fill="none" stroke="#A8B9A3" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+        <circle class="halo" cx="{{wLastX}}" cy="{{wLastY}}" r="3.5" fill="#A8B9A3"></circle>
+        <sc-for list="{{weightDots}}" as="d" hint-placeholder-count="12">
+          <circle cx="{{d.x}}" cy="{{d.y}}" r="3.5" fill="#15181D" stroke="#A8B9A3" stroke-width="2"></circle>
+        </sc-for>
+      </svg>
+      </div>
     </section>
 
     <!-- Steps -->
@@ -131,9 +169,9 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
       </div>
       <svg viewBox="0 0 560 200" style="width: 100%; height: auto; display: block" role="img" aria-label="Daily steps as bars with the goal line">
         <sc-for list="{{stepBars}}" as="b" hint-placeholder-count="14">
-          <rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="2" fill="{{b.fill}}"></rect>
+          <rect class="{{b.cls}}" style="animation-delay: {{b.delay}}" x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="2" fill="{{b.fill}}"></rect>
         </sc-for>
-        <line x1="8" y1="{{goalY}}" x2="552" y2="{{goalY}}" stroke="#E6E8EB" stroke-width="1" stroke-dasharray="4 4"></line>
+        <line class="fadein" style="animation-delay: .8s" x1="8" y1="{{goalY}}" x2="552" y2="{{goalY}}" stroke="#E6E8EB" stroke-width="1" stroke-dasharray="4 4"></line>
         <text x="8" y="194" fill="#8E97A3" font-size="11" font-family="Manrope, sans-serif">{{stepsFirstLabel}}</text>
         <text x="552" y="194" fill="#8E97A3" font-size="11" font-family="Manrope, sans-serif" text-anchor="end">Today</text>
       </svg>
@@ -157,7 +195,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
         <sc-for list="{{dietDays}}" as="d" hint-placeholder-count="7">
           <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
             <div style="font-size: 12px; color: #8E97A3">{{d.label}}</div>
-            <div style="width: 100%; height: 44px; border-radius: 8px; background: {{d.color}}; display: flex; align-items: center; justify-content: center; color: #15181D; font-weight: 500; font-size: 14px" title="{{d.text}}">{{d.short}}</div>
+            <div class="pop" style="animation-delay: {{d.delay}}; width: 100%; height: 44px; border-radius: 8px; background: {{d.color}}; display: flex; align-items: center; justify-content: center; color: #15181D; font-weight: 500; font-size: 14px" title="{{d.text}}">{{d.short}}</div>
           </div>
         </sc-for>
       </div>
@@ -186,14 +224,14 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
         <sc-for list="{{calCells}}" as="c" hint-placeholder-count="35">
           <sc-if value="{{c.blank}}" hint-placeholder-val="{{false}}"><div></div></sc-if>
           <sc-if value="{{c.isDay}}" hint-placeholder-val="{{true}}">
-            <button type="button" onClick="{{c.pick}}" aria-label="{{c.aria}}" style="font: inherit; color: inherit; cursor: pointer; text-align: left; align-items: flex-start; min-height: 64px; border-radius: 8px; background: {{c.bg}}; border: 1px solid {{c.border}}; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <button type="button" class="{{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.aria}}" style="font: inherit; color: inherit; cursor: pointer; text-align: left; align-items: flex-start; min-height: 64px; border-radius: 8px; background: {{c.bg}}; border: 1px solid {{c.border}}; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; min-width: 0">
               <span style="font-size: 13px; font-weight: 500; color: {{c.numColor}}">{{c.num}}</span>
               <span style="display: flex; gap: 4px; flex-wrap: wrap">
                 <sc-if value="{{c.hasWorkout}}" hint-placeholder-val="{{true}}">
-                  <span style="width: 22px; height: 22px; border-radius: 6px; background: #A8B9A3; color: #15181D; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">W</span>
+                  <span class="pop" style="animation-delay: {{c.delay}}; width: 22px; height: 22px; border-radius: 6px; background: #A8B9A3; color: #15181D; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">W</span>
                 </sc-if>
                 <sc-if value="{{c.hasAerobic}}" hint-placeholder-val="{{true}}">
-                  <span style="width: 22px; height: 22px; border-radius: 6px; background: #8DAACB; color: #15181D; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span>
+                  <span class="pop" style="animation-delay: {{c.delay}}; width: 22px; height: 22px; border-radius: 6px; background: #8DAACB; color: #15181D; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span>
                 </sc-if>
               </span>
             </button>
@@ -201,7 +239,7 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
         </sc-for>
       </div>
       <sc-if value="{{hasSel}}" hint-placeholder-val="{{false}}">
-        <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; background: #181C22; border: 1px solid #2E343D">
+        <div class="rise" role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; background: #181C22; border: 1px solid #2E343D">
           <div style="flex: 1 1 200px; min-width: 0">
             <div style="font-weight: 500">{{selTitle}}</div>
             <div style="font-size: 13px; color: #8E97A3">{{selText}}</div>
@@ -226,7 +264,30 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    this._born = Date.now();
     this.state = { year: 2026, month: 9, range: 14 };
+  }
+
+  // Count-up for the headline numbers: time-based, so it always lands on the real value.
+  componentDidMount() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this._t0 = performance.now();
+    const tick = () => {
+      this.forceUpdate();
+      if (performance.now() - this._t0 < 1000) this._raf = requestAnimationFrame(tick);
+    };
+    this.forceUpdate();
+    this._raf = requestAnimationFrame(tick);
+    this._end = setTimeout(() => this.forceUpdate(), 1200);
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this._raf);
+    clearTimeout(this._end);
+  }
+  progress() {
+    if (this._t0 == null) return 1;
+    const p = Math.min(1, (performance.now() - this._t0) / 900);
+    return 1 - Math.pow(1 - p, 3);
   }
 
   stepsFor(i) {
@@ -242,6 +303,8 @@ class Component extends DCLogic {
   }
   vals() {
     const goal = Number(this.props.stepsGoal ?? 8000);
+    const t = this.progress();
+    const settled = Date.now() - this._born > 1500;
 
     // ---- Weight, 12 weekly readings
     const weights = [84.2, 83.9, 83.6, 83.8, 83.1, 82.7, 82.9, 82.4, 82.0, 81.8, 81.5, 81.3];
@@ -267,7 +330,9 @@ class Component extends DCLogic {
         y: (B + 20 - h).toFixed(1),
         w: bw.toFixed(1),
         h: h.toFixed(1),
-        fill: v >= goal ? '#A8B9A3' : '#3A414B'
+        fill: v >= goal ? '#A8B9A3' : '#3A414B',
+        cls: range === 14 ? 'bar' : 'bar alt',
+        delay: Math.round(250 + idx * (range === 14 ? 28 : 8)) + 'ms'
       };
     });
     const goalY = (B + 20 - (goal / sMax) * (B - 20)).toFixed(1);
@@ -285,7 +350,7 @@ class Component extends DCLogic {
       less: { color: '#8DAACB', short: '−', text: 'Ate less than the plan' },
       off: { color: '#C58F94', short: 'X', text: 'Ate outside the plan' }
     };
-    const dietDays = statuses.map((d) => ({ label: d.label, ...meta[d.s] }));
+    const dietDays = statuses.map((d, i) => ({ label: d.label, delay: (350 + i * 60) + 'ms', ...meta[d.s] }));
     const dietOnCount = statuses.filter((d) => d.s === 'on').length;
 
     // ---- Calendar
@@ -317,6 +382,8 @@ class Component extends DCLogic {
         numColor: today ? '#A8B9A3' : (future ? '#5E6773' : '#E6E8EB'),
         hasWorkout,
         hasAerobic: aer > 0,
+        cls: today ? 'ring' : '',
+        delay: settled ? '0ms' : (450 + d * 14) + 'ms',
         aria: d + ' ' + monthNames[month] + (hasWorkout ? ', gym workout' : '') + (aer ? ', aerobic ' + aer + ' minutes' : ''),
         pick: () => this.setState({ sel: isSel ? null : d })
       });
@@ -334,15 +401,16 @@ class Component extends DCLogic {
     };
 
     return {
-      weightNow: weights[weights.length - 1].toFixed(1),
+      weightNow: (weights[0] + (weights[weights.length - 1] - weights[0]) * t).toFixed(1),
       weightDelta: (weights[weights.length - 1] - weights[0]).toFixed(1),
       weightMax: wMax.toFixed(1), weightMin: wMin.toFixed(1),
       weightFirstLabel: '30 Jul', weightLastLabel: '22 Oct',
       weightPts, weightArea, weightDots,
+      wLastX: weightDots[weightDots.length - 1].x, wLastY: weightDots[weightDots.length - 1].y,
       stepBars, goalY,
       stepsGoal: fmt(goal),
-      stepsThisWeek: fmt(avg(0, 7)),
-      stepsLastWeek: fmt(avg(7, 14)),
+      stepsThisWeek: fmt(Math.round(avg(0, 7) * t)),
+      stepsLastWeek: fmt(Math.round(avg(7, 14) * t)),
       stepsFirstLabel: range === 14 ? '9 Oct' : '28 Aug',
       seg14: range === 14 ? 'on' : '',
       seg56: range === 56 ? 'on' : '',

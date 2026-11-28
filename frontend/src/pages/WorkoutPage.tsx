@@ -8,7 +8,10 @@ import { ActivityMedia } from '../components/ActivityMedia'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { exerciseCount } from '../lib/details'
 import { isoToMinutes } from '../lib/duration'
+import { staggerDelay } from '../lib/motion'
 import { ACTIVITIES_ROUTE } from '../lib/routes'
+import { useCountUp } from '../lib/useCountUp'
+import '../styles/workouts.css'
 import {
   formatExerciseIndex,
   formatSetChip,
@@ -38,6 +41,13 @@ export function WorkoutPage() {
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [editing, setEditing] = useState(false)
+
+  const durationValue = useCountUp(
+    activity === null || activity.duration === null ? null : isoToMinutes(activity.duration),
+  )
+  const exercisesValue = useCountUp(activity === null ? null : exerciseCount(activity.details))
+  const setsValue = useCountUp(activity === null ? null : setCount(activity.details))
+  const volumeValue = useCountUp(activity === null ? null : workoutVolume(activity.details))
 
   const load = useCallback(async () => {
     if (id === null) return
@@ -119,22 +129,22 @@ export function WorkoutPage() {
       <div className="workout-strip">
         <div className="stat-block">
           <span className="stat">
-            {activity.duration === null ? '—' : isoToMinutes(activity.duration)}
+            {activity.duration === null ? '—' : Math.round(durationValue ?? 0)}
             {activity.duration !== null && <span className="stat-unit">min</span>}
           </span>
           <span className="stat-label">Duration</span>
         </div>
         <div className="stat-block">
-          <span className="stat">{exerciseCount(activity.details)}</span>
+          <span className="stat">{Math.round(exercisesValue ?? 0)}</span>
           <span className="stat-label">Exercises</span>
         </div>
         <div className="stat-block">
-          <span className="stat">{setCount(activity.details)}</span>
+          <span className="stat">{Math.round(setsValue ?? 0)}</span>
           <span className="stat-label">Sets</span>
         </div>
         <div className="stat-block">
           <span className="stat">
-            {formatVolume(workoutVolume(activity.details))}
+            {formatVolume(volumeValue ?? 0)}
             <span className="stat-unit">kg</span>
           </span>
           <span className="stat-label">Volume</span>
@@ -148,7 +158,11 @@ export function WorkoutPage() {
             const target = formatTarget(exercise)
             const sets = exercise.workoutSetList ?? []
             return (
-              <article key={index} className="exercise-card">
+              <article
+                key={index}
+                className="exercise-card m-rise workout-card-hover"
+                style={{ animationDelay: `${staggerDelay(index, { baseMs: 180, stepMs: 60, maxMs: 900 })}ms` }}
+              >
                 <div className="exercise-card-index">{formatExerciseIndex(index)}</div>
                 <div className="exercise-card-body">
                   <strong>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from 'antd'
 import { DeleteOutlined, DownOutlined, EditOutlined, UpOutlined } from '@ant-design/icons'
@@ -8,6 +8,7 @@ import { ExerciseDetails } from './ExerciseDetails'
 import { exerciseCount } from '../lib/details'
 import { formatDuration } from '../lib/duration'
 import { ACTIVITY_LABELS, formatDay, formatWeekdayTime } from '../lib/labels'
+import { staggerDelay } from '../lib/motion'
 import { activityPath } from '../lib/routes'
 
 interface Props {
@@ -30,6 +31,7 @@ function titleOf(activity: ActivityResponse): string {
 
 export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Props) {
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set())
+  const delays = useRef(new Map<number, number>())
 
   function toggle(id: number) {
     setExpanded((current) => {
@@ -44,7 +46,12 @@ export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Prop
 
   return (
     <div className="stack">
-      {activities.map((a) => {
+      {activities.map((a, index) => {
+        let delay = delays.current.get(a.id)
+        if (delay === undefined) {
+          delay = staggerDelay(index)
+          delays.current.set(a.id, delay)
+        }
         const linked = Boolean(linkWeights) && a.activityType === 'WEIGHTS'
         const open = !linked && expanded.has(a.id)
         const rowContent = (
@@ -61,7 +68,7 @@ export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Prop
           </>
         )
         return (
-          <article key={a.id} className="workout">
+          <article key={a.id} className="workout m-rise m-hover-row" style={{ animationDelay: `${delay}ms` }}>
             <div className="workout-head">
               {linked ? (
                 <Link to={activityPath(a.id)} className="workout-toggle">
@@ -98,7 +105,7 @@ export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Prop
               )}
             </div>
             {open && (
-              <div className="workout-body">
+              <div className="workout-body m-fade">
                 {a.notes && (
                   <div>
                     <h3 className="subhead">Notes</h3>

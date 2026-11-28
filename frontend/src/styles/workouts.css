@@ -1,0 +1,15 @@
+.workout-card-hover {
+  transition: border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .workout-card-hover:hover {
+    border-color: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workout-card-hover {
+    transition: none;
+  }
+}

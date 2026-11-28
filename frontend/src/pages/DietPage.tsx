@@ -6,6 +6,8 @@ import type { DietEntry } from '../api/types'
 import { DietDayDialog } from '../components/DietDayDialog'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { todayIso } from '../lib/dates'
+import { staggerDelay } from '../lib/motion'
+import { useCountUp } from '../lib/useCountUp'
 import {
   buildMonthGrid,
   canGoNext,
@@ -95,12 +97,7 @@ export function DietPage() {
 
       <div className="diet-counters">
         {counters.map((counter) => (
-          <div key={counter.key} className="stat-block">
-            <span className="diet-counter-value" style={{ color: counter.color }}>
-              {counter.value === null ? '–' : counter.value}
-            </span>
-            <span className="stat-label">{counter.label}</span>
-          </div>
+          <DietCounter key={counter.key} label={counter.label} color={counter.color} value={counter.value} />
         ))}
       </div>
 
@@ -136,14 +133,27 @@ export function DietPage() {
               <button
                 key={cell.date}
                 type="button"
-                className={cell.future ? 'diet-day future' : 'diet-day'}
+                className={[
+                  cell.future ? 'diet-day future' : 'diet-day',
+                  cell.date === today ? 'm-ring' : '',
+                  !cell.future && entries !== null ? 'm-hover-cell' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 disabled={cell.future || entries === null}
                 aria-label={dayAriaLabel(cell.date, entry?.status)}
                 onClick={() => setSelected(cell.date)}
               >
                 <span className="diet-day-number">{cell.day}</span>
                 {entry && (
-                  <span className="diet-mark" style={{ background: DIET_STATUSES[entry.status].color }}>
+                  <span
+                    key={entry.status}
+                    className="diet-mark m-pop"
+                    style={{
+                      background: DIET_STATUSES[entry.status].color,
+                      animationDelay: `${staggerDelay(cell.day - 1, { baseMs: 150, stepMs: 14, maxMs: 500 })}ms`,
+                    }}
+                  >
                     {DIET_STATUSES[entry.status].letter}
                   </span>
                 )}
@@ -188,6 +198,18 @@ export function DietPage() {
         onRemoved={removed}
       />
     </>
+  )
+}
+
+function DietCounter({ label, color, value }: { label: string; color: string; value: number | null }) {
+  const counted = useCountUp(value)
+  return (
+    <div className="stat-block">
+      <span className="diet-counter-value" style={{ color }}>
+        {counted === null ? '–' : Math.round(counted)}
+      </span>
+      <span className="stat-label">{label}</span>
+    </div>
   )
 }
 

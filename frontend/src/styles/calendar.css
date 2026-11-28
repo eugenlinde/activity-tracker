@@ -1,0 +1,68 @@
+.calendar-day.cal-cell {
+  background: var(--input);
+  border-color: var(--raised);
+}
+
+.calendar-day.cal-cell .calendar-day-number {
+  color: var(--text);
+}
+
+.calendar-day.cal-cell.today {
+  background: var(--raised);
+  border-color: var(--sage);
+}
+
+.calendar-day.cal-cell.today .calendar-day-number {
+  color: var(--sage);
+}
+
+.calendar-day.cal-cell.future .calendar-day-number {
+  color: #5e6773;
+}
+
+.calendar-day.cal-cell.selected {
+  border-color: var(--text);
+}
+
+@media (hover: hover) {
+  .calendar-day.cal-cell:not(.today):not(.selected):hover {
+    border-color: var(--border);
+    background: var(--raised);
+  }
+
+  .calendar-day.cal-cell.today:hover {
+    border-color: var(--sage);
+    background: var(--raised);
+  }
+
+  .calendar-day.cal-cell.today.selected:hover,
+  .calendar-day.cal-cell.selected:hover {
+    border-color: var(--text);
+  }
+
+  .calendar-day.cal-cell.selected:not(.today):hover {
+    background: var(--input);
+  }
+}
+
+@media (max-width: 760px) {
+  .calendar-card .calendar-grid {
+    gap: 3px;
+  }
+
+  .calendar-day.cal-cell {
+    padding: 4px;
+    min-height: 52px;
+  }
+
+  .calendar-day .calendar-marks {
+    gap: 3px;
+  }
+
+  .calendar-day .calendar-mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    font-size: 0;
+  }
+}

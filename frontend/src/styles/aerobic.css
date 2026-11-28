@@ -1,0 +1,15 @@
+.aerobic-bar {
+  transition: filter 0.15s ease;
+}
+
+@media (hover: hover) {
+  .aerobic-bar:hover {
+    filter: brightness(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aerobic-bar {
+    transition: none;
+  }
+}

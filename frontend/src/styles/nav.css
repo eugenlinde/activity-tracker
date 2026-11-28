@@ -1,0 +1,20 @@
+.nav-burger-icon {
+  display: inline-flex;
+}
+
+.navuser .nav-signout.ant-btn {
+  color: var(--muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .navuser .nav-signout.ant-btn:not(:disabled):not(.ant-btn-disabled):hover {
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navuser .nav-signout.ant-btn {
+    transition: none;
+  }
+}

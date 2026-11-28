@@ -1,0 +1,136 @@
+.import-reading-line {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.import-reading-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.import-reading-text {
+  flex: none;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.import-reading-line .anticon {
+  flex: none;
+}
+
+.import-skeleton {
+  position: relative;
+  height: 232px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  flex: none;
+  animation: import-row-in 0.35s ease-out backwards;
+}
+
+.import-skeleton-square {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.import-skeleton-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--border);
+  min-width: 0;
+}
+
+.import-skeleton-bar-fixed {
+  flex: none;
+  width: 84px;
+}
+
+.import-scan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--sage);
+  box-shadow: 0 0 14px 2px rgba(168, 185, 163, 0.45);
+  animation: import-scan 1.5s linear infinite;
+}
+
+@keyframes import-row-in {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes import-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(230px);
+  }
+}
+
+.import-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--ground);
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.import-drop.import-drop-zone {
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.import-drop.import-drop-zone-active {
+  border-color: var(--sage);
+  background: var(--input);
+}
+
+@media (hover: hover) {
+  .import-drop.import-drop-zone:hover {
+    border-color: var(--sage);
+    background: var(--input);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .import-scan {
+    display: none;
+  }
+
+  .import-skeleton-row {
+    animation: none;
+  }
+
+  .import-drop.import-drop-zone {
+    transition: none;
+  }
+}

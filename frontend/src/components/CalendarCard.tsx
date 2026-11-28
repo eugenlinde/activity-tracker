@@ -16,10 +16,11 @@ import {
   workoutPath,
 } from '../lib/calendar'
 import { todayIso } from '../lib/dates'
+import { staggerDelay } from '../lib/motion'
 import { palette } from '../theme'
 import { ErrorMessage } from './ErrorMessage'
+import '../styles/calendar.css'
 
-const FUTURE_TEXT = '#5E6773'
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function pad(n: number): string {
@@ -75,7 +76,9 @@ export function CalendarCard() {
   return (
     <section className="panel calendar-card">
       <div className="calendar-head">
-        <h2 className="calendar-title">{monthTitle(year, month)}</h2>
+        <h2 className="calendar-title m-fade" key={`${year}-${month}`}>
+          {monthTitle(year, month)}
+        </h2>
         <div className="calendar-nav">
           <Button icon={<LeftOutlined />} aria-label="Previous month" onClick={() => shift(-1)} />
           <Button
@@ -105,36 +108,41 @@ export function CalendarCard() {
           const isToday = iso === today
           const isSelected = iso === selected
           const summary = isFuture ? undefined : days[iso]
-          let border = palette.raised
-          let background = palette.input
-          let numberColor = palette.text
-          if (isToday) {
-            background = palette.raised
-            border = palette.sage
-            numberColor = palette.sage
-          }
-          if (isFuture) numberColor = FUTURE_TEXT
-          if (isSelected) border = palette.text
+          const delay = `${staggerDelay(day - 1, { baseMs: 150, stepMs: 14, maxMs: 500 })}ms`
+          const classes = [
+            'calendar-day',
+            'cal-cell',
+            'm-hover-cell',
+            isToday ? 'today' : '',
+            isSelected ? 'selected' : '',
+            isFuture ? 'future' : '',
+            isToday ? 'm-ring' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
           return (
             <button
               key={iso}
               type="button"
-              className="calendar-day"
+              className={classes}
               aria-label={dayLabel(iso, summary)}
               onClick={() => toggle(iso)}
-              style={{ background, borderColor: border }}
             >
-              <span className="calendar-day-number" style={{ color: numberColor }}>
-                {day}
-              </span>
+              <span className="calendar-day-number">{day}</span>
               <span className="calendar-marks">
                 {summary?.hasWorkout && (
-                  <span className="calendar-mark" style={{ background: palette.sage }}>
+                  <span
+                    className="calendar-mark m-pop"
+                    style={{ background: palette.sage, animationDelay: delay }}
+                  >
                     W
                   </span>
                 )}
                 {summary?.hasAerobic && (
-                  <span className="calendar-mark" style={{ background: palette.blue }}>
+                  <span
+                    className="calendar-mark m-pop"
+                    style={{ background: palette.blue, animationDelay: delay }}
+                  >
                     A
                   </span>
                 )}
@@ -148,7 +156,7 @@ export function CalendarCard() {
       </div>
 
       {selected !== null && (
-        <div className="calendar-panel" role="status">
+        <div className="calendar-panel m-rise" key={selected} role="status">
           <div className="calendar-panel-head">
             <strong>{dayTitle(selected)}</strong>
             <Button

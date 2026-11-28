@@ -5,7 +5,10 @@ import { stepsApi } from '../api/steps'
 import type { StepsEntry } from '../api/types'
 import { addDays, formatShortDate, todayIso } from '../lib/dates'
 import { buildStepsChart, formatSteps, STEPS_CHART, STEPS_GOAL, weeklyAverages } from '../lib/stepsChart'
+import { staggerDelay } from '../lib/motion'
+import { useCountUp } from '../lib/useCountUp'
 import { palette } from '../theme'
+import '../styles/charts.css'
 import { DayEntryDialog } from './DayEntryDialog'
 import { ErrorMessage } from './ErrorMessage'
 import { StepsGoalDialog } from './StepsGoalDialog'
@@ -69,6 +72,8 @@ export function StepsCard() {
   const list = entries ?? []
   const chart = buildStepsChart(list, to, days, activeGoal)
   const averages = weeklyAverages(list, to)
+  const thisWeek = useCountUp(averages.thisWeek)
+  const lastWeek = useCountUp(averages.lastWeek)
 
   return (
     <section className="panel">
@@ -80,11 +85,11 @@ export function StepsCard() {
       <div className="stat-row">
         <div className="stat-block">
           <div className="stat-label">This week avg</div>
-          <div className="stat">{formatSteps(averages.thisWeek)}</div>
+          <div className="stat">{formatSteps(thisWeek === null ? null : Math.round(thisWeek))}</div>
         </div>
         <div className="stat-block">
           <div className="stat-label">Last week avg</div>
-          <div className="stat muted">{formatSteps(averages.lastWeek)}</div>
+          <div className="stat muted">{formatSteps(lastWeek === null ? null : Math.round(lastWeek))}</div>
         </div>
         <div className="stat-block">
           <div className="stat-label">Goal</div>
@@ -125,22 +130,30 @@ export function StepsCard() {
               stroke={palette.borderSoft}
               strokeWidth="1"
             />
-            {chart.bars.map((bar) => (
-              <rect
-                key={bar.date}
-                x={bar.x}
-                y={bar.y}
-                width={bar.width}
-                height={bar.height}
-                rx="2"
-                fill={bar.reached ? palette.sage : BELOW_GOAL}
-              >
-                <title>
-                  {formatShortDate(bar.date)}: {formatSteps(bar.steps)} steps
-                </title>
-              </rect>
-            ))}
+            <g key={days}>
+              {chart.bars.map((bar, index) => (
+                <rect
+                  key={bar.date}
+                  className="m-grow chart-bar"
+                  style={{
+                    animationDelay: `${staggerDelay(index, { baseMs: 250, stepMs: days === 14 ? 28 : 8, maxMs: 1200 })}ms`,
+                  }}
+                  x={bar.x}
+                  y={bar.y}
+                  width={bar.width}
+                  height={bar.height}
+                  rx="2"
+                  fill={bar.reached ? palette.sage : BELOW_GOAL}
+                >
+                  <title>
+                    {formatShortDate(bar.date)}: {formatSteps(bar.steps)} steps
+                  </title>
+                </rect>
+              ))}
+            </g>
             <line
+              className="m-fade"
+              style={{ animationDelay: '0.8s' }}
               x1={STEPS_CHART.left}
               y1={chart.goalY}
               x2={STEPS_CHART.right}

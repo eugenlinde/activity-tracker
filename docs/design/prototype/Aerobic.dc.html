@@ -18,6 +18,39 @@ a{color:#A8B9A3}a:hover{color:#B8C8B3}
 .nav a.on{color:#E6E8EB;background:#22272E}
 .burger{display:none;font:inherit;background:transparent;border:1px solid #2E343D;border-radius:8px;color:#E6E8EB;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .burger:hover{background:#22272E}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes grow2{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(168,185,163,.4)}70%,100%{box-shadow:0 0 0 9px rgba(168,185,163,0)}}
+@keyframes halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}
+main > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards}
+main > *:nth-child(2){animation-delay:.06s}
+main > *:nth-child(3){animation-delay:.12s}
+main > *:nth-child(n+4){animation-delay:.18s}
+.cards,.still{animation:none !important}
+.cards > *{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards;transition:border-color .2s}
+.cards > *:nth-child(1){animation-delay:.08s}
+.cards > *:nth-child(2){animation-delay:.16s}
+.cards > *:nth-child(3){animation-delay:.24s}
+.cards > *:nth-child(n+4){animation-delay:.32s}
+.cards > section:hover{border-color:#2E343D}
+.rise{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+.fadein{animation:fade .5s ease backwards}
+.pop{animation:pop .4s cubic-bezier(.3,1.4,.5,1) backwards}
+.wipe{animation:wipe 1.2s cubic-bezier(.45,0,.2,1) .25s backwards}
+.bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.7,.2,1) backwards}
+.bar.alt{animation-name:grow2}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out 1.6s infinite backwards}
+.ring{animation:ring 3s ease-out 1.2s infinite}
+.overlay{animation:fade .2s ease backwards !important}
+.dialog{animation:rise .3s cubic-bezier(.2,.7,.2,1) backwards}
+.navuser a{display:inline-flex;padding:0;min-height:44px;font-size:13px;font-weight:400;flex:0 0 auto}
+.navuser a:hover{background:transparent}
+.navlinks.open ~ .navuser{display:block;padding:0 14px 8px !important;margin-top:0 !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 @media (max-width: 760px){
   .nav{flex:1 1 100% !important;padding:8px 16px !important;border-right:0 !important;border-bottom:1px solid #22272E}
   .nav .logo{padding:0 !important}
@@ -63,7 +96,7 @@ label.lbl{font-size:12px;color:#8E97A3;display:block;margin-bottom:6px}
   </div>
   <div class="navuser" style="margin-top: auto; padding: 14px; color: #8E97A3; font-size: 13px; line-height: 1.4">
     <div style="color: #E6E8EB; font-weight: 500">Eugen L.</div>
-    <div>Signed in</div>
+    <a href="Login.dc.html">Sign out</a>
   </div>
 </nav>
 
@@ -99,19 +132,19 @@ label.lbl{font-size:12px;color:#8E97A3;display:block;margin-bottom:6px}
     <svg viewBox="0 0 560 170" style="width: 100%; height: auto; display: block" role="img" aria-label="Aerobic minutes per week for the last 8 weeks">
       <line x1="8" y1="130" x2="552" y2="130" stroke="#22272E" stroke-width="1"></line>
       <sc-for list="{{weekBars}}" as="b" hint-placeholder-count="8">
-        <rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="3" fill="{{b.fill}}"></rect>
-        <text x="{{b.cx}}" y="{{b.ty}}" fill="#E6E8EB" font-size="12" font-family="Manrope, sans-serif" text-anchor="middle">{{b.min}}</text>
+        <rect class="bar" style="animation-delay: {{b.delay}}" x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="3" fill="{{b.fill}}"></rect>
+        <text class="fadein" style="animation-delay: {{b.delay2}}" x="{{b.cx}}" y="{{b.ty}}" fill="#E6E8EB" font-size="12" font-family="Manrope, sans-serif" text-anchor="middle">{{b.min}}</text>
         <text x="{{b.cx}}" y="150" fill="#8E97A3" font-size="11" font-family="Manrope, sans-serif" text-anchor="middle">{{b.label}}</text>
       </sc-for>
     </svg>
   </section>
 
-  <div style="display: flex; flex-direction: column; gap: 8px">
+  <div class="still" style="display: flex; flex-direction: column; gap: 8px">
     <div style="display: grid; grid-template-columns: 88px minmax(0,1fr) 44px 40px; gap: 14px; padding: 0 18px; font-size: 12px; color: #8E97A3">
       <div>Date</div><div>Activity</div><div style="text-align: right">Min</div><div></div>
     </div>
     <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
-      <div style="display: grid; grid-template-columns: 88px minmax(0,1fr) 44px 40px; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 10px; background: #1B1F25; border: 1px solid #22272E; min-height: 64px; box-sizing: border-box">
+      <div class="rise" style="animation-delay: {{r.delay}}; display: grid; grid-template-columns: 88px minmax(0,1fr) 44px 40px; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 10px; background: #1B1F25; border: 1px solid #22272E; min-height: 64px; box-sizing: border-box">
         <div style="min-width: 0">
           <div style="font-family: Manrope, system-ui, sans-serif; font-size: 19px; font-weight: 400; line-height: 1.1">{{r.day}}</div>
           <div style="font-size: 12px; color: #8E97A3">{{r.weekday}}</div>
@@ -127,8 +160,8 @@ label.lbl{font-size:12px;color:#8E97A3;display:block;margin-bottom:6px}
   </div>
 
   <sc-if value="{{modalOpen}}" hint-placeholder-val="{{false}}">
-    <div style="position: fixed; inset: 0; background: rgba(21, 24, 29, 0.74); display: flex; align-items: flex-end; justify-content: center; padding: 16px; z-index: 10; box-sizing: border-box">
-      <form role="dialog" aria-modal="true" aria-label="Add aerobic entry" onSubmit="{{add}}" style="width: 100%; max-width: 440px; margin: auto; background: #1B1F25; border: 1px solid #2E343D; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+    <div class="overlay" style="position: fixed; inset: 0; background: rgba(21, 24, 29, 0.74); display: flex; align-items: flex-end; justify-content: center; padding: 16px; z-index: 10; box-sizing: border-box">
+      <form class="dialog" role="dialog" aria-modal="true" aria-label="Add aerobic entry" onSubmit="{{add}}" style="width: 100%; max-width: 440px; margin: auto; background: #1B1F25; border: 1px solid #2E343D; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
           <h2 style="margin: 0; font-family: Manrope, system-ui, sans-serif; font-size: 20px; font-weight: 500">Add aerobic</h2>
           <button type="button" class="btn icon" aria-label="Close" onClick="{{closeModal}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -172,6 +205,7 @@ label.lbl{font-size:12px;color:#8E97A3;display:block;margin-bottom:6px}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    this._born = Date.now();
     this.state = {
       rows: [
         { id: 1, date: '2026-10-21', type: 'Running', min: 30, note: 'Easy, Zone 2' },
@@ -194,13 +228,15 @@ class Component extends DCLogic {
     const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const sorted = this.state.rows.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     const maxMin = Math.max(60, ...sorted.map((r) => r.min));
-    const rows = sorted.map((r) => {
+    const settled = Date.now() - this._born > 1500;
+    const rows = sorted.map((r, i) => {
       const d = new Date(r.date + 'T12:00:00');
       return {
         ...r,
         day: d.getDate() + ' ' + mo[d.getMonth()],
         weekday: wd[d.getDay()],
         pct: Math.round((r.min / maxMin) * 100),
+        delay: settled ? '0ms' : (220 + i * 40) + 'ms',
         remove: () => this.setState({ rows: this.state.rows.filter((x) => x.id !== r.id) })
       };
     });
@@ -229,7 +265,8 @@ class Component extends DCLogic {
         x: x.toFixed(1), y: (130 - h).toFixed(1), w: bw.toFixed(1), h: h.toFixed(1),
         cx: (x + bw / 2).toFixed(1), ty: (130 - h - 6).toFixed(1),
         fill: w.current ? '#8DAACB' : '#3A414B',
-        min: w.min, label: w.label
+        min: w.min, label: w.label,
+        delay: (200 + idx * 60) + 'ms', delay2: (550 + idx * 60) + 'ms'
       };
     });
     const weekAvg = Math.round(weeks.reduce((s, w) => s + w.min, 0) / weeks.length);

@@ -904,3 +904,35 @@ maps onto this project. Nothing decided yet. Proposals given:
 - Split into small issues (foundation first, then one per page, each
   with its own CSS file); decisions in DECISIONS. The builder approves
   specs, the developer merges.
+
+## 2026-11-29 — Motion layer: ten issues through the factory in one night
+
+- Issues 113–122 written by the builder; the spec agent wrote all ten
+  specs in one run each (no questions); `approved` by the builder as
+  agreed. Ten pull requests (123–132), each green in CI on the first
+  attempt and each passed the review agent in round 1: no fix round,
+  no conflict, no rebuild.
+- 113 (foundation) and 114 (login) were built side by side; 115–122
+  were approved after 113 was merged and went through the line two at
+  a time. One CSS file per issue under `frontend/src/styles/` kept the
+  pull requests free of conflicts.
+- The developer merged the prototype refresh (112) by mistake; no harm
+  (docs only). Then said the builder may merge these pull requests
+  itself overnight (no real users yet). The builder merged 123–132,
+  each after: CI green, `review-passed`, and its own look in a local
+  browser at desktop width and at 360px.
+- How the builder looked: the frontend's dev server against a small
+  stand-in API with sample data (a throw-away script, not in the
+  repository), because Docker was off and the laptop has Java 21. It
+  shows layout, motion and overflow; it does not prove behaviour on
+  real data or on the real backend.
+- A trap while looking: in the app's browser pane animations stay
+  "pending" until a frame is drawn, so elements can read as invisible
+  (opacity 0) for seconds. Not a defect of the app; a second look
+  after a screenshot shows them.
+- Found on the way, older than tonight: the aerobic chart's numbers and
+  dates are about 6px on a phone. Issue 133, built by the factory
+  (pull request 134), looked at on a 360px screen, merged.
+- Not verified: nobody has looked at production or staging in a real
+  browser with real data; reduced-motion was read in the CSS, not
+  tried with the system setting.

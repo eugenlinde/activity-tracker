@@ -222,6 +222,11 @@ developer's call; this is the suggested one.
       which workout was done on which day).
 - [x] Restyle the existing screens to the prototype (dark, Manrope, sidebar
       nav, mobile burger) with Ant Design — issue #4 (2026-11-13, PR open)
+- [x] Motion layer of the prototype (2026-11-29, issues 113–122, all
+      built by the factory): page-load animations, charts that draw
+      themselves, count-up numbers, hover effects on rows and cells,
+      the two-column login page, the reading stage in import. Plain
+      CSS, no library.
 - [x] Body weight: manual entry + dashboard trend — issue #5 (2026-11-13,
       PR #8 open, now also carries steps)
 - [x] Daily steps: manual entry + dashboard chart with goal — issue #6

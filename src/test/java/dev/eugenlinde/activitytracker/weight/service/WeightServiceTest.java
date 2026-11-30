@@ -1,6 +1,7 @@
 package dev.eugenlinde.activitytracker.weight.service;
 
 import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.common.EntrySource;
 import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
 import dev.eugenlinde.activitytracker.common.exception.WeightEntryNotFoundException;
 import dev.eugenlinde.activitytracker.user.UserRepository;
@@ -21,8 +22,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -169,6 +172,72 @@ class WeightServiceTest {
 
         verify(weightEntryRepository).findByUserIdAndEntryDate(userId, TODAY);
         verify(weightEntryRepository, never()).findByUserIdAndEntryDate(otherUserId, TODAY);
+    }
+
+    @Test
+    void saveFromAppleHealth_whenNoEntry_createsOneMarkedAsAppleHealth() {
+        User user = new User();
+        when(weightEntryRepository.findByUserIdAndEntryDate(userId, TODAY)).thenReturn(Optional.empty());
+        when(userRepository.getReferenceById(userId)).thenReturn(user);
+
+        boolean changed = weightService.saveFromAppleHealth(userId, TODAY, new BigDecimal("81.3"));
+
+        ArgumentCaptor<WeightEntry> saved = ArgumentCaptor.forClass(WeightEntry.class);
+        verify(weightEntryRepository).saveAndFlush(saved.capture());
+        assertTrue(changed);
+        assertSame(user, saved.getValue().getUser());
+        assertEquals(EntrySource.APPLE_HEALTH, saved.getValue().getSource());
+        assertEquals(new BigDecimal("81.3"), saved.getValue().getWeightKg());
+    }
+
+    @Test
+    void saveFromAppleHealth_whenEntryIsManual_leavesItUntouched() {
+        WeightEntry manual = entry(TODAY, "82.0");
+        when(weightEntryRepository.findByUserIdAndEntryDate(userId, TODAY)).thenReturn(Optional.of(manual));
+
+        boolean changed = weightService.saveFromAppleHealth(userId, TODAY, new BigDecimal("81.3"));
+
+        assertFalse(changed);
+        assertEquals(new BigDecimal("82.0"), manual.getWeightKg());
+        assertEquals(EntrySource.MANUAL, manual.getSource());
+        verify(weightEntryRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void saveFromAppleHealth_whenEntryIsFromAppleHealthWithAnotherValue_refreshesIt() {
+        WeightEntry synced = entry(TODAY, "82.0");
+        synced.setSource(EntrySource.APPLE_HEALTH);
+        when(weightEntryRepository.findByUserIdAndEntryDate(userId, TODAY)).thenReturn(Optional.of(synced));
+
+        boolean changed = weightService.saveFromAppleHealth(userId, TODAY, new BigDecimal("81.3"));
+
+        assertTrue(changed);
+        assertEquals(new BigDecimal("81.3"), synced.getWeightKg());
+        assertEquals(EntrySource.APPLE_HEALTH, synced.getSource());
+        verify(weightEntryRepository).saveAndFlush(synced);
+    }
+
+    @Test
+    void saveFromAppleHealth_whenEntryIsFromAppleHealthWithTheSameValue_reportsNoChange() {
+        WeightEntry synced = entry(TODAY, "82.0");
+        synced.setSource(EntrySource.APPLE_HEALTH);
+        when(weightEntryRepository.findByUserIdAndEntryDate(userId, TODAY)).thenReturn(Optional.of(synced));
+
+        boolean changed = weightService.saveFromAppleHealth(userId, TODAY, new BigDecimal("82.00"));
+
+        assertFalse(changed);
+        verify(weightEntryRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void upsert_whenEntryCameFromAppleHealth_turnsItIntoAManualEntry() {
+        WeightEntry synced = entry(TODAY, "82.0");
+        synced.setSource(EntrySource.APPLE_HEALTH);
+        when(weightEntryRepository.findByUserIdAndEntryDate(userId, TODAY)).thenReturn(Optional.of(synced));
+
+        weightService.upsert(userId, TODAY, new BigDecimal("82.0"));
+
+        assertEquals(EntrySource.MANUAL, synced.getSource());
     }
 
     private WeightEntry entry(LocalDate date, String weightKg) {

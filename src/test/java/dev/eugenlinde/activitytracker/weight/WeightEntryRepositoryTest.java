@@ -1,6 +1,7 @@
 package dev.eugenlinde.activitytracker.weight;
 
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
+import dev.eugenlinde.activitytracker.common.EntrySource;
 import dev.eugenlinde.activitytracker.user.model.User;
 import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
 import org.hibernate.exception.ConstraintViolationException;
@@ -84,6 +85,25 @@ class WeightEntryRepositoryTest {
         assertEquals(0, new BigDecimal("81.3").compareTo(entry.getWeightKg()));
         assertNotNull(entry.getCreatedAt());
         assertNotNull(entry.getUpdatedAt());
+    }
+
+    @Test
+    void newEntry_hasSourceManual_andAppleHealthIsStored() {
+        WeightEntry entry = persistEntry(owner, "2026-11-05", "81.3");
+        entityManager.clear();
+
+        WeightEntry found = weightEntryRepository
+                .findByUserIdAndEntryDate(owner.getId(), LocalDate.parse("2026-11-05"))
+                .orElseThrow();
+        assertEquals(EntrySource.MANUAL, found.getSource());
+
+        found.setSource(EntrySource.APPLE_HEALTH);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(
+                EntrySource.APPLE_HEALTH,
+                weightEntryRepository.findById(entry.getId()).orElseThrow().getSource());
     }
 
     @Test

@@ -5,6 +5,7 @@ import {
   ACTIVITIES_ROUTE,
   ACTIVITY_ROUTE,
   AEROBIC_ROUTE,
+  APPLE_HEALTH_ROUTE,
   DASHBOARD_ROUTE,
   DIET_ROUTE,
   FALLBACK_ROUTE,
@@ -16,6 +17,7 @@ import {
 } from './lib/routes'
 import { ActivitiesPage } from './pages/ActivitiesPage'
 import { AerobicPage } from './pages/AerobicPage'
+import { AppleHealthPage } from './pages/AppleHealthPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DietPage } from './pages/DietPage'
 import { GarminPage } from './pages/GarminPage'
@@ -38,6 +40,7 @@ export default function App() {
           <Route path={SHARES_ROUTE}element={<SharesPage />} />
           <Route path={IMPORT_ROUTE} element={<ImportPage />} />
           <Route path={GARMIN_ROUTE} element={<GarminPage />} />
+          <Route path={APPLE_HEALTH_ROUTE} element={<AppleHealthPage />} />
           <Route path={SHARED_ROUTE} element={<SharedLogPage />} />
           <Route path={ACTIVITY_ROUTE} element={<WorkoutPage />} />
           <Route path={FALLBACK_ROUTE} element={<Navigate to={DASHBOARD_ROUTE} replace />} />

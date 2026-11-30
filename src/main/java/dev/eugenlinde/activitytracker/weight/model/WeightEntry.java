@@ -1,8 +1,11 @@
 package dev.eugenlinde.activitytracker.weight.model;
 
+import dev.eugenlinde.activitytracker.common.EntrySource;
 import dev.eugenlinde.activitytracker.user.model.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -42,6 +45,12 @@ public class WeightEntry {
     @Getter
     @Setter
     private BigDecimal weightKg;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    @Getter
+    @Setter
+    private EntrySource source = EntrySource.MANUAL;
 
     @CreationTimestamp
     @Getter

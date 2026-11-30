@@ -135,6 +135,26 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(exception.getMessage(), HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(BodyFatEntryNotFoundException.class)
+    public ResponseEntity<Object> bodyFatEntryNotFoundException(BodyFatEntryNotFoundException exception) {
+        return new ResponseEntity<>(exception.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InvalidSyncTokenException.class)
+    public ResponseEntity<Object> invalidSyncTokenException(InvalidSyncTokenException exception) {
+        return new ResponseEntity<>("Unauthorized", HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(SyncTokenNotFoundException.class)
+    public ResponseEntity<Object> syncTokenNotFoundException(SyncTokenNotFoundException exception) {
+        return new ResponseEntity<>(exception.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InvalidSyncBodyException.class)
+    public ResponseEntity<Object> invalidSyncBodyException(InvalidSyncBodyException exception) {
+        return new ResponseEntity<>(exception.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(StepEntryNotFoundException.class)
     public ResponseEntity<Object> stepEntryNotFoundException(StepEntryNotFoundException exception) {
         return new ResponseEntity<>(exception.getMessage(), HttpStatus.NOT_FOUND);

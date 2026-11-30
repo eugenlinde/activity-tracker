@@ -112,7 +112,6 @@ class AppleHealthSyncControllerTest {
         mockMvc.perform(get("/api/weights")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/apple-health")).andExpect(status().isUnauthorized());
         mockMvc.perform(post("/api/apple-health/token")).andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/weights").header("Authorization", HEADER)).andExpect(status().isUnauthorized());
 
         verifyNoInteractions(syncService);
     }

@@ -14,8 +14,9 @@ export function shortcutInstallUrl(name: string): string {
   return `/${encodeURIComponent(fileName)}`
 }
 
-export function syncNowUrl(name: string): string {
-  return `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`
+export function syncNowUrl(name: string, token: string): string {
+  const query = `name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(token)}`
+  return `shortcuts://run-shortcut?${query}`
 }
 
 export function canRunShortcuts(userAgent: string, maxTouchPoints: number): boolean {

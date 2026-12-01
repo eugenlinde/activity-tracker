@@ -4,7 +4,9 @@ import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { stepsApi } from '../api/steps'
 import type { StepsEntry } from '../api/types'
 import { useLanguage } from '../i18n/LanguageContext'
+import { stepsCountText } from '../lib/dashboardText'
 import { addDays, formatShortDate, todayIso } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { buildStepsChart, formatSteps, STEPS_CHART, STEPS_GOAL, weeklyAverages } from '../lib/stepsChart'
 import { staggerDelay } from '../lib/motion'
 import { useCountUp } from '../lib/useCountUp'
@@ -16,11 +18,6 @@ import { StepsGoalDialog } from './StepsGoalDialog'
 
 const LOADED_DAYS = 56
 const BELOW_GOAL = '#3A414B'
-
-const RANGE_OPTIONS = [
-  { label: '2 weeks', value: 14 },
-  { label: '8 weeks', value: 56 },
-]
 
 export function StepsCard() {
   useLanguage()
@@ -74,40 +71,50 @@ export function StepsCard() {
   const list = entries ?? []
   const chart = buildStepsChart(list, to, days, activeGoal)
   const averages = weeklyAverages(list, to)
+  const rangeOptions = [
+    { label: t('dashboard.steps.range.2weeks'), value: 14 },
+    { label: t('dashboard.steps.range.8weeks'), value: 56 },
+  ]
   const thisWeek = useCountUp(averages.thisWeek)
   const lastWeek = useCountUp(averages.lastWeek)
 
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Steps per day</h2>
-        <Segmented size="small" options={RANGE_OPTIONS} value={days} onChange={setDays} aria-label="Range" />
+        <h2>{t('dashboard.steps.title')}</h2>
+        <Segmented
+          size="small"
+          options={rangeOptions}
+          value={days}
+          onChange={setDays}
+          aria-label={t('dashboard.steps.range.label')}
+        />
       </div>
 
       <div className="stat-row">
         <div className="stat-block">
-          <div className="stat-label">This week avg</div>
+          <div className="stat-label">{t('dashboard.steps.thisWeekAvg')}</div>
           <div className="stat">{formatSteps(thisWeek === null ? null : Math.round(thisWeek))}</div>
         </div>
         <div className="stat-block">
-          <div className="stat-label">Last week avg</div>
+          <div className="stat-label">{t('dashboard.steps.lastWeekAvg')}</div>
           <div className="stat muted">{formatSteps(lastWeek === null ? null : Math.round(lastWeek))}</div>
         </div>
         <div className="stat-block">
-          <div className="stat-label">Goal</div>
+          <div className="stat-label">{t('dashboard.steps.goal')}</div>
           <div className="stat muted">
             {formatSteps(activeGoal)}
             <Button
               type="text"
               size="small"
               icon={<EditOutlined />}
-              aria-label="Edit steps goal"
+              aria-label={t('dashboard.steps.editGoal')}
               onClick={() => setGoalDialogOpen(true)}
             />
           </div>
         </div>
         <Button icon={<PlusOutlined />} onClick={() => setDialogOpen(true)} style={{ marginLeft: 'auto' }}>
-          Add
+          {t('dashboard.add')}
         </Button>
       </div>
 
@@ -115,14 +122,14 @@ export function StepsCard() {
       <ErrorMessage error={goalError} />
 
       {entries !== null && chart.bars.length === 0 ? (
-        <span className="muted">No steps logged in this period.</span>
+        <span className="muted">{t('dashboard.steps.empty')}</span>
       ) : (
         <>
           <svg
             viewBox={`0 0 ${STEPS_CHART.width} ${STEPS_CHART.height}`}
             style={{ width: '100%', height: 'auto', display: 'block' }}
             role="img"
-            aria-label={`Daily steps for the last ${days} days with the goal line at ${formatSteps(activeGoal)}`}
+            aria-label={t('dashboard.steps.chartLabel', { days, goal: formatSteps(activeGoal) })}
           >
             <line
               x1={STEPS_CHART.left}
@@ -148,7 +155,10 @@ export function StepsCard() {
                   fill={bar.reached ? palette.sage : BELOW_GOAL}
                 >
                   <title>
-                    {formatShortDate(bar.date)}: {formatSteps(bar.steps)} steps
+                    {t('dashboard.chart.point', {
+                      date: formatShortDate(bar.date),
+                      value: stepsCountText(bar.steps),
+                    })}
                   </title>
                 </rect>
               ))}
@@ -169,9 +179,9 @@ export function StepsCard() {
             <span>{formatShortDate(addDays(to, -(days - 1)))}</span>
             <span className="legend">
               <span className="legend-swatch" style={{ background: palette.sage }} />
-              Goal reached
+              {t('dashboard.steps.legend.reached')}
               <span className="legend-swatch" style={{ background: BELOW_GOAL }} />
-              Below goal
+              {t('dashboard.steps.legend.below')}
             </span>
             <span>{formatShortDate(to)}</span>
           </div>
@@ -187,14 +197,14 @@ export function StepsCard() {
 
       <DayEntryDialog
         open={dialogOpen}
-        title="Add steps"
-        valueLabel="Steps"
+        title={t('dashboard.steps.addTitle')}
+        valueLabel={t('dashboard.steps.valueLabel')}
         min={0}
         max={100000}
         step={1}
         inputMode="numeric"
         entries={list.map((entry) => ({ date: entry.date, value: entry.steps }))}
-        describe={(value) => `${formatSteps(value)} steps`}
+        describe={stepsCountText}
         onSave={stepsApi.save}
         onRemove={stepsApi.remove}
         onClose={() => setDialogOpen(false)}

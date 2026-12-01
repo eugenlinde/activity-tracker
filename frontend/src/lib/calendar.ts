@@ -1,7 +1,8 @@
 import type { ActivityResponse } from '../api/types'
 import { toIsoDate } from './dates'
 import { isoToMinutes } from './duration'
-import { currentLocale } from './i18n'
+import { pluralKey } from './dashboardText'
+import { currentLocale, t } from './i18n'
 
 export const AEROBIC_PATH = '/aerobic'
 
@@ -76,19 +77,26 @@ export function groupByLocalDay(activities: ActivityResponse[]): Record<string, 
 }
 
 export function dayLine(summary: DaySummary | undefined): string {
-  if (!summary || (!summary.hasWorkout && !summary.hasAerobic)) return 'Rest day — nothing logged'
+  if (!summary || (!summary.hasWorkout && !summary.hasAerobic)) return t('dashboard.calendar.line.rest')
   const parts: string[] = []
-  if (summary.hasWorkout) parts.push('Gym workout')
-  if (summary.hasAerobic) parts.push('Aerobic')
-  if (summary.hasAerobic && summary.aerobicMinutes > 0) parts.push(`${summary.aerobicMinutes} min`)
+  if (summary.hasWorkout) parts.push(t('dashboard.calendar.workout'))
+  if (summary.hasAerobic) parts.push(t('dashboard.calendar.aerobic'))
+  if (summary.hasAerobic && summary.aerobicMinutes > 0) {
+    parts.push(t('dashboard.calendar.line.minutes', { minutes: summary.aerobicMinutes }))
+  }
   return parts.join(' · ')
 }
 
 export function dayLabel(isoDate: string, summary: DaySummary | undefined): string {
   const parts = [dayAndMonth(isoDate)]
-  if (summary?.hasWorkout) parts.push('gym workout')
+  if (summary?.hasWorkout) parts.push(t('dashboard.calendar.label.workout'))
   if (summary?.hasAerobic) {
-    parts.push(summary.aerobicMinutes > 0 ? `aerobic ${summary.aerobicMinutes} minutes` : 'aerobic')
+    const minutes = summary.aerobicMinutes
+    parts.push(
+      minutes > 0
+        ? t(pluralKey('dashboard.calendar.label.aerobicMinutes', minutes), { minutes })
+        : t('dashboard.calendar.label.aerobic'),
+    )
   }
   return parts.join(', ')
 }

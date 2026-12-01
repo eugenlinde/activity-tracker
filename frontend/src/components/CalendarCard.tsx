@@ -17,6 +17,7 @@ import {
 } from '../lib/calendar'
 import { useLanguage } from '../i18n/LanguageContext'
 import { todayIso, weekdayShortNames } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { staggerDelay } from '../lib/motion'
 import { palette } from '../theme'
 import { ErrorMessage } from './ErrorMessage'
@@ -80,13 +81,13 @@ export function CalendarCard() {
           {monthTitle(year, month)}
         </h2>
         <div className="calendar-nav">
-          <Button icon={<LeftOutlined />} aria-label="Previous month" onClick={() => shift(-1)} />
+          <Button icon={<LeftOutlined />} aria-label={t('dashboard.calendar.previousMonth')} onClick={() => shift(-1)} />
           <Button
             onClick={() => goTo(Number(today.slice(0, 4)), Number(today.slice(5, 7)))}
           >
-            Today
+            {t('dashboard.calendar.today')}
           </Button>
-          <Button icon={<RightOutlined />} aria-label="Next month" onClick={() => shift(1)} />
+          <Button icon={<RightOutlined />} aria-label={t('dashboard.calendar.nextMonth')}onClick={() => shift(1)} />
         </div>
       </div>
 
@@ -135,7 +136,7 @@ export function CalendarCard() {
                     className="calendar-mark m-pop"
                     style={{ background: palette.sage, animationDelay: delay }}
                   >
-                    W
+                    {t('dashboard.calendar.mark.workout')}
                   </span>
                 )}
                 {summary?.hasAerobic && (
@@ -143,7 +144,7 @@ export function CalendarCard() {
                     className="calendar-mark m-pop"
                     style={{ background: palette.blue, animationDelay: delay }}
                   >
-                    A
+                    {t('dashboard.calendar.mark.aerobic')}
                   </span>
                 )}
               </span>
@@ -163,7 +164,7 @@ export function CalendarCard() {
               type="text"
               size="small"
               icon={<CloseOutlined />}
-              aria-label="Close"
+              aria-label={t('dashboard.calendar.close')}
               onClick={() => setSelected(null)}
             />
           </div>
@@ -172,12 +173,12 @@ export function CalendarCard() {
             <div className="calendar-panel-actions">
               {selectedSummary.hasWorkout && selectedSummary.firstWorkoutId !== null && (
                 <Link to={workoutPath(selectedSummary.firstWorkoutId)}>
-                  <Button>View workout</Button>
+                  <Button>{t('dashboard.calendar.viewWorkout')}</Button>
                 </Link>
               )}
               {selectedSummary.hasAerobic && (
                 <Link to={AEROBIC_PATH}>
-                  <Button>View aerobic</Button>
+                  <Button>{t('dashboard.calendar.viewAerobic')}</Button>
                 </Link>
               )}
             </div>
@@ -188,17 +189,17 @@ export function CalendarCard() {
       <div className="calendar-legend">
         <span className="legend">
           <span className="calendar-mark" style={{ background: palette.sage }}>
-            W
+            {t('dashboard.calendar.mark.workout')}
           </span>
-          Gym workout
+          {t('dashboard.calendar.workout')}
         </span>
         <span className="legend">
           <span className="calendar-mark" style={{ background: palette.blue }}>
-            A
+            {t('dashboard.calendar.mark.aerobic')}
           </span>
-          Aerobic
+          {t('dashboard.calendar.aerobic')}
         </span>
-        <span>Tap a day for details</span>
+        <span>{t('dashboard.calendar.hint')}</span>
       </div>
     </section>
   )

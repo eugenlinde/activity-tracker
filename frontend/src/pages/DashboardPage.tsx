@@ -4,6 +4,7 @@ import { StepsCard } from '../components/StepsCard'
 import { WeightCard } from '../components/WeightCard'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatLongToday } from '../lib/dates'
+import { t } from '../lib/i18n'
 
 export function DashboardPage() {
   useLanguage()
@@ -12,7 +13,7 @@ export function DashboardPage() {
       <header className="page-header">
         <div>
           <div className="page-kicker">{formatLongToday()}</div>
-          <h1>Overview</h1>
+          <h1>{t('dashboard.title')}</h1>
         </div>
       </header>
       <div className="dashboard-grid m-stagger">

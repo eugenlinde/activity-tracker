@@ -4,9 +4,9 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { formatSet } from '../lib/details'
 
 export function ExerciseDetails({ details }: { details: ActivityDetails | null }) {
-  useLanguage()
+  const { t } = useLanguage()
   const exercises = details?.exerciseList ?? []
-  if (exercises.length === 0) return <span className="muted">No exercises recorded.</span>
+  if (exercises.length === 0) return <span className="muted">{t('workouts.exercises.empty')}</span>
 
   return (
     <ol className="exercises">
@@ -22,8 +22,12 @@ export function ExerciseDetails({ details }: { details: ActivityDetails | null }
                 exercise.name
               )}
             </strong>
-            {exercise.targetReps && <span className="muted">target {exercise.targetReps}</span>}
-            {exercise.repsInReserve && <span className="muted">RIR {exercise.repsInReserve}</span>}
+            {exercise.targetReps && (
+              <span className="muted">{t('workouts.exercise.target', { reps: exercise.targetReps })}</span>
+            )}
+            {exercise.repsInReserve && (
+              <span className="muted">{t('workouts.exercise.rir', { value: exercise.repsInReserve })}</span>
+            )}
           </div>
           {(exercise.workoutSetList ?? []).length > 0 && (
             <div className="sets">

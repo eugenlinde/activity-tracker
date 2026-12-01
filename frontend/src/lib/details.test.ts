@@ -20,6 +20,11 @@ describe('formatSet', () => {
     expect(formatSet({ weight: 77.5, reps: 8 })).toBe('77,5 kg × 8')
     expect(formatSet({ weight: 80, reps: 8 })).toBe('80 kg × 8')
   })
+
+  it('shows a dash for a missing weight in Estonian', () => {
+    setLanguage('et')
+    expect(formatSet({ weight: null, reps: 8 })).toBe('— × 8')
+  })
 })
 
 function exercise(patch: Partial<Exercise> = {}): Exercise {

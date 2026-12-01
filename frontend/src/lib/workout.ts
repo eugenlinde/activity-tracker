@@ -1,7 +1,7 @@
 import type { ActivityDetails, Exercise, WorkoutSet } from '../api/types'
 import { ApiError } from '../api/client'
 import { isoToMinutes } from './duration'
-import { currentLocale, formatInteger, formatNumber } from './i18n'
+import { currentLocale, formatInteger, formatNumber, t } from './i18n'
 
 export function parseWorkoutId(param: string | undefined): number | null {
   return param !== undefined && /^\d+$/.test(param) ? Number(param) : null
@@ -38,20 +38,26 @@ function nonBlank(value: string | null | undefined): string | null {
   return trimmed === '' ? null : trimmed
 }
 
+export function formatSessionCount(count: number): string {
+  return t(count === 1 ? 'workouts.count.one' : 'workouts.count.other', { count })
+}
+
 export function formatTarget(exercise: Exercise): string | null {
   const sets =
     exercise.targetSets === null || exercise.targetSets === undefined
       ? null
-      : `${exercise.targetSets} ${exercise.targetSets === 1 ? 'set' : 'sets'}`
+      : t(exercise.targetSets === 1 ? 'workouts.target.sets.one' : 'workouts.target.sets.other', {
+          count: exercise.targetSets,
+        })
   const repsText = nonBlank(exercise.targetReps)
-  const reps = repsText === null ? null : `${repsText} reps`
+  const reps = repsText === null ? null : t('workouts.target.reps', { reps: repsText })
   const rirText = nonBlank(exercise.repsInReserve)
-  const rir = rirText === null ? null : `RIR ${rirText}`
+  const rir = rirText === null ? null : t('workouts.exercise.rir', { value: rirText })
 
   const volumePart = [sets, reps].filter((part): part is string => part !== null).join(' × ')
   const parts = [volumePart === '' ? null : volumePart, rir].filter((part): part is string => part !== null)
   if (parts.length === 0) return null
-  return `Target: ${parts.join(' · ')}`
+  return t('workouts.target.label', { parts: parts.join(' · ') })
 }
 
 export function formatSetChip(set: WorkoutSet): string {

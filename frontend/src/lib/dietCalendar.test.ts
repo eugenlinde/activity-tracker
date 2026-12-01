@@ -8,6 +8,7 @@ import {
   dayAriaLabel,
   dayLabel,
   DIET_STATUSES,
+  dietStatusText,
   doneRequest,
   monthOf,
   monthRange,
@@ -179,11 +180,47 @@ describe('labels', () => {
     expect(dayAriaLabel('2026-10-22', 'OUTSIDE')).toBe('22 October, Outside')
   })
 
-  it('describes the four statuses', () => {
-    expect(DIET_STATUSES.ON_PLAN).toMatchObject({ letter: 'P', color: '#A8B9A3', buttonLabel: 'Ate by the plan' })
-    expect(DIET_STATUSES.MORE).toMatchObject({ letter: 'M', color: '#C9B08A', legendLabel: 'Ate more' })
-    expect(DIET_STATUSES.LESS).toMatchObject({ letter: 'L', color: '#8DAACB', counterLabel: 'Less' })
-    expect(DIET_STATUSES.OUTSIDE).toMatchObject({ letter: 'O', color: '#C58F94', legendLabel: 'Outside plan' })
+  it('keeps the colours of the four statuses', () => {
+    expect(DIET_STATUSES.ON_PLAN.color).toBe('#A8B9A3')
+    expect(DIET_STATUSES.MORE.color).toBe('#C9B08A')
+    expect(DIET_STATUSES.LESS.color).toBe('#8DAACB')
+    expect(DIET_STATUSES.OUTSIDE.color).toBe('#C58F94')
+  })
+
+  it('writes the English status texts', () => {
+    expect(dietStatusText('ON_PLAN', 'letter')).toBe('P')
+    expect(dietStatusText('ON_PLAN', 'counter')).toBe('On plan')
+    expect(dietStatusText('ON_PLAN', 'legend')).toBe('On plan')
+    expect(dietStatusText('ON_PLAN', 'button')).toBe('Ate by the plan')
+    expect(dietStatusText('MORE', 'letter')).toBe('M')
+    expect(dietStatusText('MORE', 'counter')).toBe('More')
+    expect(dietStatusText('MORE', 'legend')).toBe('Ate more')
+    expect(dietStatusText('MORE', 'button')).toBe('Ate more than planned')
+    expect(dietStatusText('LESS', 'letter')).toBe('L')
+    expect(dietStatusText('LESS', 'counter')).toBe('Less')
+    expect(dietStatusText('LESS', 'legend')).toBe('Ate less')
+    expect(dietStatusText('LESS', 'button')).toBe('Ate less than planned')
+    expect(dietStatusText('OUTSIDE', 'letter')).toBe('O')
+    expect(dietStatusText('OUTSIDE', 'counter')).toBe('Outside')
+    expect(dietStatusText('OUTSIDE', 'legend')).toBe('Outside plan')
+    expect(dietStatusText('OUTSIDE', 'button')).toBe('Ate outside the plan')
+  })
+
+  it('writes the Estonian status texts', () => {
+    setLanguage('et')
+    expect(dietStatusText('ON_PLAN', 'letter')).toBe('K')
+    expect(dietStatusText('MORE', 'letter')).toBe('R')
+    expect(dietStatusText('LESS', 'letter')).toBe('V')
+    expect(dietStatusText('OUTSIDE', 'letter')).toBe('M')
+    expect(dietStatusText('ON_PLAN', 'button')).toBe('Sõin kava järgi')
+    expect(dietStatusText('OUTSIDE', 'counter')).toBe('Mööda')
+  })
+
+  it('labels today and a day with a status in Estonian', () => {
+    setLanguage('et')
+    expect(dayLabel('2026-11-10', TODAY)).toBe('Täna · 10. november')
+    expect(dayAriaLabel('2026-10-22', 'ON_PLAN')).toBe('22. oktoober, Kava järgi')
+    expect(dayAriaLabel('2026-10-22', undefined)).toBe('22. oktoober')
   })
 })
 

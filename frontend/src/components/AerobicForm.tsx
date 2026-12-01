@@ -4,7 +4,8 @@ import type { ActivityRequest, ActivityType } from '../api/types'
 import { AEROBIC_KINDS, aerobicStartedAt } from '../lib/aerobic'
 import { todayIso } from '../lib/dates'
 import { minutesToIso } from '../lib/duration'
-import { ACTIVITY_LABELS } from '../lib/labels'
+import { useLanguage } from '../i18n/LanguageContext'
+import { activityLabel } from '../lib/labels'
 import { ErrorMessage } from './ErrorMessage'
 import { Field } from './Field'
 
@@ -14,17 +15,18 @@ interface Props {
   onClose: () => void
 }
 
-const KIND_OPTIONS = AEROBIC_KINDS.map((kind) => ({ value: kind, label: ACTIVITY_LABELS[kind] }))
-
 export function AerobicForm({ open, onClose, onSubmit }: Props) {
+  const { t } = useLanguage()
   return (
-    <Modal open={open} title="Add aerobic" onCancel={onClose} footer={null} destroyOnHidden width={440}>
+    <Modal open={open} title={t('aerobic.form.title')} onCancel={onClose} footer={null} destroyOnHidden width={440}>
       <AerobicFormBody onClose={onClose} onSubmit={onSubmit} />
     </Modal>
   )
 }
 
 function AerobicFormBody({ onClose, onSubmit }: Omit<Props, 'open'>) {
+  const { t } = useLanguage()
+  const kindOptions = AEROBIC_KINDS.map((kind) => ({ value: kind, label: activityLabel(kind) }))
   const [kind, setKind] = useState<ActivityType>('RUNNING')
   const [date, setDate] = useState(todayIso())
   const [minutes, setMinutes] = useState('30')
@@ -53,14 +55,14 @@ function AerobicFormBody({ onClose, onSubmit }: Omit<Props, 'open'>) {
 
   return (
     <form className="form" onSubmit={save}>
-      <Field label="Activity">
-        <Select<ActivityType> value={kind} onChange={setKind} options={KIND_OPTIONS} />
+      <Field label={t('aerobic.form.activity')}>
+        <Select<ActivityType> value={kind} onChange={setKind} options={kindOptions} />
       </Field>
       <div className="form-grid">
-        <Field label="Date">
+        <Field label={t('aerobic.form.date')}>
           <Input type="date" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
-        <Field label="Minutes">
+        <Field label={t('aerobic.form.minutes')}>
           <Input
             type="number"
             inputMode="numeric"
@@ -73,14 +75,19 @@ function AerobicFormBody({ onClose, onSubmit }: Omit<Props, 'open'>) {
           />
         </Field>
       </div>
-      <Field label="Note (optional)">
-        <Input value={note} maxLength={255} placeholder="Easy pace, Zone 2…" onChange={(e) => setNote(e.target.value)} />
+      <Field label={t('aerobic.form.note')}>
+        <Input
+          value={note}
+          maxLength={255}
+          placeholder={t('aerobic.form.notePlaceholder')}
+          onChange={(e) => setNote(e.target.value)}
+        />
       </Field>
       <ErrorMessage error={error} />
       <div className="form-actions">
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t('aerobic.form.cancel')}</Button>
         <Button type="primary" htmlType="submit" loading={busy}>
-          Add
+          {t('aerobic.add')}
         </Button>
       </div>
     </form>

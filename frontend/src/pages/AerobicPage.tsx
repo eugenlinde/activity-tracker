@@ -9,11 +9,11 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { useLanguage } from '../i18n/LanguageContext'
 import { aerobicSummary, toAerobicEntries, type AerobicEntry } from '../lib/aerobic'
 import { formatMonthName, formatShortDate, formatWeekday, todayIso } from '../lib/dates'
-import { ACTIVITY_LABELS } from '../lib/labels'
+import { activityLabel } from '../lib/labels'
 import { staggerDelay } from '../lib/motion'
 
 export function AerobicPage() {
-  useLanguage()
+  const { t } = useLanguage()
   const { modal } = App.useApp()
   const [entries, setEntries] = useState<AerobicEntry[]>([])
   const [creating, setCreating] = useState(false)
@@ -43,8 +43,8 @@ export function AerobicPage() {
 
   function remove(entry: AerobicEntry) {
     modal.confirm({
-      title: 'Delete this entry?',
-      okText: 'Delete',
+      title: t('aerobic.deleteConfirm'),
+      okText: t('aerobic.deleteOk'),
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
@@ -65,25 +65,29 @@ export function AerobicPage() {
       <header className="page-header">
         <div>
           <div className="page-kicker">
-            {summary.thisWeek} min this week · {summary.thisMonth} min in {formatMonthName(today)}
+            {t('aerobic.kicker', {
+              week: summary.thisWeek,
+              month: summary.thisMonth,
+              monthName: formatMonthName(today),
+            })}
           </div>
-          <h1>Aerobic</h1>
+          <h1>{t('aerobic.title')}</h1>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>
-          Add
+          {t('aerobic.add')}
         </Button>
       </header>
       <ErrorMessage error={error} />
       <div className="stack m-still">
         <AerobicWeeksCard entries={entries} today={today} ready={loaded} />
         {entries.length === 0 ? (
-          <div className="empty">No aerobic logged yet.</div>
+          <div className="empty">{t('aerobic.empty')}</div>
         ) : (
           <>
             <div className="aerobic-head">
-              <span>Date</span>
-              <span>Activity</span>
-              <span>Min</span>
+              <span>{t('aerobic.head.date')}</span>
+              <span>{t('aerobic.head.activity')}</span>
+              <span>{t('aerobic.head.minutes')}</span>
               <span />
             </div>
             {entries.map((entry, index) => (
@@ -98,14 +102,14 @@ export function AerobicPage() {
                   <span className="workout-weekday">{formatWeekday(entry.date)}</span>
                 </span>
                 <span style={{ minWidth: 0 }}>
-                  <span className="workout-title">{ACTIVITY_LABELS[entry.kind]}</span>
+                  <span className="workout-title">{activityLabel(entry.kind)}</span>
                   <span className="workout-summary">{entry.note ?? ''}</span>
                 </span>
                 <span className="aerobic-minutes">{entry.minutes}</span>
                 <Button
                   type="text"
                   danger
-                  aria-label="Delete entry"
+                  aria-label={t('aerobic.delete')}
                   icon={<DeleteOutlined />}
                   onClick={() => remove(entry)}
                 />

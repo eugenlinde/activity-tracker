@@ -1,5 +1,6 @@
 import { Button, Input } from 'antd'
 import { CloseOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
+import { useLanguage } from '../i18n/LanguageContext'
 import { emptyExercise, emptySet, MAX_EXERCISES, MAX_SETS, type ExerciseDraft, type SetDraft } from '../lib/details'
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function ExerciseEditor({ value, onChange }: Props) {
+  const { t } = useLanguage()
   function updateExercise(index: number, patch: Partial<ExerciseDraft>) {
     onChange(value.map((exercise, i) => (i === index ? { ...exercise, ...patch } : exercise)))
   }
@@ -33,13 +35,13 @@ export function ExerciseEditor({ value, onChange }: Props) {
 
   return (
     <fieldset className="exercise-editor">
-      <legend>Exercises</legend>
+      <legend>{t('workouts.exercises.title')}</legend>
       {value.map((exercise, index) => (
         <div key={index} className="exercise-edit">
           <div className="row">
             <Input
-              aria-label="Exercise name"
-              placeholder="Exercise name"
+              aria-label={t('workouts.editor.name')}
+              placeholder={t('workouts.editor.name')}
               value={exercise.name}
               onChange={(e) => updateExercise(index, { name: e.target.value })}
               required
@@ -47,32 +49,32 @@ export function ExerciseEditor({ value, onChange }: Props) {
             <Button
               type="text"
               danger
-              aria-label="Remove exercise"
+              aria-label={t('workouts.editor.removeExercise')}
               icon={<DeleteOutlined />}
               onClick={() => removeExercise(index)}
             />
           </div>
           <div className="row">
             <Input
-              aria-label="Target sets"
+              aria-label={t('workouts.editor.targetSets')}
               type="number"
               inputMode="numeric"
               min={1}
               max={12}
               step={1}
-              placeholder="Target sets (1-12)"
+              placeholder={t('workouts.editor.targetSetsHint')}
               value={exercise.targetSets}
               onChange={(e) => updateExercise(index, { targetSets: e.target.value })}
             />
             <Input
-              aria-label="Target reps"
-              placeholder="Target reps (10-15)"
+              aria-label={t('workouts.editor.targetReps')}
+              placeholder={t('workouts.editor.targetRepsHint')}
               value={exercise.targetReps}
               onChange={(e) => updateExercise(index, { targetReps: e.target.value })}
             />
             <Input
-              aria-label="Reps in reserve"
-              placeholder="RIR (1-2)"
+              aria-label={t('workouts.editor.rir')}
+              placeholder={t('workouts.editor.rirHint')}
               value={exercise.repsInReserve}
               onChange={(e) => updateExercise(index, { repsInReserve: e.target.value })}
             />
@@ -81,28 +83,28 @@ export function ExerciseEditor({ value, onChange }: Props) {
             <div key={setIndex} className="row set-row">
               <span className="set-index">#{setIndex + 1}</span>
               <Input
-                aria-label={`Set ${setIndex + 1} weight`}
+                aria-label={t('workouts.editor.setWeight', { number: setIndex + 1 })}
                 type="number"
                 inputMode="decimal"
                 min={0}
                 step="any"
-                placeholder="kg"
+                placeholder={t('workouts.unit.kg')}
                 value={set.weight}
                 onChange={(e) => updateSet(index, setIndex, { weight: e.target.value })}
               />
               <Input
-                aria-label={`Set ${setIndex + 1} reps`}
+                aria-label={t('workouts.editor.setReps', { number: setIndex + 1 })}
                 type="number"
                 inputMode="numeric"
                 min={0}
                 step={1}
-                placeholder="reps"
+                placeholder={t('workouts.editor.reps')}
                 value={set.reps}
                 onChange={(e) => updateSet(index, setIndex, { reps: e.target.value })}
               />
               <Button
                 type="text"
-                aria-label={`Remove set ${setIndex + 1}`}
+                aria-label={t('workouts.editor.removeSet', { number: setIndex + 1 })}
                 icon={<CloseOutlined />}
                 onClick={() => removeSet(index, setIndex)}
               />
@@ -116,19 +118,19 @@ export function ExerciseEditor({ value, onChange }: Props) {
               onClick={() => addSet(index)}
               disabled={exercise.sets.length >= MAX_SETS}
             >
-              Add set
+              {t('workouts.editor.addSet')}
             </Button>
           </div>
           <Input
-            aria-label="Comment"
-            placeholder="Comment"
+            aria-label={t('workouts.editor.comment')}
+            placeholder={t('workouts.editor.comment')}
             value={exercise.comment}
             onChange={(e) => updateExercise(index, { comment: e.target.value })}
           />
           <Input
-            aria-label="Video URL"
+            aria-label={t('workouts.editor.videoUrl')}
             type="url"
-            placeholder="Video URL"
+            placeholder={t('workouts.editor.videoUrl')}
             value={exercise.videoUrl}
             onChange={(e) => updateExercise(index, { videoUrl: e.target.value })}
           />
@@ -140,7 +142,7 @@ export function ExerciseEditor({ value, onChange }: Props) {
           onClick={() => onChange([...value, emptyExercise()])}
           disabled={value.length >= MAX_EXERCISES}
         >
-          Add exercise
+          {t('workouts.editor.addExercise')}
         </Button>
       </div>
     </fieldset>

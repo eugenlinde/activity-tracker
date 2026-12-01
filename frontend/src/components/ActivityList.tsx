@@ -8,7 +8,8 @@ import { ExerciseDetails } from './ExerciseDetails'
 import { useLanguage } from '../i18n/LanguageContext'
 import { exerciseCount } from '../lib/details'
 import { formatDuration } from '../lib/duration'
-import { ACTIVITY_LABELS, formatDay, formatWeekdayTime } from '../lib/labels'
+import { t } from '../lib/i18n'
+import { activityLabel, formatDay, formatWeekdayTime } from '../lib/labels'
 import { staggerDelay } from '../lib/motion'
 import { activityPath } from '../lib/routes'
 
@@ -22,12 +23,14 @@ interface Props {
 function summaryOf(activity: ActivityResponse): string {
   const names = (activity.details?.exerciseList ?? []).map((exercise) => exercise.name)
   if (names.length > 0) return names.join(' · ')
-  return activity.notes ?? 'No details'
+  return activity.notes ?? t('workouts.noDetails')
 }
 
 function titleOf(activity: ActivityResponse): string {
-  const label = ACTIVITY_LABELS[activity.activityType]
-  return activity.duration === null ? label : `${label} · ${formatDuration(activity.duration)}`
+  const label = activityLabel(activity.activityType)
+  return activity.duration === null
+    ? label
+    : t('workouts.titleWithDuration', { type: label, duration: formatDuration(activity.duration) })
 }
 
 export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Props) {
@@ -44,7 +47,7 @@ export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Prop
     })
   }
 
-  if (activities.length === 0) return <div className="empty">No workouts yet.</div>
+  if (activities.length === 0) return <div className="empty">{t('workouts.empty')}</div>
 
   return (
     <div className="stack">
@@ -92,13 +95,13 @@ export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Prop
               {(onEdit || onDelete) && (
                 <div className="workout-actions">
                   {onEdit && (
-                    <Button type="text" aria-label="Edit workout" icon={<EditOutlined />} onClick={() => onEdit(a)} />
+                    <Button type="text" aria-label={t('workouts.edit')} icon={<EditOutlined />} onClick={() => onEdit(a)} />
                   )}
                   {onDelete && (
                     <Button
                       type="text"
                       danger
-                      aria-label="Delete workout"
+                      aria-label={t('workouts.delete')}
                       icon={<DeleteOutlined />}
                       onClick={() => onDelete(a)}
                     />
@@ -110,16 +113,20 @@ export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Prop
               <div className="workout-body m-fade">
                 {a.notes && (
                   <div>
-                    <h3 className="subhead">Notes</h3>
+                    <h3 className="subhead">{t('workouts.notes')}</h3>
                     {a.notes}
                   </div>
                 )}
                 <div>
-                  <h3 className="subhead">Exercises{exerciseCount(a.details) > 0 ? ` (${exerciseCount(a.details)})` : ''}</h3>
+                  <h3 className="subhead">
+                    {exerciseCount(a.details) > 0
+                      ? t('workouts.exercises.count', { count: exerciseCount(a.details) })
+                      : t('workouts.exercises.title')}
+                  </h3>
                   <ExerciseDetails details={a.details} />
                 </div>
                 <div>
-                  <h3 className="subhead">Media</h3>
+                  <h3 className="subhead">{t('workouts.media.title')}</h3>
                   <ActivityMedia activityId={a.id} editable={Boolean(onEdit)} />
                 </div>
               </div>

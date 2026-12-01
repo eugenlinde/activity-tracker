@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { AppleHealthStatusResponse } from '../api/types'
-import { appleHealthStatusText, canRunShortcuts, SHORTCUT_INSTALL_URL, SHORTCUT_NAME, syncNowUrl } from './appleHealth'
+import {
+  appleHealthStatusText,
+  canRunShortcuts,
+  DEFAULT_SHORTCUT_NAME,
+  shortcutInstallUrl,
+  shortcutNameFrom,
+  syncNowUrl,
+} from './appleHealth'
 
 const format = (iso: string) => `<${iso}>`
 
@@ -19,14 +26,32 @@ function status(overrides: Partial<AppleHealthStatusResponse>): AppleHealthStatu
 
 describe('syncNowUrl', () => {
   it('opens the Shortcut by its name, URL-encoded', () => {
-    expect(SHORTCUT_NAME).toBe('Tracker Health Sync')
-    expect(syncNowUrl()).toBe('shortcuts://run-shortcut?name=Tracker%20Health%20Sync')
+    expect(syncNowUrl('Tracker Health Sync')).toBe('shortcuts://run-shortcut?name=Tracker%20Health%20Sync')
+    expect(syncNowUrl('Tracker Health Sync Staging')).toBe(
+      'shortcuts://run-shortcut?name=Tracker%20Health%20Sync%20Staging',
+    )
   })
 })
 
-describe('SHORTCUT_INSTALL_URL', () => {
-  it('is empty until the Shortcut is published', () => {
-    expect(SHORTCUT_INSTALL_URL).toBe('')
+describe('shortcutNameFrom', () => {
+  it('takes the name the site answers with', () => {
+    expect(shortcutNameFrom('Tracker Health Sync Staging\n')).toBe('Tracker Health Sync Staging')
+    expect(shortcutNameFrom('Tracker Health Sync')).toBe('Tracker Health Sync')
+  })
+
+  it('falls back to the default name when the answer is not a name', () => {
+    expect(DEFAULT_SHORTCUT_NAME).toBe('Tracker Health Sync')
+    expect(shortcutNameFrom('')).toBe(DEFAULT_SHORTCUT_NAME)
+    expect(shortcutNameFrom('<!doctype html><html></html>')).toBe(DEFAULT_SHORTCUT_NAME)
+    expect(shortcutNameFrom('../secret')).toBe(DEFAULT_SHORTCUT_NAME)
+    expect(shortcutNameFrom('a'.repeat(61))).toBe(DEFAULT_SHORTCUT_NAME)
+  })
+})
+
+describe('shortcutInstallUrl', () => {
+  it('points at the signed file named after the Shortcut', () => {
+    expect(shortcutInstallUrl('Tracker Health Sync')).toBe('/Tracker%20Health%20Sync.shortcut')
+    expect(shortcutInstallUrl('Tracker Health Sync Staging')).toBe('/Tracker%20Health%20Sync%20Staging.shortcut')
   })
 })
 

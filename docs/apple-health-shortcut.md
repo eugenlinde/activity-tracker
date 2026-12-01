@@ -1,108 +1,89 @@
 # Apple Shortcut "Tracker Health Sync"
 
 Weight and body fat from Apple Health are pushed to the app by an Apple
-Shortcut on your iPhone. The app cannot read Apple Health itself. This page
-is the recipe for building that Shortcut by hand.
+Shortcut on the iPhone. The app cannot read Apple Health itself.
 
-**Not tried on a real phone.** The steps below are written from the
-documentation of the Shortcuts app and of the app's sync endpoint. Expect to
-adjust names and menus on the first real run, and update this page when you
-do.
+The Shortcut is a signed file that the app serves itself:
+`frontend/public/Tracker Health Sync.shortcut` for production and
+`frontend/public/Tracker Health Sync Staging.shortcut` for staging. The
+page "Apple Health" links to the one of the site it is opened on: it
+asks the site for the Shortcut's name (`/apple-health-shortcut-name`,
+answered by the web server from the setting `APPLE_HEALTH_SHORTCUT_NAME`;
+unset means `Tracker Health Sync`, staging's compose file sets the
+staging name). No address of a site is written in the code. The
+file's name becomes the Shortcut's name on the phone, and "Sync now"
+starts the Shortcut by that name, so the files are not renamed.
 
-## Before you start
+First runs against a real iPhone: 2026-12-01. The request arrived but the
+values were wrong: the filter on the kind of sample lacked its date row
+and the phone dropped it. With the corrected file here the developer ran
+it against production the same day and reported the right values.
 
-1. Open the app in a browser, go to **Apple Health** in the sidebar and press
-   **Create token**.
-2. Press **Copy**. The token is shown only once; if you lose it, press
-   **Replace token** and use the new one.
-3. Know the address of the app, for example `https://your-app.example`.
+## Installing it
 
-## Build the Shortcut
+1. In the app, open **Apple Health**, press **Create token** and copy it.
+2. On the iPhone, press **Add the Shortcut** on that page and add it to
+   the Shortcuts app.
+3. It asks for the sync token: paste it.
+4. On the first run, allow reading Health and sending to the app.
+5. Press **Sync now** on the page, or run the Shortcut from the Shortcuts
+   app.
 
-Open the Shortcuts app, press **+** and name the Shortcut exactly
-`Tracker Health Sync`. The **Sync now** button on the page opens it by that
-name.
+The same file works for every user: the token is asked at installation
+and lives only in that phone's copy. The address of the app is written
+into the file, which is why there are two: one sends to production, the
+other to staging. Both can sit on one phone, each with its own token.
 
-1. **Text**: paste the sync token. (Or use **Ask for Input** with the prompt
-   "Sync token" so that the token is not kept inside the Shortcut; then pass
-   its result on instead of this text.) Name the result `Token`.
-2. **Find Health Samples**: type **Body Mass**, sort by **Start Date**,
-   **Latest First**, limit **On** with a limit of **30**.
-3. **Repeat with Each** item of the samples:
-   - **Dictionary** with two keys: `date` = the sample's **Start Date**
-     formatted with **Format Date** → **ISO 8601** (keep the local time zone
-     offset), and `value` = the sample's **Value** in **kg** (set the unit
-     to kilograms in the Health sample's value, not pounds).
-   - **Add to Variable** `Weights`.
-4. **Find Health Samples**: type **Body Fat Percentage**, the same sorting
-   and limit.
-5. **Repeat with Each** item: **Dictionary** with `date` (ISO 8601 as above)
-   and `value` (the sample's value; Health gives a fraction such as 0.179,
-   the app understands both a fraction and a percentage). **Add to
-   Variable** `BodyFat`.
-6. **Dictionary** with two keys: `weights` = the variable `Weights` and
-   `bodyFat` = the variable `BodyFat`.
-7. **Get Contents of URL**:
-   - URL: `https://your-app.example/api/apple-health/sync`
-   - Method: **POST**
-   - Headers: `Authorization` = `Bearer ` followed by the variable `Token`
-     (the word Bearer, one space, then the token).
-   - Request Body: **JSON**, with the dictionary from step 6. (If the
-     Shortcuts app wants the body field by field, add the keys `weights` and
-     `bodyFat` with the type **Array**.)
-8. **Show Result** with the contents of the answer (optional, it shows the
-   counts).
+## What it does
 
-## What the app expects
+1. Keeps the token typed at installation.
+2. Finds the 30 latest **Weight** samples of the last 90 days in Health
+   and turns each into
+   `{"date":"<ISO 8601 with time>","value":"<value>"}`.
+3. The same for the 30 latest **Body Fat Percentage** samples.
+4. Sends `{"weights":[...],"bodyFat":[...]}` as the body of
+   `POST <address>/api/apple-health/sync` with the header
+   `Authorization: Bearer <token>`.
+5. Shows the answer (`Answer: {"weights":{"saved":...},...}`) and opens
+   the Apple Health page of the app.
 
-```json
-{
-  "weights": [{ "date": "2026-11-30T07:15:00+01:00", "value": 73.9 }],
-  "bodyFat": [{ "date": "2026-11-30T07:15:00+01:00", "value": 0.179 }]
-}
+Values are sent as text; the app accepts a dot or a comma. What the app
+does with them is in `docs/ARCHITECTURE.md`, "Apple Health sync".
+
+## Changing it
+
+The Shortcut is not edited by hand. It is generated:
+
+```
+python3 docs/shortcut/build-shortcut.py /tmp/prod.shortcut https://<production address>
+shortcuts sign --mode anyone --input /tmp/prod.shortcut --output "frontend/public/Tracker Health Sync.shortcut"
+python3 docs/shortcut/build-shortcut.py /tmp/staging.shortcut https://<staging address>
+shortcuts sign --mode anyone --input /tmp/staging.shortcut --output "frontend/public/Tracker Health Sync Staging.shortcut"
 ```
 
-- `date` starts with `yyyy-MM-dd`. A full date and time with or without a
-  time zone offset, or just the date, all work. The day is taken as written;
-  nothing is converted between time zones.
-- `value` is a number, or text with a dot or comma (`"73.9"`, `"73,9"`).
-- Weight in kilograms only: 20.0 to 400.0.
-- Body fat as a percentage (3.0 to 60.0) or as a fraction below 1 (0.179
-  becomes 17.9).
-- Several samples on one day: the one with the latest time is used.
-- Days you typed in yourself, or imported, are never overwritten.
-- At most 1000 entries in one sync. Thirty latest samples of each kind is
-  plenty for a daily run.
+- `build-shortcut.py` writes the list of actions as a property list, the
+  format the Shortcuts app stores.
+- `shortcuts sign` is part of macOS. It needs a Mac that is signed in to
+  iCloud; an iPhone refuses an unsigned file. This is why the factory
+  cannot produce the file: its agents run no commands and GitHub's
+  machines are not Macs.
+- The signature carries Apple's certificate chain and an opaque
+  identifier of the signing account; no name or email in readable form.
 
-The answer says how many entries were `saved`, `unchanged` or `skipped` for
-weight and for body fat, for example:
-
-```json
-{
-  "weights": { "saved": 2, "unchanged": 1, "skipped": 0 },
-  "bodyFat": { "saved": 2, "unchanged": 0, "skipped": 1 }
-}
-```
-
-## First run
-
-1. Run the Shortcut from the Shortcuts app and allow access to Body Mass and
-   Body Fat Percentage in Health when asked.
-2. Open the Apple Health page in the app: **Last sync** shows the time and
-   the counts.
-3. Check the dashboard: the weight chart and the new **Body fat** card.
+Users who already have the Shortcut keep their copy; to get a changed
+one they delete it and add it again.
 
 ## If something goes wrong
 
-- **401 Unauthorized**: the token is wrong, was replaced or was removed. Create
-  a new one on the page and paste it into the Shortcut.
-- **400 Sync body is not readable**: the request body is not a JSON object
-  with lists in `weights` and `bodyFat`. Check step 6 and the request body in
-  step 7.
-- **400 A sync carries at most 1000 entries**: lower the limit in steps 2 and
-  4.
-- **Everything is `skipped`**: the dates or values are not in the shape above,
-  for example weight in pounds or a date without a year.
+- **The answer is empty**: the app did not answer. Check that the site
+  is up.
+- **Answer: Unauthorized**: the token is wrong, was replaced or was
+  removed. Create a new one and add the Shortcut again.
+- **Everything is `skipped`**: the values are out of range (weight in
+  pounds, for example) or the days are in the future.
+- **"Could not find the shortcut"** after pressing Sync now: the Shortcut
+  is not on this phone, or it was renamed. Its name must stay
+  `Tracker Health Sync` (`Tracker Health Sync Staging` on staging).
 
 To stop syncing, press **Remove token** on the page. Data already synced
 stays.

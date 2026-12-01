@@ -12,4 +12,5 @@ services:
     environment:
       STAGING_ADDRESS: http://staging.invalid
       STAGING_UPSTREAM: 127.0.0.1:1
+      APPLE_HEALTH_SHORTCUT_NAME: Tracker Health Sync Staging
     ports: !reset []

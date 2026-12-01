@@ -1,10 +1,21 @@
 import type { AppleHealthStatusResponse, SyncCounts } from '../api/types'
 
-export const SHORTCUT_NAME = 'Tracker Health Sync'
-export const SHORTCUT_INSTALL_URL: string = ''
+export const DEFAULT_SHORTCUT_NAME = 'Tracker Health Sync'
 
-export function syncNowUrl(): string {
-  return `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT_NAME)}`
+const SHORTCUT_NAME_PATTERN = /^[A-Za-z0-9 ]{1,60}$/
+
+export function shortcutNameFrom(answer: string): string {
+  const name = answer.trim()
+  return SHORTCUT_NAME_PATTERN.test(name) ? name : DEFAULT_SHORTCUT_NAME
+}
+
+export function shortcutInstallUrl(name: string): string {
+  const fileName = `${name}.shortcut`
+  return `/${encodeURIComponent(fileName)}`
+}
+
+export function syncNowUrl(name: string): string {
+  return `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`
 }
 
 export function canRunShortcuts(userAgent: string, maxTouchPoints: number): boolean {

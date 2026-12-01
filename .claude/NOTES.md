@@ -936,3 +936,46 @@ maps onto this project. Nothing decided yet. Proposals given:
 - Not verified: nobody has looked at production or staging in a real
   browser with real data; reduced-motion was read in the CSS, not
   tried with the system setting.
+
+## 2026-12-01 — Apple Health sync: issue 139 through the factory, first real run
+
+- Issue 139 written by the builder (replaces 136–138, closed at the
+  developer's word). The spec agent wrote the spec in one run, six
+  assumptions, no questions; `approved` by the builder. Pull request
+  140: round 1 CI red → fix agent, round 2 passed. The builder read the
+  security chain, the token and sync services and the migration.
+- The hand-built Shortcut did not work: the recipe in the pull request
+  was wrong, and so was the builder's first advice. The builder then
+  generated the Shortcut as a file (`docs/shortcut/build-shortcut.py`)
+  and signed it on the developer's Mac after the developer signed in to
+  iCloud.
+- First run from the developer's iPhone against staging: an empty
+  answer, because the address typed at installation was too long. With
+  the right address the request arrived and the builder called it
+  working without comparing the values. Wrong: after the first run on
+  prod the dashboard showed 213 kg. The filter row in the generated
+  Shortcut had `Enumeration` at the top level instead of under `Values`
+  and lacked the second row (Start Date), so the phone dropped the
+  filter and both lists were the 30 latest step counts. The right shape
+  came from a Shortcut the developer corrected by hand and shared as an
+  iCloud link. Fixed in `build-shortcut.py`; the developer ran the new
+  file against prod and reported right values. Whether the wrong rows
+  of 2026-11-30 and 2026-12-01 were overwritten in prod is not checked;
+  staging still has them.
+- A wrong lead on the way: the builder's own curl test sent no content
+  type, so the body arrived as a form and the endpoint answered 400. The
+  endpoint was right; with any content type a client would send it
+  answers 200.
+- The developer said to merge 140; merged.
+- Follow-up (branch `apple-health-shortcut-file`): the signed file served
+  by the app, the page's instruction corrected, the recipe replaced.
+- Not verified: adding the Shortcut from the app's link in Safari; the
+  final file without the debugging dialog on a phone; a scheduled run; a
+  second user. The server says "restart required" and has 50 updates
+  waiting.
+- Pull request 141: two signed files (production, staging), address
+  inside each, only the token asked. The developer ran the staging one
+  on staging: worked. Then, at the developer's word, the site addresses
+  left the code: the page asks Caddy for the Shortcut's name
+  (`APPLE_HEALTH_SHORTCUT_NAME`). Checked with `caddy adapt` for the
+  setting set and unset; not yet tried on a running site.

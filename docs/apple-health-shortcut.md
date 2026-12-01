@@ -22,10 +22,11 @@ version that takes the token from the page has not run on a phone yet.
 
 ## Installing it
 
-1. On the iPhone, open **Apple Health** in the app, press **Add the
-   Shortcut** and add it to the Shortcuts app. It asks nothing.
-2. Press **Sync now** on the page.
-3. On the first run, allow reading Health and sending to the app.
+1. On the iPhone, open **Apple Health** in the app and press **Add the
+   Shortcut**. Safari downloads a file.
+2. Open the downloaded file with the Shortcuts app. It asks nothing.
+3. Back on the page, press **Sync now**.
+4. On the first run, allow reading Health and sending to the app.
 
 The same file works for every user: it holds no token. At every press of
 **Sync now** the page creates a new sync token and hands it to the

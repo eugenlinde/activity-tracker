@@ -6,6 +6,7 @@ import type { ActivityRequest, ActivityResponse } from '../api/types'
 import { ActivityForm } from '../components/ActivityForm'
 import { ActivityMedia } from '../components/ActivityMedia'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { useLanguage } from '../i18n/LanguageContext'
 import { exerciseCount } from '../lib/details'
 import { isoToMinutes } from '../lib/duration'
 import { staggerDelay } from '../lib/motion'
@@ -34,6 +35,7 @@ function BackLink() {
 }
 
 export function WorkoutPage() {
+  useLanguage()
   const { id: idParam } = useParams()
   const id = parseWorkoutId(idParam)
   const [activity, setActivity] = useState<ActivityResponse | null>(null)

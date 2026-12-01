@@ -5,7 +5,8 @@ import { authApi } from '../api/auth'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Field } from '../components/Field'
-
+import { LanguageSwitch } from '../components/LanguageSwitch'
+import { useLanguage } from '../i18n/LanguageContext'
 import { loginGridCells } from '../lib/loginGrid'
 import '../styles/login.css'
 
@@ -15,6 +16,7 @@ const GRID_CELLS = loginGridCells()
 
 export function LoginPage() {
   const { login } = useAuth()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? '/'
@@ -61,37 +63,36 @@ export function LoginPage() {
           ))}
         </div>
         <div className="login-tagline">
-          <h2>Your training, quietly kept.</h2>
-          <div className="login-tagline-sub">
-            Workouts, aerobic, diet and body metrics in one log — seen only by the people you choose.
-          </div>
+          <h2>{t('login.tagline.title')}</h2>
+          <div className="login-tagline-sub">{t('login.tagline.sub')}</div>
         </div>
       </div>
       <div className="login-main">
+      <div className="login-language">
+        <LanguageSwitch />
+      </div>
       <form className={formClass} onSubmit={onSubmit}>
         <div className="logo" style={{ padding: 0 }}>
           <span className="logo-dot" />
           tracker
         </div>
         <div>
-          <h1 className="login-title">{mode === 'login' ? 'Sign in' : 'Create account'}</h1>
+          <h1 className="login-title">{mode === 'login' ? t('login.signIn') : t('login.createAccount')}</h1>
           <div className="login-subtitle">
-            {mode === 'login'
-              ? 'Pick up where you left off.'
-              : 'Takes a minute. Your log stays private until you share it.'}
+            {mode === 'login' ? t('login.subtitle.login') : t('login.subtitle.signup')}
           </div>
         </div>
         {mode === 'signup' && (
           <div className="form-grid">
-            <Field label="First name">
+            <Field label={t('login.firstName')}>
               <Input size="large" value={firstName} onChange={(e) => setFirstName(e.target.value)} required minLength={2} />
             </Field>
-            <Field label="Last name">
+            <Field label={t('login.lastName')}>
               <Input size="large" value={lastName} onChange={(e) => setLastName(e.target.value)} required minLength={2} />
             </Field>
           </div>
         )}
-        <Field label="Email">
+        <Field label={t('login.email')}>
           <Input
             size="large"
             type="email"
@@ -101,7 +102,7 @@ export function LoginPage() {
             required
           />
         </Field>
-        <Field label="Password">
+        <Field label={t('login.password')}>
           <Input.Password
             size="large"
             autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
@@ -117,12 +118,12 @@ export function LoginPage() {
           </div>
         )}
         <Button type="primary" htmlType="submit" loading={busy} size="large" block>
-          {mode === 'login' ? 'Sign in' : 'Create account'}
+          {mode === 'login' ? t('login.signIn') : t('login.createAccount')}
         </Button>
         <div className="login-switch">
-          {mode === 'login' ? 'No account yet? ' : 'Already registered? '}
+          {mode === 'login' ? t('login.noAccount') : t('login.alreadyRegistered')}{' '}
           <Button type="link" htmlType="button" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
-            {mode === 'login' ? 'Create one' : 'Sign in'}
+            {mode === 'login' ? t('login.createOne') : t('login.signIn')}
           </Button>
         </div>
       </form>

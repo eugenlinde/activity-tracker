@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { DietEntry } from '../api/types'
+import { setLanguage } from './i18n'
 import {
   buildMonthGrid,
   canGoNext,
@@ -17,6 +18,10 @@ import {
 } from './dietCalendar'
 
 const TODAY = '2026-11-10'
+
+beforeEach(() => {
+  setLanguage('en')
+})
 
 function entry(date: string, status: DietEntry['status'] = 'ON_PLAN', comment: string | null = null): DietEntry {
   return { date, status, comment }
@@ -150,12 +155,22 @@ describe('month arithmetic', () => {
   it('titles a month with its name and year', () => {
     expect(monthTitle('2026-10')).toBe('October 2026')
   })
+
+  it('titles a month in Estonian', () => {
+    setLanguage('et')
+    expect(monthTitle('2026-10')).toBe('oktoober 2026')
+  })
 })
 
 describe('labels', () => {
   it('labels a day, adding Today for today', () => {
     expect(dayLabel('2026-10-22', TODAY)).toBe('22 October')
     expect(dayLabel('2026-11-10', TODAY)).toBe('Today · 10 November')
+  })
+
+  it('labels a day in Estonian', () => {
+    setLanguage('et')
+    expect(dayLabel('2026-10-22', TODAY)).toBe('22. oktoober')
   })
 
   it('labels a day for assistive technology with its status', () => {

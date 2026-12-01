@@ -1,3 +1,5 @@
+import { currentLocale } from './i18n'
+
 const DAY_MS = 86_400_000
 
 function pad(n: number): string {
@@ -25,7 +27,7 @@ export function daysBetween(fromIso: string, toIso: string): number {
 }
 
 export function formatShortDate(isoDate: string): string {
-  return new Date(utcMillis(isoDate)).toLocaleDateString('en-GB', {
+  return new Date(utcMillis(isoDate)).toLocaleDateString(currentLocale(), {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
@@ -33,15 +35,20 @@ export function formatShortDate(isoDate: string): string {
 }
 
 export function formatMonthName(isoDate: string): string {
-  return new Date(utcMillis(isoDate)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })
+  return new Date(utcMillis(isoDate)).toLocaleDateString(currentLocale(), { month: 'long', timeZone: 'UTC' })
 }
 
 export function formatWeekday(isoDate: string): string {
-  return new Date(utcMillis(isoDate)).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })
+  return new Date(utcMillis(isoDate)).toLocaleDateString(currentLocale(), { weekday: 'long', timeZone: 'UTC' })
+}
+
+export function weekdayShortNames(): string[] {
+  const format = new Intl.DateTimeFormat(currentLocale(), { weekday: 'short', timeZone: 'UTC' })
+  return Array.from({ length: 7 }, (_, index) => format.format(new Date(utcMillis('2024-01-01') + index * DAY_MS)))
 }
 
 export function formatLongToday(): string {
-  return new Date().toLocaleDateString('en-GB', {
+  return new Date().toLocaleDateString(currentLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

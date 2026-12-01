@@ -1,3 +1,5 @@
+import { currentLocale } from './i18n'
+
 function pad(n: number): string {
   return String(n).padStart(2, '0')
 }
@@ -16,5 +18,5 @@ export function nowLocalInput(): string {
 }
 
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString()
+  return new Date(iso).toLocaleString(currentLocale())
 }

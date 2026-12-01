@@ -1,14 +1,32 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { setLanguage } from './i18n'
 import { buildWeightChart, CHART, deltaDirection, formatDelta, formatKg } from './weightChart'
+
+beforeEach(() => {
+  setLanguage('en')
+})
 
 describe('formatKg', () => {
   it('shows one decimal', () => {
     expect(formatKg(76)).toBe('76.0')
     expect(formatKg(76.44)).toBe('76.4')
   })
+
+  it('uses the Estonian decimal comma', () => {
+    setLanguage('et')
+    expect(formatKg(76.44)).toBe('76,4')
+    expect(formatKg(76)).toBe('76,0')
+  })
 })
 
 describe('formatDelta', () => {
+  it('uses the Estonian decimal comma', () => {
+    setLanguage('et')
+    expect(formatDelta(1.24)).toBe('+1,2')
+    expect(formatDelta(-1.24)).toBe('−1,2')
+    expect(formatDelta(0.04)).toBe('0,0')
+  })
+
   it('signs a gain with plus and a loss with a minus sign', () => {
     expect(formatDelta(1.24)).toBe('+1.2')
     expect(formatDelta(-1.24)).toBe('−1.2')

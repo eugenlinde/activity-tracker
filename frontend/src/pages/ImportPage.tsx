@@ -7,7 +7,9 @@ import { importsApi } from '../api/imports'
 import type { ImportPreview, ImportResult } from '../api/types'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { ExerciseDetails } from '../components/ExerciseDetails'
+import { useLanguage } from '../i18n/LanguageContext'
 import { formatShortDate, todayIso } from '../lib/dates'
+import { formatInteger } from '../lib/i18n'
 import {
   initialSelection,
   selectedCounts,
@@ -38,6 +40,7 @@ const SKIPPED_SHOWN = 15
 const YEARS_OFFERED = 15
 
 export function ImportPage() {
+  useLanguage()
   const navigate = useNavigate()
   const [stage, setStage] = useState<Stage>('upload')
   const [file, setFile] = useState<File | null>(null)
@@ -383,11 +386,11 @@ export function ImportPage() {
                   >
                     <span className="import-date">{formatShortDate(row.date)} {row.date.slice(0, 4)}</span>
                     {row.existingSteps === null ? (
-                      <span>{row.steps.toLocaleString('en-GB')}</span>
+                      <span>{formatInteger(row.steps)}</span>
                     ) : (
                       <span>
-                        <span className="muted">{row.existingSteps.toLocaleString('en-GB')} →</span>{' '}
-                        {row.steps.toLocaleString('en-GB')} <Tag color="gold">replaces</Tag>
+                        <span className="muted">{formatInteger(row.existingSteps)} →</span>{' '}
+                        {formatInteger(row.steps)} <Tag color="gold">replaces</Tag>
                       </span>
                     )}
                   </Checkbox>

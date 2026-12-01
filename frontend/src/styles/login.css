@@ -57,7 +57,14 @@
   margin-top: 10px;
 }
 
+.login-language {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+}
+
 .login-main {
+  position: relative;
   flex: 1 1 380px;
   min-width: 0;
   padding: 48px 32px;

@@ -2,9 +2,11 @@ import { BodyFatCard } from '../components/BodyFatCard'
 import { CalendarCard } from '../components/CalendarCard'
 import { StepsCard } from '../components/StepsCard'
 import { WeightCard } from '../components/WeightCard'
+import { useLanguage } from '../i18n/LanguageContext'
 import { formatLongToday } from '../lib/dates'
 
 export function DashboardPage() {
+  useLanguage()
   return (
     <>
       <header className="page-header">

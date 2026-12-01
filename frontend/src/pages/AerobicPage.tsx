@@ -6,12 +6,14 @@ import type { ActivityRequest } from '../api/types'
 import { AerobicForm } from '../components/AerobicForm'
 import { AerobicWeeksCard } from '../components/AerobicWeeksCard'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { useLanguage } from '../i18n/LanguageContext'
 import { aerobicSummary, toAerobicEntries, type AerobicEntry } from '../lib/aerobic'
 import { formatMonthName, formatShortDate, formatWeekday, todayIso } from '../lib/dates'
 import { ACTIVITY_LABELS } from '../lib/labels'
 import { staggerDelay } from '../lib/motion'
 
 export function AerobicPage() {
+  useLanguage()
   const { modal } = App.useApp()
   const [entries, setEntries] = useState<AerobicEntry[]>([])
   const [creating, setCreating] = useState(false)

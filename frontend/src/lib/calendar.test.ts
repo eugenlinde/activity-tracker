@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { ActivityResponse, ActivityType } from '../api/types'
+import { setLanguage } from './i18n'
 import {
   dayLabel,
   dayLine,
@@ -11,6 +12,10 @@ import {
   workoutPath,
   type DaySummary,
 } from './calendar'
+
+beforeEach(() => {
+  setLanguage('en')
+})
 
 function activity(
   id: number,
@@ -75,6 +80,12 @@ describe('titles', () => {
 
   it('formats the day title', () => {
     expect(dayTitle('2026-10-22')).toBe('22 October 2026')
+  })
+
+  it('formats the titles in Estonian', () => {
+    setLanguage('et')
+    expect(monthTitle(2026, 10)).toBe('oktoober 2026')
+    expect(dayTitle('2026-10-22')).toBe('22. oktoober 2026')
   })
 })
 
@@ -175,6 +186,11 @@ describe('dayLabel', () => {
 
   it('describes a rest day', () => {
     expect(dayLabel('2026-10-22', undefined)).toBe('22 October')
+  })
+
+  it('writes the date in Estonian', () => {
+    setLanguage('et')
+    expect(dayLabel('2026-10-22', undefined)).toBe('22. oktoober')
   })
 })
 

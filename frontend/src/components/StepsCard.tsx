@@ -3,6 +3,7 @@ import { Button, Segmented } from 'antd'
 import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { stepsApi } from '../api/steps'
 import type { StepsEntry } from '../api/types'
+import { useLanguage } from '../i18n/LanguageContext'
 import { addDays, formatShortDate, todayIso } from '../lib/dates'
 import { buildStepsChart, formatSteps, STEPS_CHART, STEPS_GOAL, weeklyAverages } from '../lib/stepsChart'
 import { staggerDelay } from '../lib/motion'
@@ -22,6 +23,7 @@ const RANGE_OPTIONS = [
 ]
 
 export function StepsCard() {
+  useLanguage()
   const [entries, setEntries] = useState<StepsEntry[] | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [days, setDays] = useState(14)

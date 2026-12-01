@@ -1,6 +1,26 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { ActivityDetails, Exercise } from '../api/types'
-import { emptyExercise, fromDrafts, toDrafts } from './details'
+import { emptyExercise, formatSet, fromDrafts, toDrafts } from './details'
+import { setLanguage } from './i18n'
+
+beforeEach(() => {
+  setLanguage('en')
+})
+
+describe('formatSet', () => {
+  it('writes weight with a dot in English', () => {
+    expect(formatSet({ weight: 77.5, reps: 8 })).toBe('77.5 kg × 8')
+    expect(formatSet({ weight: 80, reps: 8 })).toBe('80 kg × 8')
+    expect(formatSet({ weight: null, reps: 8 })).toBe('— × 8')
+    expect(formatSet({ weight: 80, reps: null })).toBe('80 kg × —')
+  })
+
+  it('writes weight with a comma in Estonian', () => {
+    setLanguage('et')
+    expect(formatSet({ weight: 77.5, reps: 8 })).toBe('77,5 kg × 8')
+    expect(formatSet({ weight: 80, reps: 8 })).toBe('80 kg × 8')
+  })
+})
 
 function exercise(patch: Partial<Exercise> = {}): Exercise {
   return {

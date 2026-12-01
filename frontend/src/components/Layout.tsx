@@ -15,18 +15,9 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons'
 import { useAuth } from '../auth/AuthContext'
+import { useLanguage } from '../i18n/LanguageContext'
+import { LanguageSwitch } from './LanguageSwitch'
 import '../styles/nav.css'
-
-const NAV_ITEMS = [
-  { key: '/', icon: <AppstoreOutlined />, label: 'Dashboard' },
-  { key: '/activities', icon: <ThunderboltOutlined />, label: 'Workouts' },
-  { key: '/diet', icon: <CoffeeOutlined />, label: 'Diet' },
-  { key: '/aerobic', icon: <LineChartOutlined />, label: 'Aerobic' },
-  { key: '/shares', icon: <TeamOutlined />, label: 'Shares' },
-  { key: '/import', icon: <ImportOutlined />, label: 'Import' },
-  { key: '/garmin', icon: <ApiOutlined />, label: 'Garmin' },
-  { key: '/apple-health', icon: <AppleOutlined />, label: 'Apple Health' },
-]
 
 function selectedKey(pathname: string): string {
   if (pathname.startsWith('/shares') || pathname.startsWith('/shared')) return '/shares'
@@ -41,6 +32,17 @@ function selectedKey(pathname: string): string {
 
 export function Layout() {
   const { logout } = useAuth()
+  const { t } = useLanguage()
+  const navItems = [
+    { key: '/', icon: <AppstoreOutlined />, label: t('common.nav.dashboard') },
+    { key: '/activities', icon: <ThunderboltOutlined />, label: t('common.nav.workouts') },
+    { key: '/diet', icon: <CoffeeOutlined />, label: t('common.nav.diet') },
+    { key: '/aerobic', icon: <LineChartOutlined />, label: t('common.nav.aerobic') },
+    { key: '/shares', icon: <TeamOutlined />, label: t('common.nav.shares') },
+    { key: '/import', icon: <ImportOutlined />, label: t('common.nav.import') },
+    { key: '/garmin', icon: <ApiOutlined />, label: t('common.nav.garmin') },
+    { key: '/apple-health', icon: <AppleOutlined />, label: t('common.nav.appleHealth') },
+  ]
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -58,7 +60,7 @@ export function Layout() {
 
   return (
     <div className="shell">
-      <nav className="sidebar" aria-label="Main">
+      <nav className="sidebar" aria-label={t('common.nav.main')}>
         <div className="navtop">
           <div className="logo">
             <span className="logo-dot m-pop" style={{ animationDelay: '200ms' }} />
@@ -66,7 +68,7 @@ export function Layout() {
           </div>
           <Button
             className="burger"
-            aria-label="Menu"
+            aria-label={t('common.nav.menu')}
             aria-expanded={menuOpen}
             icon={
               <span
@@ -85,12 +87,15 @@ export function Layout() {
         <div className={menuOpen ? 'navlinks open m-rise' : 'navlinks'}>
           <Menu
             mode="inline"
-            items={NAV_ITEMS}
+            items={navItems}
             selectedKeys={[selectedKey(location.pathname)]}
             onClick={({ key }) => go(key)}
           />
+          <div className="navlang">
+            <LanguageSwitch />
+          </div>
           <div className="navuser">
-            <span>Signed in</span>
+            <span>{t('common.nav.signedIn')}</span>
             <Button
               className="nav-signout"
               type="text"
@@ -98,7 +103,7 @@ export function Layout() {
               icon={<LogoutOutlined />}
               onClick={onLogout}
             >
-              Sign out
+              {t('common.nav.signOut')}
             </Button>
           </div>
         </div>

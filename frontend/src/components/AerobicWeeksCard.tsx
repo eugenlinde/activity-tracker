@@ -1,4 +1,5 @@
 import { AEROBIC_CHART, aerobicSummary, buildAerobicChart, weeklyTotals, type AerobicEntry } from '../lib/aerobic'
+import { useLanguage } from '../i18n/LanguageContext'
 import { formatShortDate } from '../lib/dates'
 import { staggerDelay } from '../lib/motion'
 import { useCountUp } from '../lib/useCountUp'
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function AerobicWeeksCard({ entries, today, ready }: Props) {
+  useLanguage()
   const summary = aerobicSummary(entries, today)
   const thisWeekShown = useCountUp(summary.thisWeek)
   const averageShown = useCountUp(summary.average)

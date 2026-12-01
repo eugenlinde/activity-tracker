@@ -5,7 +5,8 @@ import { dietApi } from '../api/diet'
 import type { DietEntry } from '../api/types'
 import { DietDayDialog } from '../components/DietDayDialog'
 import { ErrorMessage } from '../components/ErrorMessage'
-import { todayIso } from '../lib/dates'
+import { useLanguage } from '../i18n/LanguageContext'
+import { todayIso, weekdayShortNames } from '../lib/dates'
 import { staggerDelay } from '../lib/motion'
 import { useCountUp } from '../lib/useCountUp'
 import {
@@ -24,8 +25,6 @@ import {
   withoutEntry,
 } from '../lib/dietCalendar'
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-
 interface Loaded {
   month: string
   entries: DietEntry[]
@@ -37,6 +36,7 @@ interface LoadFailure {
 }
 
 export function DietPage() {
+  useLanguage()
   const today = todayIso()
   const [month, setMonth] = useState(() => monthOf(today))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
@@ -121,7 +121,7 @@ export function DietPage() {
           </div>
         </div>
         <div className="diet-grid diet-weekdays">
-          {WEEKDAYS.map((weekday) => (
+          {weekdayShortNames().map((weekday) => (
             <div key={weekday}>{weekday}</div>
           ))}
         </div>

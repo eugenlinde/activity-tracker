@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, Input, Modal } from 'antd'
 import { dietApi } from '../api/diet'
 import type { DietEntry, DietStatus } from '../api/types'
+import { useLanguage } from '../i18n/LanguageContext'
 import { dayLabel, DIET_STATUS_ORDER, DIET_STATUSES, doneRequest } from '../lib/dietCalendar'
 import { ErrorMessage } from './ErrorMessage'
 
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function DietDayDialog({ date, today, ...form }: Props) {
+  useLanguage()
   return (
     <Modal
       open={date !== null}

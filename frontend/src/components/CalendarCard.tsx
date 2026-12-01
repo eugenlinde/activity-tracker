@@ -15,19 +15,19 @@ import {
   shiftMonth,
   workoutPath,
 } from '../lib/calendar'
-import { todayIso } from '../lib/dates'
+import { useLanguage } from '../i18n/LanguageContext'
+import { todayIso, weekdayShortNames } from '../lib/dates'
 import { staggerDelay } from '../lib/motion'
 import { palette } from '../theme'
 import { ErrorMessage } from './ErrorMessage'
 import '../styles/calendar.css'
-
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function pad(n: number): string {
   return String(n).padStart(2, '0')
 }
 
 export function CalendarCard() {
+  useLanguage()
   const today = todayIso()
   const [activities, setActivities] = useState<ActivityResponse[]>([])
   const [error, setError] = useState<unknown>(null)
@@ -93,7 +93,7 @@ export function CalendarCard() {
       <ErrorMessage error={error} />
 
       <div className="calendar-grid">
-        {WEEKDAYS.map((name) => (
+        {weekdayShortNames().map((name) => (
           <div key={name} className="calendar-weekday">
             {name}
           </div>

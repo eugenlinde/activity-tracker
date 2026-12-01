@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { ActivityDetails, Exercise } from '../api/types'
 import { ApiError } from '../api/client'
+import { setLanguage } from './i18n'
 import {
   isNotFoundError,
   isWorkoutPageType,
@@ -13,6 +14,10 @@ import {
   setCount,
   workoutVolume,
 } from './workout'
+
+beforeEach(() => {
+  setLanguage('en')
+})
 
 function exercise(patch: Partial<Exercise> = {}): Exercise {
   return {
@@ -86,6 +91,12 @@ describe('formatVolume', () => {
     expect(formatVolume(1234.5)).toBe('1,235')
     expect(formatVolume(620)).toBe('620')
   })
+
+  it('groups digits the Estonian way', () => {
+    setLanguage('et')
+    expect(formatVolume(12345)).toBe((12345).toLocaleString('et-EE'))
+    expect(formatVolume(620)).toBe('620')
+  })
 })
 
 describe('formatTarget', () => {
@@ -128,6 +139,12 @@ describe('formatSetChip', () => {
   it('shows weight and reps without a unit', () => {
     expect(formatSetChip({ weight: 80, reps: 8 })).toBe('80 × 8')
     expect(formatSetChip({ weight: 77.5, reps: 8 })).toBe('77.5 × 8')
+  })
+
+  it('uses the Estonian decimal comma', () => {
+    setLanguage('et')
+    expect(formatSetChip({ weight: 77.5, reps: 8 })).toBe('77,5 × 8')
+    expect(formatSetChip({ weight: 80, reps: 8 })).toBe('80 × 8')
   })
 
   it('shows a dash for a missing part', () => {
@@ -179,5 +196,13 @@ describe('formatWorkoutWhen', () => {
 
   it('shows only the date without a duration', () => {
     expect(formatWorkoutWhen('2026-10-22T18:05:00Z', null, 'UTC')).toBe('Thursday, 22 October 2026')
+  })
+
+  it('writes the date in Estonian and keeps 24-hour times', () => {
+    setLanguage('et')
+    const text = formatWorkoutWhen('2026-10-22T18:05:00Z', 'PT1H2M', 'UTC')
+    expect(text.startsWith('neljapäev, 22. oktoober 2026')).toBe(true)
+    expect(text).toContain('18:05')
+    expect(text).toContain('19:07')
   })
 })

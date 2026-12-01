@@ -3,6 +3,7 @@ import { Button, theme } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { bodyFatApi } from '../api/bodyFat'
 import type { BodyFatEntry } from '../api/types'
+import { useLanguage } from '../i18n/LanguageContext'
 import { formatPercent } from '../lib/bodyFat'
 import { addDays, formatShortDate, todayIso } from '../lib/dates'
 import { useCountUp } from '../lib/useCountUp'
@@ -16,6 +17,7 @@ import { DayEntryDialog } from './DayEntryDialog'
 const RANGE_DAYS = 84
 
 export function BodyFatCard() {
+  useLanguage()
   const { token } = theme.useToken()
   const [entries, setEntries] = useState<BodyFatEntry[] | null>(null)
   const [error, setError] = useState<unknown>(null)

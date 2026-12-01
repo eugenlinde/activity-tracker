@@ -5,11 +5,13 @@ import { garminApi } from '../api/garmin'
 import type { GarminStatusResponse } from '../api/types'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Field } from '../components/Field'
+import { useLanguage } from '../i18n/LanguageContext'
 import { formatDateTime } from '../lib/datetime'
 import { garminStatusText } from '../lib/garmin'
 import { staggerDelay } from '../lib/motion'
 
 export function GarminPage() {
+  useLanguage()
   const [status, setStatus] = useState<GarminStatusResponse | null>(null)
   const [apiKey, setApiKey] = useState('')
   const [error, setError] = useState<unknown>(null)

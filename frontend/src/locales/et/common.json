@@ -1,0 +1,16 @@
+{
+  "nav.dashboard": "Töölaud",
+  "nav.workouts": "Trennid",
+  "nav.diet": "Toitumine",
+  "nav.aerobic": "Aeroobne",
+  "nav.shares": "Jagamine",
+  "nav.import": "Import",
+  "nav.garmin": "Garmin",
+  "nav.appleHealth": "Apple Health",
+  "nav.main": "Peamenüü",
+  "nav.menu": "Menüü",
+  "nav.signedIn": "Sisse logitud",
+  "nav.signOut": "Logi välja",
+  "language.label": "Keel",
+  "error.fallback": "Midagi läks valesti"
+}

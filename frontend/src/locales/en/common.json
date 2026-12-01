@@ -1,0 +1,16 @@
+{
+  "nav.dashboard": "Dashboard",
+  "nav.workouts": "Workouts",
+  "nav.diet": "Diet",
+  "nav.aerobic": "Aerobic",
+  "nav.shares": "Shares",
+  "nav.import": "Import",
+  "nav.garmin": "Garmin",
+  "nav.appleHealth": "Apple Health",
+  "nav.main": "Main",
+  "nav.menu": "Menu",
+  "nav.signedIn": "Signed in",
+  "nav.signOut": "Sign out",
+  "language.label": "Language",
+  "error.fallback": "Something went wrong"
+}

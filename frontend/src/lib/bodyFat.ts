@@ -1,3 +1,5 @@
+import { formatDecimal } from './i18n'
+
 export function formatPercent(value: number): string {
-  return value.toFixed(1)
+  return formatDecimal(value, 1)
 }

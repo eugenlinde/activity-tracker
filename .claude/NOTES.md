@@ -979,3 +979,9 @@ maps onto this project. Nothing decided yet. Proposals given:
   left the code: the page asks Caddy for the Shortcut's name
   (`APPLE_HEALTH_SHORTCUT_NAME`). Checked with `caddy adapt` for the
   setting set and unset; not yet tried on a running site.
+- Branch `apple-health-token-from-page`: the Shortcut takes the token
+  from its input, no question at adding; "Sync now" creates a token and
+  opens the `shortcuts://` link with it. Both files generated and signed
+  again. Frontend lint, types and 192 tests pass. Not run on a phone:
+  the link after an awaited request in Safari, the input reaching the
+  header. Not committed.

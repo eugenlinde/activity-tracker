@@ -122,8 +122,8 @@ def samples_as_json(sample_type):
 
 
 def build(address):
-    token_id, body_id, answer_id = (new_id() for _ in range(3))
-    token = output(token_id, "Token")
+    body_id, answer_id = (new_id() for _ in range(2))
+    token = {"Type": "ExtensionInput"}
     weight_actions, weights = samples_as_json("Weight")
     body_fat_actions, body_fat = samples_as_json("Body Fat Percentage")
     body = text('{"weights":[%s],"bodyFat":[%s]}' % (OBJECT, OBJECT), [weights, body_fat])
@@ -138,11 +138,6 @@ def build(address):
         "WFSerializationType": "WFDictionaryFieldValue",
     }
     actions = [
-        action("gettext", {
-            "UUID": token_id,
-            "CustomOutputName": "Token",
-            "WFTextActionText": "",
-        }),
         *weight_actions,
         *body_fat_actions,
         action("gettext", {
@@ -166,15 +161,6 @@ def build(address):
             "WFInput": address + "/apple-health",
         }),
     ]
-    questions = [
-        {
-            "ActionIndex": 0,
-            "Category": "Parameter",
-            "ParameterKey": "WFTextActionText",
-            "Text": "Sync token from the Apple Health page",
-            "DefaultValue": "",
-        },
-    ]
     workflow = {
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",
@@ -184,11 +170,11 @@ def build(address):
             "WFWorkflowIconGlyphNumber": 59511,
         },
         "WFWorkflowTypes": [],
-        "WFWorkflowInputContentItemClasses": [],
+        "WFWorkflowInputContentItemClasses": ["WFStringContentItem"],
         "WFWorkflowOutputContentItemClasses": [],
-        "WFWorkflowHasShortcutInputVariables": False,
+        "WFWorkflowHasShortcutInputVariables": True,
         "WFWorkflowHasOutputFallback": False,
-        "WFWorkflowImportQuestions": questions,
+        "WFWorkflowImportQuestions": [],
         "WFWorkflowActions": actions,
     }
     return workflow

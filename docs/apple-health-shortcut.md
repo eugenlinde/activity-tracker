@@ -17,26 +17,29 @@ starts the Shortcut by that name, so the files are not renamed.
 First runs against a real iPhone: 2026-12-01. The request arrived but the
 values were wrong: the filter on the kind of sample lacked its date row
 and the phone dropped it. With the corrected file here the developer ran
-it against production the same day and reported the right values.
+it against production the same day and reported the right values. The
+version that takes the token from the page has not run on a phone yet.
 
 ## Installing it
 
-1. In the app, open **Apple Health**, press **Create token** and copy it.
-2. On the iPhone, press **Add the Shortcut** on that page and add it to
-   the Shortcuts app.
-3. It asks for the sync token: paste it.
-4. On the first run, allow reading Health and sending to the app.
-5. Press **Sync now** on the page, or run the Shortcut from the Shortcuts
-   app.
+1. On the iPhone, open **Apple Health** in the app, press **Add the
+   Shortcut** and add it to the Shortcuts app. It asks nothing.
+2. Press **Sync now** on the page.
+3. On the first run, allow reading Health and sending to the app.
 
-The same file works for every user: the token is asked at installation
-and lives only in that phone's copy. The address of the app is written
+The same file works for every user: it holds no token. At every press of
+**Sync now** the page creates a new sync token and hands it to the
+Shortcut as its input
+(`shortcuts://run-shortcut?name=<name>&input=text&text=<token>`). The
+token before it stops working. The Shortcut only works when started from
+the page: started from the Shortcuts app or by an automation it has no
+token and the app answers Unauthorized. The address of the app is written
 into the file, which is why there are two: one sends to production, the
-other to staging. Both can sit on one phone, each with its own token.
+other to staging. Both can sit on one phone.
 
 ## What it does
 
-1. Keeps the token typed at installation.
+1. Takes the token from its input.
 2. Finds the 30 latest **Weight** samples of the last 90 days in Health
    and turns each into
    `{"date":"<ISO 8601 with time>","value":"<value>"}`.
@@ -77,13 +80,14 @@ one they delete it and add it again.
 
 - **The answer is empty**: the app did not answer. Check that the site
   is up.
-- **Answer: Unauthorized**: the token is wrong, was replaced or was
-  removed. Create a new one and add the Shortcut again.
+- **Answer: Unauthorized**: the Shortcut was not started from the page's
+  **Sync now**, or two presses followed each other and the first one's
+  token was replaced. Press **Sync now** again.
 - **Everything is `skipped`**: the values are out of range (weight in
   pounds, for example) or the days are in the future.
 - **"Could not find the shortcut"** after pressing Sync now: the Shortcut
   is not on this phone, or it was renamed. Its name must stay
   `Tracker Health Sync` (`Tracker Health Sync Staging` on staging).
 
-To stop syncing, press **Remove token** on the page. Data already synced
+To stop syncing, press **Disconnect** on the page. Data already synced
 stays.

@@ -1863,3 +1863,11 @@ developer says when to merge.
   at deploy time. Staging gets its compose file from production's
   directory, so staging shows the staging name only after this is
   merged and deployed.
+- Then, developer's decision: no token typed or pasted. "Sync now"
+  passes the token to the Shortcut as its input; the developer chose
+  this knowing it ends scheduled runs (a Shortcut started without the
+  page has no token). Builder's calls: every "Sync now" creates a new
+  token with the existing endpoint, because the database keeps only the
+  hash and the backend then needs no change; the token section of the
+  page is gone, "Disconnect" removes the token; the Shortcut stores
+  nothing.

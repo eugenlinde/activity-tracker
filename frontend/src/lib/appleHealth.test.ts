@@ -25,10 +25,18 @@ function status(overrides: Partial<AppleHealthStatusResponse>): AppleHealthStatu
 }
 
 describe('syncNowUrl', () => {
-  it('opens the Shortcut by its name, URL-encoded', () => {
-    expect(syncNowUrl('Tracker Health Sync')).toBe('shortcuts://run-shortcut?name=Tracker%20Health%20Sync')
-    expect(syncNowUrl('Tracker Health Sync Staging')).toBe(
-      'shortcuts://run-shortcut?name=Tracker%20Health%20Sync%20Staging',
+  it('opens the Shortcut by its name and hands it the token as text input', () => {
+    expect(syncNowUrl('Tracker Health Sync', 'abc-DEF_123')).toBe(
+      'shortcuts://run-shortcut?name=Tracker%20Health%20Sync&input=text&text=abc-DEF_123',
+    )
+    expect(syncNowUrl('Tracker Health Sync Staging', 'abc')).toBe(
+      'shortcuts://run-shortcut?name=Tracker%20Health%20Sync%20Staging&input=text&text=abc',
+    )
+  })
+
+  it('URL-encodes the token', () => {
+    expect(syncNowUrl('Tracker Health Sync', 'a b&c=d')).toBe(
+      'shortcuts://run-shortcut?name=Tracker%20Health%20Sync&input=text&text=a%20b%26c%3Dd',
     )
   })
 })

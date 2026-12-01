@@ -8,12 +8,14 @@ import {
   appleHealthStatusText,
   canRunShortcuts,
   DEFAULT_SHORTCUT_NAME,
+  installSteps,
   shortcutInstallUrl,
   shortcutNameFrom,
   syncNowUrl,
 } from '../lib/appleHealth'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatDateTime } from '../lib/datetime'
+import { t } from '../lib/i18n'
 
 export function AppleHealthPage() {
   useLanguage()
@@ -75,7 +77,7 @@ export function AppleHealthPage() {
     <>
       <header className="page-header">
         <div>
-          <div className="page-kicker">Weight and body fat arrive from your iPhone.</div>
+          <div className="page-kicker">{t('appleHealth.kicker')}</div>
           <h1>Apple Health</h1>
         </div>
       </header>
@@ -83,40 +85,38 @@ export function AppleHealthPage() {
 
       <section className="panel">
         <div className="panel-head">
-          <h2>How it works</h2>
+          <h2>{t('appleHealth.how.title')}</h2>
         </div>
         <ol>
-          <li>On your iPhone, press "Add the Shortcut" below. Safari downloads a file.</li>
-          <li>Open the downloaded file with the Shortcuts app.</li>
-          <li>Come back to this page.</li>
-          <li>Press "Sync now". This page hands the Shortcut a fresh sync token each time.</li>
-          <li>On the first run, allow reading Health and sending to this app.</li>
+          {installSteps().map((step, index) => (
+            <li key={index}>{step}</li>
+          ))}
         </ol>
       </section>
 
       <section className="panel">
         <div className="panel-head">
-          <h2>Shortcut</h2>
+          <h2>{t('appleHealth.shortcut.title')}</h2>
         </div>
         <div className="stack">
           <p>
-            <a href={shortcutInstallUrl(shortcutName)}>Add the Shortcut</a>
+            <a href={shortcutInstallUrl(shortcutName)}>{t('appleHealth.shortcut.add')}</a>
           </p>
           {iPhoneOrIPad ? (
             <div>
               <Button type="primary" onClick={syncNow} loading={busy}>
-                Sync now
+                {t('appleHealth.syncNow')}
               </Button>
             </div>
           ) : (
-            <p>Open this page on your iPhone to sync.</p>
+            <p>{t('appleHealth.openOnIphone')}</p>
           )}
         </div>
       </section>
 
       <section className="panel">
         <div className="panel-head">
-          <h2>Last sync</h2>
+          <h2>{t('appleHealth.lastSync.title')}</h2>
         </div>
         {status === null ? null : (
           <div className="stack">
@@ -124,13 +124,13 @@ export function AppleHealthPage() {
             {status.tokenExists && (
               <div>
                 <Popconfirm
-                  title="Disconnect? The Shortcut stops working until the next Sync now. Data already synced stays."
-                  okText="Disconnect"
+                  title={t('appleHealth.disconnect.confirm', { syncNow: t('appleHealth.syncNow') })}
+                  okText={t('appleHealth.disconnect')}
                   okButtonProps={{ danger: true }}
                   onConfirm={remove}
                 >
                   <Button danger icon={<DeleteOutlined />} loading={busy}>
-                    Disconnect
+                    {t('appleHealth.disconnect')}
                   </Button>
                 </Popconfirm>
               </div>

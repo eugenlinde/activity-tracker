@@ -1,15 +1,16 @@
 import type { GarminStatusResponse } from '../api/types'
+import { t } from './i18n'
 
 export function garminStatusText(
   status: GarminStatusResponse,
   format: (iso: string) => string,
 ): string {
   if (status.lastSyncStatus === null || status.lastSyncAt === null) {
-    return 'Waiting for the first fetch. It runs every hour.'
+    return t('garmin.status.waiting')
   }
   const at = format(status.lastSyncAt)
   if (status.lastSyncStatus === 'FAILED') {
-    return `Last fetch failed at ${at}. The key may be wrong or expired: remove it and add a new one.`
+    return t('garmin.status.failed', { at })
   }
-  return `Last fetch: ${at}.`
+  return t('garmin.status.ok', { at })
 }

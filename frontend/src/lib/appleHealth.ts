@@ -1,4 +1,5 @@
 import type { AppleHealthStatusResponse, SyncCounts } from '../api/types'
+import { t } from './i18n'
 
 export const DEFAULT_SHORTCUT_NAME = 'Tracker Health Sync'
 
@@ -25,14 +26,27 @@ export function canRunShortcuts(userAgent: string, maxTouchPoints: number): bool
 }
 
 function countsText(counts: SyncCounts): string {
-  return `${counts.saved} saved, ${counts.unchanged} unchanged, ${counts.skipped} skipped`
+  return t('appleHealth.status.counts', {
+    saved: counts.saved,
+    unchanged: counts.unchanged,
+    skipped: counts.skipped,
+  })
+}
+
+export function installSteps(): string[] {
+  const params = { addShortcut: t('appleHealth.shortcut.add'), syncNow: t('appleHealth.syncNow') }
+  return [1, 2, 3, 4, 5].map((n) => t(`appleHealth.how.step${n}`, params))
 }
 
 export function appleHealthStatusText(
   status: AppleHealthStatusResponse,
   format: (iso: string) => string,
 ): string {
-  if (status.lastSync === null) return 'No sync yet'
+  if (status.lastSync === null) return t('appleHealth.status.none')
   const { at, weights, bodyFat } = status.lastSync
-  return `Last sync: ${format(at)}. Weight: ${countsText(weights)}. Body fat: ${countsText(bodyFat)}.`
+  return t('appleHealth.status.last', {
+    at: format(at),
+    weights: countsText(weights),
+    bodyFat: countsText(bodyFat),
+  })
 }

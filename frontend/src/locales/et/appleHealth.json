@@ -1,0 +1,19 @@
+{
+  "kicker": "Kaal ja rasvaprotsent tulevad sinu iPhone'ist.",
+  "how.title": "Kuidas see töötab",
+  "how.step1": "Vajuta oma iPhone'is allpool „{addShortcut}“. Safari laadib alla faili.",
+  "how.step2": "Ava allalaaditud fail rakendusega Shortcuts.",
+  "how.step3": "Tule sellele lehele tagasi.",
+  "how.step4": "Vajuta „{syncNow}“. See leht annab otseteele iga kord uue sünkroonimisvõtme.",
+  "how.step5": "Esimesel korral luba Health'i andmete lugemine ja nende saatmine sellesse rakendusse.",
+  "shortcut.title": "Otsetee",
+  "shortcut.add": "Lisa otsetee",
+  "syncNow": "Sünkrooni kohe",
+  "openOnIphone": "Sünkroonimiseks ava see leht oma iPhone'is.",
+  "lastSync.title": "Viimane sünkroonimine",
+  "status.none": "Sünkroonitud veel pole",
+  "status.last": "Viimane sünkroonimine: {at}. Kaal: {weights}. Rasvaprotsent: {bodyFat}.",
+  "status.counts": "{saved} salvestatud, {unchanged} muutmata, {skipped} vahele jäetud",
+  "disconnect.confirm": "Kas katkestada ühendus? Otsetee ei tööta enne, kui vajutad uuesti „{syncNow}“. Juba sünkroonitud andmed jäävad alles.",
+  "disconnect": "Katkesta ühendus"
+}

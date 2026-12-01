@@ -1,0 +1,20 @@
+{
+  "kicker": "Jagad kogu päevikut ja ainult vaatamiseks.",
+  "title": "Jagamine",
+  "given.title": "Kes näevad sinu päevikut",
+  "given.count.one": "{count} inimene",
+  "given.count.other": "{count} inimest",
+  "given.empty": "Praegu ei näe sinu päevikut keegi.",
+  "emailLabel": "Jaga (e-post)",
+  "emailPlaceholder": "vaataja@example.com",
+  "share": "Jaga",
+  "revoke": "Lõpeta jagamine",
+  "revoke.confirm": "Kas lõpetada jagamine kasutajaga {email}?",
+  "received.title": "Sinuga jagatud päevikud",
+  "received.count.one": "{count} päevik",
+  "received.count.other": "{count} päevikut",
+  "received.empty": "Keegi pole sinuga päevikut jaganud.",
+  "viewLog": "Vaata päevikut",
+  "sharedLog.back": "Tagasi jagamise juurde",
+  "sharedLog.title": "Jagatud päevik (kasutaja {ownerId})"
+}

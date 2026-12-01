@@ -1,0 +1,20 @@
+{
+  "kicker": "Sharing is whole-log and read-only.",
+  "title": "Shares",
+  "given.title": "Who can see your log",
+  "given.count.one": "{count} person",
+  "given.count.other": "{count} people",
+  "given.empty": "Nobody can see your log right now.",
+  "emailLabel": "Share with (email)",
+  "emailPlaceholder": "viewer@example.com",
+  "share": "Share",
+  "revoke": "Revoke",
+  "revoke.confirm": "Stop sharing with {email}?",
+  "received.title": "Logs shared with you",
+  "received.count.one": "{count} log",
+  "received.count.other": "{count} logs",
+  "received.empty": "Nobody has shared a log with you.",
+  "viewLog": "View log",
+  "sharedLog.back": "Back to shares",
+  "sharedLog.title": "Shared log (user {ownerId})"
+}

@@ -1,13 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { AppleHealthStatusResponse } from '../api/types'
 import {
   appleHealthStatusText,
   canRunShortcuts,
   DEFAULT_SHORTCUT_NAME,
+  installSteps,
   shortcutInstallUrl,
   shortcutNameFrom,
   syncNowUrl,
 } from './appleHealth'
+import { setLanguage, t } from './i18n'
 
 const format = (iso: string) => `<${iso}>`
 
@@ -87,24 +89,59 @@ describe('canRunShortcuts', () => {
   })
 })
 
-describe('appleHealthStatusText', () => {
+const syncedStatus = status({
+  lastSync: {
+    at: '2026-11-30T10:00:00Z',
+    weights: { saved: 2, unchanged: 1, skipped: 0 },
+    bodyFat: { saved: 2, unchanged: 0, skipped: 1 },
+  },
+})
+
+describe('appleHealthStatusText in English', () => {
+  beforeEach(() => setLanguage('en'))
+
   it('says there is no sync yet', () => {
     expect(appleHealthStatusText(status({}), format)).toBe('No sync yet')
   })
 
   it('shows the time and both sets of counts', () => {
-    const text = appleHealthStatusText(
-      status({
-        lastSync: {
-          at: '2026-11-30T10:00:00Z',
-          weights: { saved: 2, unchanged: 1, skipped: 0 },
-          bodyFat: { saved: 2, unchanged: 0, skipped: 1 },
-        },
-      }),
-      format,
-    )
-    expect(text).toBe(
+    expect(appleHealthStatusText(syncedStatus, format)).toBe(
       'Last sync: <2026-11-30T10:00:00Z>. Weight: 2 saved, 1 unchanged, 0 skipped. Body fat: 2 saved, 0 unchanged, 1 skipped.',
     )
+  })
+})
+
+describe('appleHealthStatusText in Estonian', () => {
+  beforeEach(() => setLanguage('et'))
+
+  it('says there is no sync yet', () => {
+    expect(appleHealthStatusText(status({}), format)).toBe('Sünkroonitud veel pole')
+  })
+
+  it('shows the time and both sets of counts with Rasvaprotsent', () => {
+    const text = appleHealthStatusText(syncedStatus, format)
+    expect(text).toContain('Rasvaprotsent: 2 salvestatud, 0 muutmata, 1 vahele jäetud')
+    expect(text).not.toContain('Keharasv')
+  })
+})
+
+describe('installSteps', () => {
+  it('returns five filled-in texts in English', () => {
+    setLanguage('en')
+    const steps = installSteps()
+    expect(steps).toHaveLength(5)
+    expect(steps[0]).toContain(t('appleHealth.shortcut.add'))
+    expect(steps[3]).toContain(t('appleHealth.syncNow'))
+    expect(steps[0]).toBe('On your iPhone, press "Add the Shortcut" below. Safari downloads a file.')
+    for (const step of steps) expect(step).not.toContain('{')
+  })
+
+  it('returns five filled-in texts in Estonian', () => {
+    setLanguage('et')
+    const steps = installSteps()
+    expect(steps).toHaveLength(5)
+    expect(steps[0]).toContain(t('appleHealth.shortcut.add'))
+    expect(steps[3]).toContain(t('appleHealth.syncNow'))
+    for (const step of steps) expect(step).not.toContain('{')
   })
 })

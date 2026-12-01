@@ -1,0 +1,19 @@
+{
+  "kicker": "Weight and body fat arrive from your iPhone.",
+  "how.title": "How it works",
+  "how.step1": "On your iPhone, press \"{addShortcut}\" below. Safari downloads a file.",
+  "how.step2": "Open the downloaded file with the Shortcuts app.",
+  "how.step3": "Come back to this page.",
+  "how.step4": "Press \"{syncNow}\". This page hands the Shortcut a fresh sync token each time.",
+  "how.step5": "On the first run, allow reading Health and sending to this app.",
+  "shortcut.title": "Shortcut",
+  "shortcut.add": "Add the Shortcut",
+  "syncNow": "Sync now",
+  "openOnIphone": "Open this page on your iPhone to sync.",
+  "lastSync.title": "Last sync",
+  "status.none": "No sync yet",
+  "status.last": "Last sync: {at}. Weight: {weights}. Body fat: {bodyFat}.",
+  "status.counts": "{saved} saved, {unchanged} unchanged, {skipped} skipped",
+  "disconnect.confirm": "Disconnect? The Shortcut stops working until the next {syncNow}. Data already synced stays.",
+  "disconnect": "Disconnect"
+}

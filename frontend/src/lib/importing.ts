@@ -1,6 +1,46 @@
 import type { ImportConfirmRequest, ImportPreview } from '../api/types'
+import { t } from './i18n'
 
 const NOTES_MAX = 255
+
+export function countKey(base: string, count: number): string {
+  return count === 1 ? `${base}.one` : `${base}.other`
+}
+
+export function countText(base: string, count: number): string {
+  return t(countKey(base, count), { count })
+}
+
+export function unreadableText(kind: ImportPreview['kind'], count: number): string {
+  const base = kind === 'WORKOUT_GRID' ? 'import.unreadable.exercises' : 'import.unreadable.values'
+  return countText(base, count)
+}
+
+export function entriesSummaryText(
+  key: string,
+  counts: { workouts: number; weights: number; steps: number },
+): string {
+  return t(key, {
+    workouts: countText('import.count.workout', counts.workouts),
+    weights: countText('import.count.weight', counts.weights),
+    steps: countText('import.count.steps', counts.steps),
+  })
+}
+
+export function leftOutText(unchangedWeights: number, unchangedSteps: number): string {
+  return t('import.leftOut', {
+    weights: countText('import.count.weight', unchangedWeights),
+    steps: countText('import.count.steps', unchangedSteps),
+  })
+}
+
+export function yearSentenceParts(): { before: string; after: string } {
+  const text = t('import.year.sentence')
+  const marker = '{year}'
+  const index = text.indexOf(marker)
+  if (index < 0) return { before: text, after: '' }
+  return { before: text.slice(0, index), after: text.slice(index + marker.length) }
+}
 
 export interface ImportSelection {
   workouts: { include: boolean; date: string }[]

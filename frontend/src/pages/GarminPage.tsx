@@ -8,6 +8,7 @@ import { Field } from '../components/Field'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatDateTime } from '../lib/datetime'
 import { garminStatusText } from '../lib/garmin'
+import { t } from '../lib/i18n'
 import { staggerDelay } from '../lib/motion'
 
 export function GarminPage() {
@@ -62,7 +63,7 @@ export function GarminPage() {
     <>
       <header className="page-header">
         <div>
-          <div className="page-kicker">Steps arrive from your watch by themselves.</div>
+          <div className="page-kicker">{t('garmin.kicker')}</div>
           <h1>Garmin</h1>
         </div>
       </header>
@@ -70,38 +71,35 @@ export function GarminPage() {
 
       <section className="panel">
         <div className="panel-head">
-          <h2>Personal API key</h2>
+          <h2>{t('garmin.key.title')}</h2>
         </div>
         {status === null ? null : status.connected ? (
           <div className="stack">
             <p className="m-rise" style={{ animationDelay: `${staggerDelay(0, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}>
-              Garmin key added on{' '}
-              {status.connectedAt ? formatDateTime(status.connectedAt) : ''}.
+              {t('garmin.key.addedOn', {
+                date: status.connectedAt ? formatDateTime(status.connectedAt) : '',
+              })}
             </p>
             <p className="m-rise" style={{ animationDelay: `${staggerDelay(1, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}>
               {garminStatusText(status, formatDateTime)}
             </p>
             <div className="m-rise" style={{ animationDelay: `${staggerDelay(2, { baseMs: 200, stepMs: 50, maxMs: 700 })}ms` }}>
               <Popconfirm
-                title="Remove the Garmin key? Steps already fetched stay."
-                okText="Remove"
+                title={t('garmin.remove.confirm')}
+                okText={t('garmin.remove.ok')}
                 okButtonProps={{ danger: true }}
                 onConfirm={remove}
               >
                 <Button danger icon={<DeleteOutlined />} loading={busy}>
-                  Remove key
+                  {t('garmin.remove.button')}
                 </Button>
               </Popconfirm>
             </div>
           </div>
         ) : (
           <form className="stack" onSubmit={add}>
-            <p>
-              Create a Personal API Key in Garmin Connect on the web (account settings, Personal API
-              Key) and paste it here. Steps are fetched every hour, starting from today. Days you
-              entered yourself are not changed.
-            </p>
-            <Field label="Personal API key">
+            <p>{t('garmin.instructions')}</p>
+            <Field label={t('garmin.key.title')}>
               <Input.Password
                 visibilityToggle={false}
                 autoComplete="off"
@@ -112,7 +110,7 @@ export function GarminPage() {
             </Field>
             <div>
               <Button type="primary" htmlType="submit" icon={<PlusOutlined />} loading={busy}>
-                Add key
+                {t('garmin.add')}
               </Button>
             </div>
           </form>

@@ -9,13 +9,18 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { ExerciseDetails } from '../components/ExerciseDetails'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatShortDate, todayIso } from '../lib/dates'
-import { formatInteger } from '../lib/i18n'
+import { formatInteger, t } from '../lib/i18n'
 import {
+  countText,
+  entriesSummaryText,
   initialSelection,
+  leftOutText,
   selectedCounts,
   toConfirmRequest,
+  unreadableText,
   workoutDateProblem,
   workoutsWithDateProblem,
+  yearSentenceParts,
   type ImportSelection,
 } from '../lib/importing'
 
@@ -30,10 +35,6 @@ function yearsOffered(assumed: number): number[] {
   const latest = Math.max(new Date().getFullYear(), assumed)
   const years = Array.from({ length: YEARS_OFFERED }, (_, i) => latest - i)
   return years.includes(assumed) ? years : [...years, assumed]
-}
-
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`
 }
 
 const SKIPPED_SHOWN = 15
@@ -145,14 +146,18 @@ export function ImportPage() {
     <>
       <header className="page-header">
         <div>
-          <div className="page-kicker">CSV from your spreadsheet · you confirm before anything is written</div>
-          <h1>Import</h1>
+          <div className="page-kicker">{t('import.kicker')}</div>
+          <h1>{t('import.title')}</h1>
         </div>
       </header>
       <Steps
         size="small"
         current={stage === 'reading' ? 1 : STAGES.indexOf(stage)}
-        items={[{ title: 'Upload' }, { title: 'Review' }, { title: 'Done' }]}
+        items={[
+          { title: t('import.step.upload') },
+          { title: t('import.step.review') },
+          { title: t('import.step.done') },
+        ]}
       />
       <ErrorMessage error={error} />
 
@@ -172,14 +177,11 @@ export function ImportPage() {
             onDrop={onDrop}
           >
             <InboxOutlined aria-hidden="true" style={{ fontSize: 32 }} />
-            <strong>Drop a CSV file here, or click to choose</strong>
-            <span className="muted">.csv · a training plan with weeks side by side, or body weight and daily steps by date</span>
+            <strong>{t('import.drop.title')}</strong>
+            <span className="muted">{t('import.drop.hint')}</span>
             <input type="file" accept=".csv,text/csv" onChange={onChoose} hidden />
           </label>
-          <p className="muted">
-            To be read, the file's content is sent to an AI service (OpenRouter). Nothing is saved until you
-            confirm on the next step. In Excel: File → Save As → CSV.
-          </p>
+          <p className="muted">{t('import.upload.note')}</p>
         </section>
       )}
 
@@ -188,7 +190,7 @@ export function ImportPage() {
           <div className="import-reading-line">
             <FileTextOutlined aria-hidden="true" />
             <span className="import-reading-name">{fileName}</span>
-            <span className="import-reading-text">Reading the file…</span>
+            <span className="import-reading-text">{t('import.reading')}</span>
           </div>
           <div className="import-skeleton" aria-hidden="true">
             {SKELETON_ROWS.map(([first, second], index) => (
@@ -216,26 +218,26 @@ export function ImportPage() {
             <div className="panel-head">
               <h2>{fileName}</h2>
               <Button onClick={startOver} disabled={busy}>
-                Choose another file
+                {t('import.chooseAnother')}
               </Button>
             </div>
             {preview.assumedYear !== null && (
               <Alert
                 type="info"
                 showIcon
-                title="The dates in this file have no year."
+                title={t('import.year.title')}
                 description={
                   <span>
-                    They were read as{' '}
+                    {yearSentenceParts().before}
                     <Select
                       size="small"
-                      aria-label="Year of the dates in this file"
+                      aria-label={t('import.year.label')}
                       value={preview.assumedYear}
                       disabled={busy}
                       options={yearsOffered(preview.assumedYear).map((year) => ({ value: year, label: String(year) }))}
                       onChange={(year) => file && void read(file, year)}
                     />
-                    . Change the year if that is wrong; the file is read again.
+                    {yearSentenceParts().after}
                   </span>
                 }
               />
@@ -243,36 +245,32 @@ export function ImportPage() {
             {nothingFound && (
               <div className="empty">
                 {preview.unchangedWeights + preview.unchangedSteps > 0
-                  ? 'Everything in this file is already in the app.'
-                  : 'Nothing to import was found in this file.'}
+                  ? t('import.empty.allPresent')
+                  : t('import.empty.nothing')}
               </div>
             )}
             {preview.unchangedWeights + preview.unchangedSteps > 0 && !nothingFound && (
-              <p className="muted">
-                Left out because the app already has the same value:{' '}
-                {plural(preview.unchangedWeights, 'weight entry', 'weight entries')},{' '}
-                {plural(preview.unchangedSteps, 'steps entry', 'steps entries')}.
-              </p>
+              <p className="muted">{leftOutText(preview.unchangedWeights, preview.unchangedSteps)}</p>
             )}
             {preview.unreadableRows > 0 && (
               <Alert
                 type="warning"
                 showIcon
-                title={
-                  preview.kind === 'WORKOUT_GRID'
-                    ? `${plural(preview.unreadableRows, 'exercise entry', 'exercise entries')} could not be read (repetitions or weight not written as plain numbers) and ${preview.unreadableRows === 1 ? 'was' : 'were'} skipped.`
-                    : `${plural(preview.unreadableRows, 'value', 'values')} could not be read (not a date, out of range, or in the future) and ${preview.unreadableRows === 1 ? 'was' : 'were'} skipped.`
-                }
+                title={unreadableText(preview.kind, preview.unreadableRows)}
                 description={
                   preview.skippedEntries.length > 0 && (
                     <ul className="import-skipped">
                       {preview.skippedEntries.slice(0, SKIPPED_SHOWN).map((entry) => (
                         <li key={`${entry.row}-${entry.workout}`}>
-                          Row {entry.row} · {entry.exercise ?? 'no exercise name'} · {entry.workout}
+                          {t('import.skipped.row', {
+                            row: entry.row,
+                            exercise: entry.exercise ?? t('import.skipped.noExercise'),
+                            workout: entry.workout,
+                          })}
                         </li>
                       ))}
                       {preview.skippedEntries.length > SKIPPED_SHOWN && (
-                        <li>and {preview.skippedEntries.length - SKIPPED_SHOWN} more</li>
+                        <li>{t('import.skipped.more', { count: preview.skippedEntries.length - SKIPPED_SHOWN })}</li>
                       )}
                     </ul>
                   )
@@ -284,10 +282,8 @@ export function ImportPage() {
           {preview.workouts.length > 0 && (
             <section className="panel">
               <div className="panel-head">
-                <h2>Workouts</h2>
-                <span>
-                  {counts.workouts} of {preview.workouts.length} selected
-                </span>
+                <h2>{t('import.workouts.title')}</h2>
+                <span>{t('import.selected', { count: counts.workouts, total: preview.workouts.length })}</span>
               </div>
               <div className="stack">
                 {preview.workouts.map((workout, index) => (
@@ -303,10 +299,10 @@ export function ImportPage() {
                       >
                         <strong>{workout.label}</strong>
                       </Checkbox>
-                      {workout.alreadyImported && <Tag color="gold">already imported</Tag>}
+                      {workout.alreadyImported && <Tag color="gold">{t('import.tag.alreadyImported')}</Tag>}
                       <Input
                         type="date"
-                        aria-label={`Date for ${workout.label}`}
+                        aria-label={t('import.workout.dateLabel', { label: workout.label })}
                         style={{ width: 170, marginLeft: 'auto' }}
                         max={today}
                         value={selection.workouts[index].date}
@@ -330,14 +326,14 @@ export function ImportPage() {
           {preview.weights.length > 0 && (
             <section className="panel">
               <div className="panel-head">
-                <h2>Weight</h2>
+                <h2>{t('import.weights.title')}</h2>
                 <span className="row">
-                  {counts.weights} of {preview.weights.length} selected
+                  {t('import.selected', { count: counts.weights, total: preview.weights.length })}
                   <Button size="small" onClick={() => setAllRows('weights', true)}>
-                    All
+                    {t('import.all')}
                   </Button>
                   <Button size="small" onClick={() => setAllRows('weights', false)}>
-                    None
+                    {t('import.none')}
                   </Button>
                 </span>
               </div>
@@ -350,11 +346,12 @@ export function ImportPage() {
                   >
                     <span className="import-date">{formatShortDate(row.date)} {row.date.slice(0, 4)}</span>
                     {row.existingWeightKg === null ? (
-                      <span>{row.weightKg} kg</span>
+                      <span>{t('import.weightValue', { value: row.weightKg })}</span>
                     ) : (
                       <span>
-                        <span className="muted">{row.existingWeightKg} →</span> {row.weightKg} kg{' '}
-                        <Tag color="gold">replaces</Tag>
+                        <span className="muted">{row.existingWeightKg} →</span>{' '}
+                        {t('import.weightValue', { value: row.weightKg })}{' '}
+                        <Tag color="gold">{t('import.tag.replaces')}</Tag>
                       </span>
                     )}
                   </Checkbox>
@@ -366,14 +363,14 @@ export function ImportPage() {
           {preview.steps.length > 0 && (
             <section className="panel">
               <div className="panel-head">
-                <h2>Steps</h2>
+                <h2>{t('import.steps.title')}</h2>
                 <span className="row">
-                  {counts.steps} of {preview.steps.length} selected
+                  {t('import.selected', { count: counts.steps, total: preview.steps.length })}
                   <Button size="small" onClick={() => setAllRows('steps', true)}>
-                    All
+                    {t('import.all')}
                   </Button>
                   <Button size="small" onClick={() => setAllRows('steps', false)}>
-                    None
+                    {t('import.none')}
                   </Button>
                 </span>
               </div>
@@ -390,7 +387,7 @@ export function ImportPage() {
                     ) : (
                       <span>
                         <span className="muted">{formatInteger(row.existingSteps)} →</span>{' '}
-                        {formatInteger(row.steps)} <Tag color="gold">replaces</Tag>
+                        {formatInteger(row.steps)} <Tag color="gold">{t('import.tag.replaces')}</Tag>
                       </span>
                     )}
                   </Checkbox>
@@ -403,14 +400,9 @@ export function ImportPage() {
             <section className="panel">
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <span>
-                  {plural(counts.workouts, 'workout', 'workouts')}, {plural(counts.weights, 'weight entry', 'weight entries')},{' '}
-                  {plural(counts.steps, 'steps entry', 'steps entries')} will be written.
+                  {entriesSummaryText('import.summary.willBeWritten', counts)}
                   {dateProblems > 0 && (
-                    <span className="muted">
-                      {' '}
-                      {plural(dateProblems, 'selected workout needs', 'selected workouts need')} a date that is not in the
-                      future.
-                    </span>
+                    <span className="muted"> {countText('import.dateProblem', dateProblems)}</span>
                   )}
                 </span>
                 <Button
@@ -419,7 +411,7 @@ export function ImportPage() {
                   disabled={counts.total === 0 || dateProblems > 0}
                   onClick={() => void confirm()}
                 >
-                  Import {plural(counts.total, 'entry', 'entries')}
+                  {countText('import.confirm', counts.total)}
                 </Button>
               </div>
             </section>
@@ -433,18 +425,15 @@ export function ImportPage() {
             <CheckOutlined />
           </div>
           <div className="panel-head">
-            <h2>Imported</h2>
+            <h2>{t('import.done.title')}</h2>
           </div>
-          <p>
-            {plural(result.workouts, 'workout', 'workouts')}, {plural(result.weights, 'weight entry', 'weight entries')},{' '}
-            {plural(result.steps, 'steps entry', 'steps entries')}.
-          </p>
+          <p>{entriesSummaryText('import.done.summary', result)}</p>
           <div className="row">
             <Button type="primary" onClick={() => navigate('/')}>
-              Open dashboard
+              {t('import.done.dashboard')}
             </Button>
-            <Button onClick={() => navigate('/activities')}>See workouts</Button>
-            <Button onClick={startOver}>Import another file</Button>
+            <Button onClick={() => navigate('/activities')}>{t('import.done.workouts')}</Button>
+            <Button onClick={startOver}>{t('import.done.another')}</Button>
           </div>
         </section>
       )}

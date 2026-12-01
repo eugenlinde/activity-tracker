@@ -1,0 +1,13 @@
+{
+  "kicker": "Steps arrive from your watch by themselves.",
+  "key.title": "Personal API key",
+  "key.addedOn": "Garmin key added on {date}.",
+  "status.waiting": "Waiting for the first fetch. It runs every hour.",
+  "status.failed": "Last fetch failed at {at}. The key may be wrong or expired: remove it and add a new one.",
+  "status.ok": "Last fetch: {at}.",
+  "remove.confirm": "Remove the Garmin key? Steps already fetched stay.",
+  "remove.ok": "Remove",
+  "remove.button": "Remove key",
+  "instructions": "Create a Personal API Key in Garmin Connect on the web (account settings, Personal API Key) and paste it here. Steps are fetched every hour, starting from today. Days you entered yourself are not changed.",
+  "add": "Add key"
+}

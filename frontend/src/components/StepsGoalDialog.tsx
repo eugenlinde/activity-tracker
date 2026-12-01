@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Input, Modal } from 'antd'
 import { stepsApi } from '../api/steps'
+import { useLanguage } from '../i18n/LanguageContext'
+import { t } from '../lib/i18n'
 import { ErrorMessage } from './ErrorMessage'
 import { Field } from './Field'
 
@@ -12,8 +14,9 @@ interface Props {
 }
 
 export function StepsGoalDialog({ open, onClose, ...form }: Props) {
+  useLanguage()
   return (
-    <Modal open={open} title="Steps goal" onCancel={onClose} footer={null} destroyOnHidden width={420}>
+    <Modal open={open} title={t('dashboard.steps.goalTitle')}onCancel={onClose} footer={null} destroyOnHidden width={420}>
       <StepsGoalForm onClose={onClose} {...form} />
     </Modal>
   )
@@ -41,7 +44,7 @@ function StepsGoalForm({ goal, onClose, onSaved }: Omit<Props, 'open'>) {
 
   return (
     <form className="form" onSubmit={(e) => void save(e)}>
-      <Field label="Daily goal">
+      <Field label={t('dashboard.steps.dailyGoal')}>
         <Input
           type="number"
           inputMode="numeric"
@@ -56,9 +59,9 @@ function StepsGoalForm({ goal, onClose, onSaved }: Omit<Props, 'open'>) {
       </Field>
       <ErrorMessage error={error} />
       <div className="form-actions">
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t('dashboard.cancel')}</Button>
         <Button type="primary" htmlType="submit" loading={busy}>
-          Save
+          {t('dashboard.save')}
         </Button>
       </div>
     </form>

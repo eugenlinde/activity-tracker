@@ -167,6 +167,18 @@ describe('dayLine', () => {
   it('shows a rest day', () => {
     expect(dayLine(undefined)).toBe('Rest day — nothing logged')
   })
+
+  it('shows all parts in Estonian', () => {
+    setLanguage('et')
+    expect(dayLine(summary({ hasWorkout: true, hasAerobic: true, aerobicMinutes: 35, firstWorkoutId: 1 }))).toBe(
+      'Jõutrenn · Aeroobne · 35 min',
+    )
+  })
+
+  it('shows a rest day in Estonian', () => {
+    setLanguage('et')
+    expect(dayLine(undefined)).toBe('Puhkepäev — midagi pole lisatud')
+  })
 })
 
 describe('dayLabel', () => {
@@ -191,6 +203,29 @@ describe('dayLabel', () => {
   it('writes the date in Estonian', () => {
     setLanguage('et')
     expect(dayLabel('2026-10-22', undefined)).toBe('22. oktoober')
+  })
+
+  it('describes both kinds in Estonian', () => {
+    setLanguage('et')
+    expect(dayLabel('2026-10-22', summary({ hasWorkout: true, hasAerobic: true, aerobicMinutes: 35 }))).toBe(
+      '22. oktoober, jõutrenn, aeroobne 35 minutit',
+    )
+  })
+
+  it('uses the singular for one minute in Estonian', () => {
+    setLanguage('et')
+    expect(dayLabel('2026-10-22', summary({ hasAerobic: true, aerobicMinutes: 1 }))).toBe('22. oktoober, aeroobne 1 minut')
+  })
+
+  it('describes aerobic without minutes in Estonian', () => {
+    setLanguage('et')
+    expect(dayLabel('2026-10-22', summary({ hasAerobic: true }))).toBe('22. oktoober, aeroobne')
+  })
+
+  it('keeps the English text for one minute', () => {
+    expect(dayLabel('2026-10-22', summary({ hasAerobic: true, aerobicMinutes: 1 }))).toBe(
+      '22 October, aerobic 1 minutes',
+    )
   })
 })
 

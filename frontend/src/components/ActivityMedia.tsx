@@ -3,6 +3,7 @@ import { App, Button } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { mediaApi } from '../api/media'
 import type { MediaResponse } from '../api/types'
+import { useLanguage } from '../i18n/LanguageContext'
 import { ErrorMessage } from './ErrorMessage'
 import { MediaThumbnail } from './MediaThumbnail'
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function ActivityMedia({ activityId, editable }: Props) {
+  const { t } = useLanguage()
   const { modal } = App.useApp()
   const [media, setMedia] = useState<MediaResponse[]>([])
   const [error, setError] = useState<unknown>(null)
@@ -48,8 +50,8 @@ export function ActivityMedia({ activityId, editable }: Props) {
 
   function remove(id: number) {
     modal.confirm({
-      title: 'Delete this image?',
-      okText: 'Delete',
+      title: t('workouts.media.deleteConfirm'),
+      okText: t('workouts.deleteOk'),
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
@@ -70,7 +72,7 @@ export function ActivityMedia({ activityId, editable }: Props) {
             <MediaThumbnail mediaId={m.id} />
             {editable && (
               <Button type="link" size="small" danger onClick={() => remove(m.id)}>
-                Remove
+                {t('workouts.media.remove')}
               </Button>
             )}
           </div>
@@ -78,11 +80,11 @@ export function ActivityMedia({ activityId, editable }: Props) {
         {editable && (
           <label className="upload">
             <PlusOutlined aria-hidden="true" />
-            {busy ? 'Uploading…' : 'Image'}
+            {busy ? t('workouts.media.uploading') : t('workouts.media.add')}
             <input type="file" accept="image/jpeg" onChange={upload} disabled={busy} hidden />
           </label>
         )}
-        {!editable && media.length === 0 && <span className="muted">No images.</span>}
+        {!editable && media.length === 0 && <span className="muted">{t('workouts.media.empty')}</span>}
       </div>
       <ErrorMessage error={error} />
     </div>

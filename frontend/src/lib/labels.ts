@@ -1,15 +1,8 @@
 import type { ActivityType } from '../api/types'
-import { currentLocale } from './i18n'
+import { currentLocale, t } from './i18n'
 
-export const ACTIVITY_LABELS: Record<ActivityType, string> = {
-  RUNNING: 'Running',
-  WEIGHTS: 'Weights',
-  WALKING: 'Walking',
-  AEROBIC: 'Aerobic',
-  CYCLING: 'Cycling',
-  SWIMMING: 'Swimming',
-  ROWING: 'Rowing',
-  TREADMILL: 'Treadmill',
+export function activityLabel(type: ActivityType): string {
+  return t('workouts.type.' + type)
 }
 
 export function formatDay(iso: string): string {

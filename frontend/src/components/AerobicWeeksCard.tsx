@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function AerobicWeeksCard({ entries, today, ready }: Props) {
-  useLanguage()
+  const { t } = useLanguage()
   const summary = aerobicSummary(entries, today)
   const thisWeekShown = useCountUp(summary.thisWeek)
   const averageShown = useCountUp(summary.average)
@@ -25,24 +25,24 @@ export function AerobicWeeksCard({ entries, today, ready }: Props) {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Weekly minutes</h2>
-        <span>Last 8 weeks</span>
+        <h2>{t('aerobic.weeks.title')}</h2>
+        <span>{t('aerobic.weeks.range')}</span>
       </div>
 
       <div className="stat-row">
         <div className="stat-block">
-          <div className="stat-label">This week</div>
+          <div className="stat-label">{t('aerobic.weeks.thisWeek')}</div>
           <div className="stat">
             {Math.round(thisWeekShown ?? 0)}
-            <span className="stat-unit">min</span>
+            <span className="stat-unit">{t('aerobic.unit.min')}</span>
           </div>
         </div>
         <div className="stat-block">
-          <div className="stat-label">Weekly average</div>
+          <div className="stat-label">{t('aerobic.weeks.average')}</div>
           <div className="stat muted">{Math.round(averageShown ?? 0)}</div>
         </div>
         <div className="stat-block">
-          <div className="stat-label">Best week</div>
+          <div className="stat-label">{t('aerobic.weeks.best')}</div>
           <div className="stat muted">{Math.round(bestShown ?? 0)}</div>
         </div>
       </div>
@@ -51,7 +51,7 @@ export function AerobicWeeksCard({ entries, today, ready }: Props) {
         viewBox={`0 0 ${AEROBIC_CHART.width} ${AEROBIC_CHART.height}`}
         style={{ width: '100%', height: 'auto', display: 'block' }}
         role="img"
-        aria-label="Aerobic minutes per week for the last 8 weeks"
+        aria-label={t('aerobic.weeks.chartAria')}
       >
         <line
           x1={AEROBIC_CHART.left}

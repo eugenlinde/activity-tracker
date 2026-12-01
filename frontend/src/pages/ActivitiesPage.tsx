@@ -6,8 +6,11 @@ import type { ActivityRequest, ActivityResponse } from '../api/types'
 import { ActivityForm } from '../components/ActivityForm'
 import { ActivityList } from '../components/ActivityList'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { useLanguage } from '../i18n/LanguageContext'
+import { formatSessionCount } from '../lib/workout'
 
 export function ActivitiesPage() {
+  const { t } = useLanguage()
   const { modal } = App.useApp()
   const [activities, setActivities] = useState<ActivityResponse[]>([])
   const [editing, setEditing] = useState<ActivityResponse | null>(null)
@@ -42,8 +45,8 @@ export function ActivitiesPage() {
 
   function remove(activity: ActivityResponse) {
     modal.confirm({
-      title: 'Delete this workout?',
-      okText: 'Delete',
+      title: t('workouts.deleteConfirm'),
+      okText: t('workouts.deleteOk'),
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
@@ -71,19 +74,19 @@ export function ActivitiesPage() {
       <header className="page-header">
         <div>
           <div className="page-kicker">
-            {sorted.length} {sorted.length === 1 ? 'session' : 'sessions'}
+            {formatSessionCount(sorted.length)}
           </div>
-          <h1>Workouts</h1>
+          <h1>{t('workouts.title')}</h1>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>
-          New workout
+          {t('workouts.new')}
         </Button>
       </header>
       <ErrorMessage error={error} />
       <ActivityList activities={sorted} onEdit={setEditing} onDelete={remove} linkWeights />
       <Modal
         open={formOpen}
-        title={editing ? 'Edit workout' : 'New workout'}
+        title={editing ? t('workouts.edit') : t('workouts.new')}
         onCancel={closeForm}
         footer={null}
         destroyOnHidden

@@ -16,6 +16,7 @@ import {
   dayAriaLabel,
   DIET_STATUS_ORDER,
   DIET_STATUSES,
+  dietStatusText,
   monthOf,
   monthRange,
   monthTitle,
@@ -36,7 +37,7 @@ interface LoadFailure {
 }
 
 export function DietPage() {
-  useLanguage()
+  const { t } = useLanguage()
   const today = todayIso()
   const [month, setMonth] = useState(() => monthOf(today))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
@@ -82,17 +83,17 @@ export function DietPage() {
   const counters = [
     ...DIET_STATUS_ORDER.map((status) => ({
       key: status,
-      label: DIET_STATUSES[status].counterLabel,
+      label: dietStatusText(status, 'counter'),
       color: DIET_STATUSES[status].color,
       value: counts ? counts[countKey(status)] : null,
     })),
-    { key: 'NOT_LOGGED', label: 'Not logged', color: NOT_LOGGED_COLOR, value: counts ? counts.notLogged : null },
+    { key: 'NOT_LOGGED', label: t('diet.notLogged'), color: NOT_LOGGED_COLOR, value: counts ? counts.notLogged : null },
   ]
 
   return (
     <>
       <header className="page-header">
-        <h1>Diet</h1>
+        <h1>{t('diet.title')}</h1>
       </header>
 
       <div className="diet-counters">
@@ -108,12 +109,12 @@ export function DietPage() {
           <h2>{monthTitle(month)}</h2>
           <div className="diet-month-nav">
             <Button
-              aria-label="Previous month"
+              aria-label={t('diet.prevMonth')}
               icon={<LeftOutlined />}
               onClick={() => setMonth((current) => shiftMonth(current, -1))}
             />
             <Button
-              aria-label="Next month"
+              aria-label={t('diet.nextMonth')}
               icon={<RightOutlined />}
               disabled={!canGoNext(month, today)}
               onClick={() => setMonth((current) => shiftMonth(current, 1))}
@@ -154,7 +155,7 @@ export function DietPage() {
                       animationDelay: `${staggerDelay(cell.day - 1, { baseMs: 150, stepMs: 14, maxMs: 500 })}ms`,
                     }}
                   >
-                    {DIET_STATUSES[entry.status].letter}
+                    {dietStatusText(entry.status, 'letter')}
                   </span>
                 )}
                 {entry?.comment && (
@@ -180,12 +181,12 @@ export function DietPage() {
           {DIET_STATUS_ORDER.map((status) => (
             <span key={status} className="diet-legend-item">
               <span className="diet-legend-swatch" style={{ background: DIET_STATUSES[status].color }}>
-                {DIET_STATUSES[status].letter}
+                {dietStatusText(status, 'letter')}
               </span>
-              {DIET_STATUSES[status].legendLabel}
+              {dietStatusText(status, 'legend')}
             </span>
           ))}
-          <span>Tap a day to log it</span>
+          <span>{t('diet.hint')}</span>
         </div>
       </section>
 

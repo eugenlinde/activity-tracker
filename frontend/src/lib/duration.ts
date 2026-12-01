@@ -1,4 +1,6 @@
-const ISO_DURATION = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/
+import { t } from './i18n'
+
+const ISO_DURATION =/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/
 
 export function isoToMinutes(iso: string): number {
   const match = ISO_DURATION.exec(iso)
@@ -18,7 +20,7 @@ export function formatDuration(iso: string | null): string {
   const total = isoToMinutes(iso)
   const hours = Math.floor(total / 60)
   const minutes = total % 60
-  if (hours === 0) return `${minutes} min`
-  if (minutes === 0) return `${hours} h`
-  return `${hours} h ${minutes} min`
+  if (hours === 0) return t('workouts.duration.minutes', { minutes })
+  if (minutes === 0) return t('workouts.duration.hours', { hours })
+  return t('workouts.duration.hoursMinutes', { hours, minutes })
 }

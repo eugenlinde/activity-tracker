@@ -84,7 +84,12 @@ export function AppleHealthPage() {
           <h2>How it works</h2>
         </div>
         <ol>
-          <li>On your iPhone, press "Add the Shortcut" below and add it to the Shortcuts app.</li>
+          <li>On your iPhone, press "Add the Shortcut" below. Safari downloads a file.</li>
+          <li>
+            Open the downloaded file (the download arrow in Safari, or the Files app under Downloads). It
+            opens in the Shortcuts app: press "Add Shortcut" there.
+          </li>
+          <li>Come back to this page.</li>
           <li>Press "Sync now". This page hands the Shortcut a fresh sync token each time.</li>
           <li>On the first run, allow reading Health and sending to this app.</li>
         </ol>

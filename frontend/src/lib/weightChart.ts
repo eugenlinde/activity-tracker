@@ -1,4 +1,5 @@
 import type { WeightEntry } from '../api/types'
+import { formatDecimal } from './i18n'
 import { buildValueChart, CHART, type ValueChart, type ValueChartPoint } from './valueChart'
 
 export { CHART }
@@ -12,7 +13,7 @@ export function buildWeightChart(entries: WeightEntry[], from: string, to: strin
 }
 
 export function formatKg(value: number): string {
-  return value.toFixed(1)
+  return formatDecimal(value, 1)
 }
 
 const SAME_WEIGHT_THRESHOLD_KG = 0.05
@@ -23,6 +24,6 @@ export function deltaDirection(value: number): 'down' | 'up' | 'same' {
 }
 
 export function formatDelta(value: number): string {
-  if (Math.abs(value) < SAME_WEIGHT_THRESHOLD_KG) return '0.0'
-  return `${value > 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}`
+  if (Math.abs(value) < SAME_WEIGHT_THRESHOLD_KG) return formatDecimal(0, 1)
+  return `${value > 0 ? '+' : '−'}${formatDecimal(Math.abs(value), 1)}`
 }

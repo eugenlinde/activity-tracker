@@ -7,6 +7,7 @@ import './index.css'
 import './styles/motion.css'
 import App from './App'
 import { AuthProvider } from './auth/AuthContext'
+import { LanguageProvider } from './i18n/LanguageContext'
 import { sendClientError } from './api/clientErrors'
 import { tokenStore } from './api/client'
 import { createClientErrorReporter, routePatternOf } from './lib/clientErrors'
@@ -22,14 +23,16 @@ window.addEventListener('unhandledrejection', (event) =>
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ConfigProvider theme={appTheme}>
-      <AntApp>
-        <BrowserRouter>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </BrowserRouter>
-      </AntApp>
-    </ConfigProvider>
+    <LanguageProvider>
+      <ConfigProvider theme={appTheme}>
+        <AntApp>
+          <BrowserRouter>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </BrowserRouter>
+        </AntApp>
+      </ConfigProvider>
+    </LanguageProvider>
   </StrictMode>,
 )

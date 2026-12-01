@@ -1,8 +1,10 @@
 import { Tag } from 'antd'
 import type { ActivityDetails } from '../api/types'
+import { useLanguage } from '../i18n/LanguageContext'
 import { formatSet } from '../lib/details'
 
 export function ExerciseDetails({ details }: { details: ActivityDetails | null }) {
+  useLanguage()
   const exercises = details?.exerciseList ?? []
   if (exercises.length === 0) return <span className="muted">No exercises recorded.</span>
 

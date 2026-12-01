@@ -2,6 +2,21 @@
   display: inline-flex;
 }
 
+.navlang {
+  margin-top: auto;
+  padding: 0 14px;
+}
+
+.navlang + .navuser {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .navlinks.open .navlang {
+    margin-top: 0;
+  }
+}
+
 .navuser .nav-signout.ant-btn {
   color: var(--muted);
   transition: color 0.15s ease, background-color 0.15s ease;

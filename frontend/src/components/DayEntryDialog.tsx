@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Input, Modal } from 'antd'
+import { useLanguage } from '../i18n/LanguageContext'
 import { todayIso } from '../lib/dates'
 import { ErrorMessage } from './ErrorMessage'
 import { Field } from './Field'
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export function DayEntryDialog({ open, title, onClose, ...form }: Props) {
+  useLanguage()
   return (
     <Modal open={open} title={title} onCancel={onClose} footer={null} destroyOnHidden width={420}>
       <DayEntryForm onClose={onClose} {...form} />

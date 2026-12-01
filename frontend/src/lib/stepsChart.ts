@@ -1,5 +1,6 @@
 import type { StepsEntry } from '../api/types'
 import { addDays, mondayOf } from './dates'
+import { formatInteger } from './i18n'
 
 export const STEPS_GOAL = 8000
 
@@ -64,5 +65,5 @@ export function weeklyAverages(entries: StepsEntry[], today: string) {
 }
 
 export function formatSteps(value: number | null): string {
-  return value === null ? '—' : value.toLocaleString('en-US')
+  return value === null ? '—' : formatInteger(value)
 }

@@ -1,23 +1,9 @@
 import type { ActivityResponse } from '../api/types'
 import { toIsoDate } from './dates'
 import { isoToMinutes } from './duration'
+import { currentLocale } from './i18n'
 
 export const AEROBIC_PATH = '/aerobic'
-
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
 
 export interface DaySummary {
   hasWorkout: boolean
@@ -42,16 +28,28 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
 }
 
 export function monthTitle(year: number, month: number): string {
-  return `${MONTH_NAMES[month - 1]} ${year}`
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(currentLocale(), {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 function dayAndMonth(isoDate: string): string {
-  const [, month, day] = isoDate.split('-').map(Number)
-  return `${day} ${MONTH_NAMES[month - 1]}`
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(currentLocale(), {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
 }
 
 export function dayTitle(isoDate: string): string {
-  return `${dayAndMonth(isoDate)} ${isoDate.slice(0, 4)}`
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(currentLocale(), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 export function groupByLocalDay(activities: ActivityResponse[]): Record<string, DaySummary> {

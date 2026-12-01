@@ -1,6 +1,7 @@
 import type { ActivityDetails, Exercise, WorkoutSet } from '../api/types'
 import { ApiError } from '../api/client'
 import { isoToMinutes } from './duration'
+import { currentLocale, formatInteger, formatNumber } from './i18n'
 
 export function parseWorkoutId(param: string | undefined): number | null {
   return param !== undefined && /^\d+$/.test(param) ? Number(param) : null
@@ -29,7 +30,7 @@ export function workoutVolume(details: ActivityDetails | null): number {
 }
 
 export function formatVolume(volume: number): string {
-  return Math.round(volume).toLocaleString('en-GB')
+  return formatInteger(Math.round(volume))
 }
 
 function nonBlank(value: string | null | undefined): string | null {
@@ -54,7 +55,7 @@ export function formatTarget(exercise: Exercise): string | null {
 }
 
 export function formatSetChip(set: WorkoutSet): string {
-  const weight = set.weight === null ? '—' : String(set.weight)
+  const weight = set.weight === null ? '—' : formatNumber(set.weight)
   const reps = set.reps === null ? '—' : String(set.reps)
   return `${weight} × ${reps}`
 }
@@ -65,13 +66,14 @@ export function formatExerciseIndex(index: number): string {
 
 export function formatWorkoutWhen(startedAt: string, duration: string | null, timeZone?: string): string {
   const start = new Date(startedAt)
-  const weekday = start.toLocaleDateString('en-GB', { weekday: 'long', timeZone })
-  const rest = start.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone })
+  const locale = currentLocale()
+  const weekday = start.toLocaleDateString(locale, { weekday: 'long', timeZone })
+  const rest = start.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone })
   const date = `${weekday}, ${rest}`
   if (duration === null) return date
 
   const end = new Date(start.getTime() + isoToMinutes(duration) * 60_000)
   const time = (value: Date) =>
-    value.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone })
+    value.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone })
   return `${date} · ${time(start)} – ${time(end)}`
 }

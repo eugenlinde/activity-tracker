@@ -1,5 +1,6 @@
 import type { DietEntry, DietStatus } from '../api/types'
 import { palette } from '../theme'
+import { currentLocale } from './i18n'
 
 export interface DietStatusInfo {
   letter: string
@@ -99,7 +100,7 @@ export function canGoNext(month: string, today: string): boolean {
 
 export function monthTitle(month: string): string {
   const { year, monthIndex } = parseMonth(month)
-  return new Date(Date.UTC(year, monthIndex, 1)).toLocaleDateString('en-GB', {
+  return new Date(Date.UTC(year, monthIndex, 1)).toLocaleDateString(currentLocale(), {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
@@ -139,7 +140,7 @@ export function countMonth(month: string, entries: readonly DietEntry[], today: 
 }
 
 export function dayLabel(isoDate: string, today: string): string {
-  const text = new Date(`${isoDate}T00:00:00Z`).toLocaleDateString('en-GB', {
+  const text = new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(currentLocale(), {
     day: 'numeric',
     month: 'long',
     timeZone: 'UTC',

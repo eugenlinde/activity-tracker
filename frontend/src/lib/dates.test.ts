@@ -1,10 +1,28 @@
-import { describe, expect, it } from 'vitest'
-import { addDays, daysBetween, formatMonthName, formatShortDate, formatWeekday, mondayOf } from './dates'
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  addDays,
+  daysBetween,
+  formatMonthName,
+  formatShortDate,
+  formatWeekday,
+  mondayOf,
+  weekdayShortNames,
+} from './dates'
+import { setLanguage } from './i18n'
+
+beforeEach(() => {
+  setLanguage('en')
+})
 
 describe('formatMonthName', () => {
   it('writes the full English month name', () => {
     expect(formatMonthName('2026-10-21')).toBe('October')
     expect(formatMonthName('2026-01-01')).toBe('January')
+  })
+
+  it('writes the Estonian month name', () => {
+    setLanguage('et')
+    expect(formatMonthName('2026-10-21')).toBe('oktoober')
   })
 })
 
@@ -12,6 +30,27 @@ describe('formatWeekday', () => {
   it('writes the full English weekday', () => {
     expect(formatWeekday('2026-10-21')).toBe('Wednesday')
     expect(formatWeekday('2026-10-25')).toBe('Sunday')
+  })
+
+  it('writes the Estonian weekday', () => {
+    setLanguage('et')
+    expect(formatWeekday('2026-10-21')).toBe('kolmapäev')
+  })
+})
+
+describe('weekdayShortNames', () => {
+  it('gives seven names starting with Monday in English', () => {
+    const names = weekdayShortNames()
+    expect(names).toHaveLength(7)
+    expect(names[0]).toBe('Mon')
+    expect(names[6]).toBe('Sun')
+  })
+
+  it('gives seven names starting with Monday in Estonian', () => {
+    setLanguage('et')
+    const names = weekdayShortNames()
+    expect(names).toHaveLength(7)
+    expect(names[0]).toBe('E')
   })
 })
 

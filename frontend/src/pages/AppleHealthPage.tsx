@@ -12,9 +12,11 @@ import {
   shortcutNameFrom,
   syncNowUrl,
 } from '../lib/appleHealth'
+import { useLanguage } from '../i18n/LanguageContext'
 import { formatDateTime } from '../lib/datetime'
 
 export function AppleHealthPage() {
+  useLanguage()
   const [status, setStatus] = useState<AppleHealthStatusResponse | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)

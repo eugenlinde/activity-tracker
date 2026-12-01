@@ -5,6 +5,7 @@ import { DeleteOutlined, DownOutlined, EditOutlined, UpOutlined } from '@ant-des
 import type { ActivityResponse } from '../api/types'
 import { ActivityMedia } from './ActivityMedia'
 import { ExerciseDetails } from './ExerciseDetails'
+import { useLanguage } from '../i18n/LanguageContext'
 import { exerciseCount } from '../lib/details'
 import { formatDuration } from '../lib/duration'
 import { ACTIVITY_LABELS, formatDay, formatWeekdayTime } from '../lib/labels'
@@ -30,6 +31,7 @@ function titleOf(activity: ActivityResponse): string {
 }
 
 export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Props) {
+  useLanguage()
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set())
   const delays = useRef(new Map<number, number>())
 

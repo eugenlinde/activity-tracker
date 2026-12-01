@@ -1,4 +1,5 @@
 import type { ActivityDetails, Exercise, WorkoutSet } from '../api/types'
+import { formatNumber } from './i18n'
 
 export const DETAILS_VERSION = '1'
 export const MAX_EXERCISES = 12
@@ -77,7 +78,7 @@ export function fromDrafts(drafts: ExerciseDraft[]): ActivityDetails | null {
 }
 
 export function formatSet(set: WorkoutSet): string {
-  const weight = set.weight === null ? '—' : `${set.weight} kg`
+  const weight = set.weight === null ? '—' : `${formatNumber(set.weight)} kg`
   const reps = set.reps === null ? '—' : String(set.reps)
   return `${weight} × ${reps}`
 }

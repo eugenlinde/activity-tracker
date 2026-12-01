@@ -3,6 +3,7 @@ import { Button, theme } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { weightsApi } from '../api/weights'
 import type { WeightEntry } from '../api/types'
+import { useLanguage } from '../i18n/LanguageContext'
 import { addDays, formatShortDate, todayIso } from '../lib/dates'
 import { buildWeightChart, CHART, deltaDirection, formatDelta, formatKg } from '../lib/weightChart'
 import { useCountUp } from '../lib/useCountUp'
@@ -14,6 +15,7 @@ import { DayEntryDialog } from './DayEntryDialog'
 const RANGE_DAYS = 84
 
 export function WeightCard() {
+  useLanguage()
   const { token } = theme.useToken()
   const [entries, setEntries] = useState<WeightEntry[] | null>(null)
   const [error, setError] = useState<unknown>(null)

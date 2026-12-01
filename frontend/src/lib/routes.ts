@@ -6,6 +6,7 @@ export const AEROBIC_ROUTE = '/aerobic'
 export const SHARES_ROUTE = '/shares'
 export const IMPORT_ROUTE = '/import'
 export const GARMIN_ROUTE = '/garmin'
+export const APPLE_HEALTH_ROUTE = '/apple-health'
 export const SHARED_ROUTE = '/shared/:ownerId'
 export const ACTIVITY_ROUTE = '/activities/:id'
 export const FALLBACK_ROUTE = '*'
@@ -23,6 +24,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   SHARES_ROUTE,
   IMPORT_ROUTE,
   GARMIN_ROUTE,
+  APPLE_HEALTH_ROUTE,
   SHARED_ROUTE,
   ACTIVITY_ROUTE,
   FALLBACK_ROUTE,

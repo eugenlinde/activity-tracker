@@ -1,3 +1,4 @@
+import { BodyFatCard } from '../components/BodyFatCard'
 import { CalendarCard } from '../components/CalendarCard'
 import { StepsCard } from '../components/StepsCard'
 import { WeightCard } from '../components/WeightCard'
@@ -14,6 +15,7 @@ export function DashboardPage() {
       </header>
       <div className="dashboard-grid m-stagger">
         <WeightCard />
+        <BodyFatCard />
         <StepsCard />
         <CalendarCard />
       </div>

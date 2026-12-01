@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+import type { AppleHealthStatusResponse } from '../api/types'
+import { appleHealthStatusText, canRunShortcuts, SHORTCUT_INSTALL_URL, SHORTCUT_NAME, syncNowUrl } from './appleHealth'
+
+const format = (iso: string) => `<${iso}>`
+
+const IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+const IPAD =
+  'Mozilla/5.0 (iPad; CPU OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1'
+const IPAD_AS_MAC =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36'
+
+function status(overrides: Partial<AppleHealthStatusResponse>): AppleHealthStatusResponse {
+  return { tokenExists: true, tokenCreatedAt: '2026-11-30T09:00:00Z', lastSync: null, ...overrides }
+}
+
+describe('syncNowUrl', () => {
+  it('opens the Shortcut by its name, URL-encoded', () => {
+    expect(SHORTCUT_NAME).toBe('Tracker Health Sync')
+    expect(syncNowUrl()).toBe('shortcuts://run-shortcut?name=Tracker%20Health%20Sync')
+  })
+})
+
+describe('SHORTCUT_INSTALL_URL', () => {
+  it('is empty until the Shortcut is published', () => {
+    expect(SHORTCUT_INSTALL_URL).toBe('')
+  })
+})
+
+describe('canRunShortcuts', () => {
+  it('is true on an iPhone and an iPad', () => {
+    expect(canRunShortcuts(IPHONE, 5)).toBe(true)
+    expect(canRunShortcuts(IPAD, 5)).toBe(true)
+    expect(canRunShortcuts('Mozilla/5.0 (iPod touch; CPU iPhone OS 15_0 like Mac OS X)', 5)).toBe(true)
+  })
+
+  it('is true for an iPad that reports itself as a Mac with a touch screen', () => {
+    expect(canRunShortcuts(IPAD_AS_MAC, 5)).toBe(true)
+    expect(canRunShortcuts(IPAD_AS_MAC, 2)).toBe(true)
+  })
+
+  it('is false on a Mac without a touch screen', () => {
+    expect(canRunShortcuts(IPAD_AS_MAC, 0)).toBe(false)
+    expect(canRunShortcuts(IPAD_AS_MAC, 1)).toBe(false)
+  })
+
+  it('is false on other desktops and on Android', () => {
+    expect(canRunShortcuts(WINDOWS, 0)).toBe(false)
+    expect(canRunShortcuts(WINDOWS, 10)).toBe(false)
+    expect(canRunShortcuts(ANDROID, 5)).toBe(false)
+  })
+})
+
+describe('appleHealthStatusText', () => {
+  it('says there is no sync yet', () => {
+    expect(appleHealthStatusText(status({}), format)).toBe('No sync yet')
+  })
+
+  it('shows the time and both sets of counts', () => {
+    const text = appleHealthStatusText(
+      status({
+        lastSync: {
+          at: '2026-11-30T10:00:00Z',
+          weights: { saved: 2, unchanged: 1, skipped: 0 },
+          bodyFat: { saved: 2, unchanged: 0, skipped: 1 },
+        },
+      }),
+      format,
+    )
+    expect(text).toBe(
+      'Last sync: <2026-11-30T10:00:00Z>. Weight: 2 saved, 1 unchanged, 0 skipped. Body fat: 2 saved, 0 unchanged, 1 skipped.',
+    )
+  })
+})

@@ -109,6 +109,34 @@ export interface WeightEntry {
   weightKg: number
 }
 
+export interface BodyFatEntry {
+  date: string
+  bodyFatPercent: number
+}
+
+export interface SyncCounts {
+  saved: number
+  unchanged: number
+  skipped: number
+}
+
+export interface AppleHealthLastSync {
+  at: string
+  weights: SyncCounts
+  bodyFat: SyncCounts
+}
+
+export interface AppleHealthStatusResponse {
+  tokenExists: boolean
+  tokenCreatedAt: string | null
+  lastSync: AppleHealthLastSync | null
+}
+
+export interface AppleHealthTokenResponse {
+  token: string
+  status: AppleHealthStatusResponse
+}
+
 export type DietStatus = 'ON_PLAN' | 'MORE' | 'LESS' | 'OUTSIDE'
 
 export interface DietEntry {

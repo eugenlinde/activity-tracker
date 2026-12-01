@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS" xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd">
+    <changeSet author="claude" id="weight-entries-add-source">
+        <addColumn tableName="weight_entries">
+            <column name="source" type="VARCHAR(16)" defaultValue="MANUAL">
+                <constraints nullable="false" />
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet author="claude" id="body-fat-entries-creation">
+        <createTable tableName="body_fat_entries">
+            <column name="id" autoIncrement="true" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_body_fat_entries" />
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints foreignKeyName="fk_body_fat_entries_user" nullable="false" references="users(id)" />
+            </column>
+            <column name="entry_date" type="DATE">
+                <constraints nullable="false" />
+            </column>
+            <column name="body_fat_percent" type="NUMERIC(3, 1)">
+                <constraints nullable="false" />
+            </column>
+            <column name="source" type="VARCHAR(16)" defaultValue="MANUAL">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="timestamptz">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="timestamptz">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="body_fat_entries" columnNames="user_id, entry_date"
+            constraintName="uq_body_fat_entries_user_date" />
+    </changeSet>
+    <changeSet author="claude" id="apple-health-connections-creation">
+        <createTable tableName="apple_health_connections">
+            <column name="id" autoIncrement="true" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_apple_health_connections" />
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints foreignKeyName="fk_apple_health_connections_user" nullable="false" references="users(id)" />
+            </column>
+            <column name="token_hash" type="VARCHAR(64)">
+                <constraints nullable="false" />
+            </column>
+            <column name="token_created_at" type="timestamptz">
+                <constraints nullable="false" />
+            </column>
+            <column name="last_sync_at" type="timestamptz" />
+            <column name="last_weights_saved" type="INT" />
+            <column name="last_weights_unchanged" type="INT" />
+            <column name="last_weights_skipped" type="INT" />
+            <column name="last_body_fat_saved" type="INT" />
+            <column name="last_body_fat_unchanged" type="INT" />
+            <column name="last_body_fat_skipped" type="INT" />
+        </createTable>
+        <addUniqueConstraint tableName="apple_health_connections" columnNames="user_id"
+            constraintName="uq_apple_health_connections_user" />
+        <addUniqueConstraint tableName="apple_health_connections" columnNames="token_hash"
+            constraintName="uq_apple_health_connections_token_hash" />
+    </changeSet>
+</databaseChangeLog>

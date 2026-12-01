@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Menu } from 'antd'
 import {
   ApiOutlined,
+  AppleOutlined,
   AppstoreOutlined,
   CloseOutlined,
   CoffeeOutlined,
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { key: '/shares', icon: <TeamOutlined />, label: 'Shares' },
   { key: '/import', icon: <ImportOutlined />, label: 'Import' },
   { key: '/garmin', icon: <ApiOutlined />, label: 'Garmin' },
+  { key: '/apple-health', icon: <AppleOutlined />, label: 'Apple Health' },
 ]
 
 function selectedKey(pathname: string): string {
@@ -33,6 +35,7 @@ function selectedKey(pathname: string): string {
   if (pathname.startsWith('/aerobic')) return '/aerobic'
   if (pathname.startsWith('/import')) return '/import'
   if (pathname.startsWith('/garmin')) return '/garmin'
+  if (pathname.startsWith('/apple-health')) return '/apple-health'
   return '/'
 }
 

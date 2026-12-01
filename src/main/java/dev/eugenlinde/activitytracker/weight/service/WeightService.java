@@ -1,6 +1,7 @@
 package dev.eugenlinde.activitytracker.weight.service;
 
 import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.common.EntrySource;
 import dev.eugenlinde.activitytracker.common.exception.WeightEntryNotFoundException;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -57,7 +59,26 @@ public class WeightService {
                 .findByUserIdAndEntryDate(userId, date)
                 .orElseGet(() -> newEntry(userId, date));
         entry.setWeightKg(weightKg);
+        entry.setSource(EntrySource.MANUAL);
         return WeightResponse.from(weightEntryRepository.saveAndFlush(entry));
+    }
+
+    public boolean saveFromAppleHealth(Long userId, LocalDate date, BigDecimal weightKg) {
+        Optional<WeightEntry> existing = weightEntryRepository.findByUserIdAndEntryDate(userId, date);
+        if (existing.isPresent()) {
+            WeightEntry entry = existing.get();
+            if (entry.getSource() != EntrySource.APPLE_HEALTH || entry.getWeightKg().compareTo(weightKg) == 0) {
+                return false;
+            }
+            entry.setWeightKg(weightKg);
+            weightEntryRepository.saveAndFlush(entry);
+            return true;
+        }
+        WeightEntry entry = newEntry(userId, date);
+        entry.setWeightKg(weightKg);
+        entry.setSource(EntrySource.APPLE_HEALTH);
+        weightEntryRepository.saveAndFlush(entry);
+        return true;
     }
 
     public void delete(Long userId, LocalDate date) {

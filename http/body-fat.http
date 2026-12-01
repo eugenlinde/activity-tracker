@@ -1,0 +1,31 @@
+### Variables
+@baseUrl = http://localhost:8080
+
+### list body fat entries (defaults to the last 12 weeks)
+GET {{baseUrl}}/api/body-fat
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+### list body fat entries in a range
+GET {{baseUrl}}/api/body-fat?from=2026-09-01&to=2026-11-30
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+### get one day
+GET {{baseUrl}}/api/body-fat/2026-11-30
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+### save or replace one day
+PUT {{baseUrl}}/api/body-fat/2026-11-30
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "bodyFatPercent": 17.9
+}
+
+### delete one day
+DELETE {{baseUrl}}/api/body-fat/2026-11-30
+Content-Type: application/json
+Authorization: Bearer {{authToken}}

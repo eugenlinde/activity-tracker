@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, Input, Modal } from 'antd'
 import { useLanguage } from '../i18n/LanguageContext'
 import { todayIso } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { ErrorMessage } from './ErrorMessage'
 import { Field } from './Field'
 
@@ -77,7 +78,7 @@ function DayEntryForm({
   return (
     <form className="form" onSubmit={save}>
       <div className="form-grid">
-        <Field label="Date">
+        <Field label={t('dashboard.entry.date')}>
           <Input type="date" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <Field label={valueLabel}>
@@ -95,18 +96,18 @@ function DayEntryForm({
         </Field>
       </div>
       {existing && (
-        <span className="muted">Already logged for this day: {describe(existing.value)}. Saving replaces it.</span>
+        <span className="muted">{t('dashboard.entry.existing', { value: describe(existing.value) })}</span>
       )}
       <ErrorMessage error={error} />
       <div className="form-actions">
         {existing && (
           <Button danger disabled={busy} onClick={() => void run(() => onRemove(date))}>
-            Delete entry
+            {t('dashboard.entry.delete')}
           </Button>
         )}
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t('dashboard.cancel')}</Button>
         <Button type="primary" htmlType="submit" loading={busy}>
-          Save
+          {t('dashboard.save')}
         </Button>
       </div>
     </form>

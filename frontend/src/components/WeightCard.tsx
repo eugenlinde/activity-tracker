@@ -5,6 +5,7 @@ import { weightsApi } from '../api/weights'
 import type { WeightEntry } from '../api/types'
 import { useLanguage } from '../i18n/LanguageContext'
 import { addDays, formatShortDate, todayIso } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { buildWeightChart, CHART, deltaDirection, formatDelta, formatKg } from '../lib/weightChart'
 import { useCountUp } from '../lib/useCountUp'
 import { palette } from '../theme'
@@ -54,8 +55,8 @@ export function WeightCard() {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Weight</h2>
-        <span>Last 12 weeks</span>
+        <h2>{t('dashboard.weight.title')}</h2>
+        <span>{t('dashboard.last12Weeks')}</span>
       </div>
 
       <div className="stat-row">
@@ -63,19 +64,23 @@ export function WeightCard() {
           <>
             <span className="stat">
               {formatKg(counted ?? latest.weightKg)}
-              <span className="stat-unit">kg</span>
+              <span className="stat-unit">{t('dashboard.weight.unit')}</span>
             </span>
             {list.length > 1 && (
               <span className={deltaColor ? undefined : 'muted'} style={deltaColor ? { color: deltaColor } : undefined}>
-                {formatDelta(latest.weightKg - first.weightKg)} kg since {formatShortDate(first.date)} ({list.length} weigh-ins)
+                {t('dashboard.weight.delta', {
+                  delta: formatDelta(latest.weightKg - first.weightKg),
+                  date: formatShortDate(first.date),
+                  count: list.length,
+                })}
               </span>
             )}
           </>
         ) : (
-          <span className="muted">{entries === null ? 'Loading…' : 'No weight logged yet.'}</span>
+          <span className="muted">{entries === null ? t('dashboard.loading') : t('dashboard.weight.empty')}</span>
         )}
         <Button icon={<PlusOutlined />} onClick={() => setDialogOpen(true)} style={{ marginLeft: 'auto' }}>
-          Add
+          {t('dashboard.add')}
         </Button>
       </div>
 
@@ -87,7 +92,7 @@ export function WeightCard() {
             <svg
               viewBox={`0 0 ${CHART.width} ${CHART.height}`}
               role="img"
-              aria-label={`Weight over the last 12 weeks, latest ${formatKg(latest.weightKg)} kg`}
+              aria-label={t('dashboard.weight.chartLabel', { value: formatKg(latest.weightKg) })}
             >
               {[CHART.top, (CHART.top + CHART.bottom) / 2, CHART.bottom].map((y) => (
                 <line key={y} x1={CHART.left} y1={y} x2={CHART.right} y2={y} stroke={palette.borderSoft} strokeWidth="1" />
@@ -120,7 +125,10 @@ export function WeightCard() {
                   strokeWidth="2"
                 >
                   <title>
-                    {formatShortDate(point.entry.date)}: {formatKg(point.entry.weightKg)} kg
+                    {t('dashboard.chart.point', {
+                      date: formatShortDate(point.entry.date),
+                      value: t('dashboard.weight.value', { value: formatKg(point.entry.weightKg) }),
+                    })}
                   </title>
                 </circle>
               ))}
@@ -135,14 +143,14 @@ export function WeightCard() {
 
       <DayEntryDialog
         open={dialogOpen}
-        title="Add weight"
-        valueLabel="Weight (kg)"
+        title={t('dashboard.weight.addTitle')}
+        valueLabel={t('dashboard.weight.valueLabel')}
         min={20}
         max={400}
         step={0.1}
         inputMode="decimal"
         entries={list.map((entry) => ({ date: entry.date, value: entry.weightKg }))}
-        describe={(value) => `${formatKg(value)} kg`}
+        describe={(value) => t('dashboard.weight.value', { value: formatKg(value) })}
         onSave={weightsApi.save}
         onRemove={weightsApi.remove}
         onClose={() => setDialogOpen(false)}

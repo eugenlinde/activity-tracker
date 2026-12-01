@@ -6,6 +6,7 @@ import type { BodyFatEntry } from '../api/types'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatPercent } from '../lib/bodyFat'
 import { addDays, formatShortDate, todayIso } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { useCountUp } from '../lib/useCountUp'
 import { buildValueChart, CHART } from '../lib/valueChart'
 import { deltaDirection, formatDelta } from '../lib/weightChart'
@@ -56,8 +57,8 @@ export function BodyFatCard() {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Body fat</h2>
-        <span>Last 12 weeks</span>
+        <h2>{t('dashboard.bodyFat.title')}</h2>
+        <span>{t('dashboard.last12Weeks')}</span>
       </div>
 
       <div className="stat-row">
@@ -65,20 +66,23 @@ export function BodyFatCard() {
           <>
             <span className="stat">
               {formatPercent(counted ?? latest.bodyFatPercent)}
-              <span className="stat-unit">%</span>
+              <span className="stat-unit">{t('dashboard.bodyFat.unit')}</span>
             </span>
             {list.length > 1 && (
               <span className={deltaColor ? undefined : 'muted'} style={deltaColor ? { color: deltaColor } : undefined}>
-                {formatDelta(latest.bodyFatPercent - first.bodyFatPercent)} % since {formatShortDate(first.date)} ({list.length}{' '}
-                measurements)
+                {t('dashboard.bodyFat.delta', {
+                  delta: formatDelta(latest.bodyFatPercent - first.bodyFatPercent),
+                  date: formatShortDate(first.date),
+                  count: list.length,
+                })}
               </span>
             )}
           </>
         ) : (
-          <span className="muted">{entries === null ? 'Loading…' : 'No body fat logged yet.'}</span>
+          <span className="muted">{entries === null ? t('dashboard.loading') : t('dashboard.bodyFat.empty')}</span>
         )}
         <Button icon={<PlusOutlined />} onClick={() => setDialogOpen(true)} style={{ marginLeft: 'auto' }}>
-          Add
+          {t('dashboard.add')}
         </Button>
       </div>
 
@@ -90,7 +94,7 @@ export function BodyFatCard() {
             <svg
               viewBox={`0 0 ${CHART.width} ${CHART.height}`}
               role="img"
-              aria-label={`Body fat over the last 12 weeks, latest ${formatPercent(latest.bodyFatPercent)} %`}
+              aria-label={t('dashboard.bodyFat.chartLabel', { value: formatPercent(latest.bodyFatPercent) })}
             >
               {[CHART.top, (CHART.top + CHART.bottom) / 2, CHART.bottom].map((y) => (
                 <line key={y} x1={CHART.left} y1={y} x2={CHART.right} y2={y} stroke={palette.borderSoft} strokeWidth="1" />
@@ -123,7 +127,10 @@ export function BodyFatCard() {
                   strokeWidth="2"
                 >
                   <title>
-                    {formatShortDate(point.entry.date)}: {formatPercent(point.entry.bodyFatPercent)} %
+                    {t('dashboard.chart.point', {
+                      date: formatShortDate(point.entry.date),
+                      value: t('dashboard.bodyFat.value', { value: formatPercent(point.entry.bodyFatPercent) }),
+                    })}
                   </title>
                 </circle>
               ))}
@@ -138,14 +145,14 @@ export function BodyFatCard() {
 
       <DayEntryDialog
         open={dialogOpen}
-        title="Add body fat"
-        valueLabel="Body fat (%)"
+        title={t('dashboard.bodyFat.addTitle')}
+        valueLabel={t('dashboard.bodyFat.valueLabel')}
         min={3}
         max={60}
         step={0.1}
         inputMode="decimal"
         entries={list.map((entry) => ({ date: entry.date, value: entry.bodyFatPercent }))}
-        describe={(value) => `${formatPercent(value)} %`}
+        describe={(value) => t('dashboard.bodyFat.value', { value: formatPercent(value) })}
         onSave={bodyFatApi.save}
         onRemove={bodyFatApi.remove}
         onClose={() => setDialogOpen(false)}

@@ -1855,3 +1855,11 @@ developer says when to merge.
   is named `Tracker Health Sync Staging` so both fit on one phone, the
   files carry the Shortcut's name (the phone names a Shortcut after its
   file), and the page picks file and name by its own host name.
+- Then, developer's decision: no site address hardcoded in the code.
+  Builder's call on how: the page asks the web server for the Shortcut's
+  name, and Caddy answers from `APPLE_HEALTH_SHORTCUT_NAME` (set in
+  `compose.staging.yml`, default in `compose.yml`). The signed files
+  still hold their address inside: a signed file cannot take a setting
+  at deploy time. Staging gets its compose file from production's
+  directory, so staging shows the staging name only after this is
+  merged and deployed.

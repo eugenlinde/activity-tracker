@@ -6,7 +6,11 @@ Shortcut on the iPhone. The app cannot read Apple Health itself.
 The Shortcut is a signed file that the app serves itself:
 `frontend/public/Tracker Health Sync.shortcut` for production and
 `frontend/public/Tracker Health Sync Staging.shortcut` for staging. The
-page "Apple Health" links to the one of the site it is opened on. The
+page "Apple Health" links to the one of the site it is opened on: it
+asks the site for the Shortcut's name (`/apple-health-shortcut-name`,
+answered by the web server from the setting `APPLE_HEALTH_SHORTCUT_NAME`;
+unset means `Tracker Health Sync`, staging's compose file sets the
+staging name). No address of a site is written in the code. The
 file's name becomes the Shortcut's name on the phone, and "Sync now"
 starts the Shortcut by that name, so the files are not renamed.
 
@@ -51,9 +55,9 @@ does with them is in `docs/ARCHITECTURE.md`, "Apple Health sync".
 The Shortcut is not edited by hand. It is generated:
 
 ```
-python3 docs/shortcut/build-shortcut.py /tmp/prod.shortcut https://tracker.eugen.ee
+python3 docs/shortcut/build-shortcut.py /tmp/prod.shortcut https://<production address>
 shortcuts sign --mode anyone --input /tmp/prod.shortcut --output "frontend/public/Tracker Health Sync.shortcut"
-python3 docs/shortcut/build-shortcut.py /tmp/staging.shortcut https://tracker-staging.eugen.ee
+python3 docs/shortcut/build-shortcut.py /tmp/staging.shortcut https://<staging address>
 shortcuts sign --mode anyone --input /tmp/staging.shortcut --output "frontend/public/Tracker Health Sync Staging.shortcut"
 ```
 

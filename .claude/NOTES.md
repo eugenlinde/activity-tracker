@@ -973,3 +973,9 @@ maps onto this project. Nothing decided yet. Proposals given:
   final file without the debugging dialog on a phone; a scheduled run; a
   second user. The server says "restart required" and has 50 updates
   waiting.
+- Pull request 141: two signed files (production, staging), address
+  inside each, only the token asked. The developer ran the staging one
+  on staging: worked. Then, at the developer's word, the site addresses
+  left the code: the page asks Caddy for the Shortcut's name
+  (`APPLE_HEALTH_SHORTCUT_NAME`). Checked with `caddy adapt` for the
+  setting set and unset; not yet tried on a running site.

@@ -7,7 +7,9 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import {
   appleHealthStatusText,
   canRunShortcuts,
+  DEFAULT_SHORTCUT_NAME,
   shortcutInstallUrl,
+  shortcutNameFrom,
   syncNowUrl,
 } from '../lib/appleHealth'
 import { formatDateTime } from '../lib/datetime'
@@ -18,6 +20,7 @@ export function AppleHealthPage() {
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  const [shortcutName, setShortcutName] = useState(DEFAULT_SHORTCUT_NAME)
 
   const reload = useCallback(async () => {
     try {
@@ -31,6 +34,13 @@ export function AppleHealthPage() {
   useEffect(() => {
     void reload()
   }, [reload])
+
+  useEffect(() => {
+    appleHealthApi
+      .shortcutNameAnswer()
+      .then((answer) => setShortcutName(shortcutNameFrom(answer)))
+      .catch(() => setShortcutName(DEFAULT_SHORTCUT_NAME))
+  }, [])
 
   async function createOrReplace() {
     setError(null)
@@ -158,11 +168,11 @@ export function AppleHealthPage() {
         </div>
         <div className="stack">
           <p>
-            <a href={shortcutInstallUrl(window.location.hostname)}>Add the Shortcut</a>
+            <a href={shortcutInstallUrl(shortcutName)}>Add the Shortcut</a>
           </p>
           {iPhoneOrIPad ? (
             <div>
-              <Button type="primary" href={syncNowUrl(window.location.hostname)}>
+              <Button type="primary" href={syncNowUrl(shortcutName)}>
                 Sync now
               </Button>
             </div>

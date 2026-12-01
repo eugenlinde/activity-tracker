@@ -9,6 +9,11 @@
 		reverse_proxy api:8080
 	}
 
+	handle /apple-health-shortcut-name {
+		header Cache-Control "no-cache"
+		respond "{$APPLE_HEALTH_SHORTCUT_NAME:Tracker Health Sync}"
+	}
+
 	@asset {
 		path /assets/*
 		file {

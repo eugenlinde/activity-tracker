@@ -7,7 +7,7 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import {
   appleHealthStatusText,
   canRunShortcuts,
-  SHORTCUT_INSTALL_URL,
+  shortcutInstallUrl,
   syncNowUrl,
 } from '../lib/appleHealth'
 import { formatDateTime } from '../lib/datetime'
@@ -89,9 +89,10 @@ export function AppleHealthPage() {
           <h2>How it works</h2>
         </div>
         <ol>
-          <li>Create the sync token.</li>
-          <li>Add the Shortcut to your iPhone and paste the token when it asks.</li>
-          <li>Allow Health access on the first run.</li>
+          <li>Create the sync token below and copy it.</li>
+          <li>On your iPhone, press "Add the Shortcut" below and add it to the Shortcuts app.</li>
+          <li>It asks for the sync token: paste it.</li>
+          <li>On the first run, allow reading Health and sending to this app.</li>
           <li>Press "Sync now".</li>
         </ol>
       </section>
@@ -156,18 +157,12 @@ export function AppleHealthPage() {
           <h2>Shortcut</h2>
         </div>
         <div className="stack">
-          {SHORTCUT_INSTALL_URL === '' ? (
-            <p>The Shortcut is not published yet.</p>
-          ) : (
-            <p>
-              <a href={SHORTCUT_INSTALL_URL} target="_blank" rel="noreferrer">
-                Add the Shortcut
-              </a>
-            </p>
-          )}
+          <p>
+            <a href={shortcutInstallUrl(window.location.hostname)}>Add the Shortcut</a>
+          </p>
           {iPhoneOrIPad ? (
             <div>
-              <Button type="primary" href={syncNowUrl()}>
+              <Button type="primary" href={syncNowUrl(window.location.hostname)}>
                 Sync now
               </Button>
             </div>

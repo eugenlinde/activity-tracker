@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AppleHealthStatusResponse } from '../api/types'
-import { appleHealthStatusText, canRunShortcuts, SHORTCUT_INSTALL_URL, SHORTCUT_NAME, syncNowUrl } from './appleHealth'
+import { appleHealthStatusText, canRunShortcuts, shortcutInstallUrl, shortcutName, syncNowUrl } from './appleHealth'
 
 const format = (iso: string) => `<${iso}>`
 
@@ -19,14 +19,26 @@ function status(overrides: Partial<AppleHealthStatusResponse>): AppleHealthStatu
 
 describe('syncNowUrl', () => {
   it('opens the Shortcut by its name, URL-encoded', () => {
-    expect(SHORTCUT_NAME).toBe('Tracker Health Sync')
-    expect(syncNowUrl()).toBe('shortcuts://run-shortcut?name=Tracker%20Health%20Sync')
+    expect(shortcutName('tracker.eugen.ee')).toBe('Tracker Health Sync')
+    expect(syncNowUrl('tracker.eugen.ee')).toBe('shortcuts://run-shortcut?name=Tracker%20Health%20Sync')
+  })
+
+  it('opens the staging Shortcut on staging', () => {
+    expect(shortcutName('tracker-staging.eugen.ee')).toBe('Tracker Health Sync Staging')
+    expect(syncNowUrl('tracker-staging.eugen.ee')).toBe(
+      'shortcuts://run-shortcut?name=Tracker%20Health%20Sync%20Staging',
+    )
+  })
+
+  it('falls back to the production Shortcut on any other host', () => {
+    expect(shortcutName('localhost')).toBe('Tracker Health Sync')
   })
 })
 
-describe('SHORTCUT_INSTALL_URL', () => {
-  it('is empty until the Shortcut is published', () => {
-    expect(SHORTCUT_INSTALL_URL).toBe('')
+describe('shortcutInstallUrl', () => {
+  it('points at the signed file named after the Shortcut', () => {
+    expect(shortcutInstallUrl('tracker.eugen.ee')).toBe('/Tracker%20Health%20Sync.shortcut')
+    expect(shortcutInstallUrl('tracker-staging.eugen.ee')).toBe('/Tracker%20Health%20Sync%20Staging.shortcut')
   })
 })
 

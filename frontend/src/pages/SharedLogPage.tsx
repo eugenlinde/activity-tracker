@@ -5,8 +5,11 @@ import { activitiesApi } from '../api/activities'
 import type { ActivityResponse } from '../api/types'
 import { ActivityList } from '../components/ActivityList'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { useLanguage } from '../i18n/LanguageContext'
+import { t } from '../lib/i18n'
 
 export function SharedLogPage() {
+  useLanguage()
   const { ownerId } = useParams()
   const [activities, setActivities] = useState<ActivityResponse[]>([])
   const [error, setError] = useState<unknown>(null)
@@ -31,10 +34,10 @@ export function SharedLogPage() {
         <div>
           <div className="page-kicker">
             <Link to="/shares">
-              <LeftOutlined /> Back to shares
+              <LeftOutlined /> {t('shares.sharedLog.back')}
             </Link>
           </div>
-          <h1>Shared log (user {ownerId})</h1>
+          <h1>{t('shares.sharedLog.title', { ownerId: ownerId ?? '' })}</h1>
         </div>
       </header>
       <ErrorMessage error={error} />

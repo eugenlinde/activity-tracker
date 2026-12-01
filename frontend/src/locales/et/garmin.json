@@ -1,0 +1,13 @@
+{
+  "kicker": "Sammud tulevad sinu kellast ise.",
+  "key.title": "Isiklik API-võti",
+  "key.addedOn": "Garmini võti lisatud {date}.",
+  "status.waiting": "Ootan esimest toomist. See käib iga tund.",
+  "status.failed": "Viimane toomine ebaõnnestus {at}. Võti võib olla vale või aegunud: eemalda see ja lisa uus.",
+  "status.ok": "Viimane toomine: {at}.",
+  "remove.confirm": "Kas eemaldada Garmini võti? Juba toodud sammud jäävad alles.",
+  "remove.ok": "Eemalda",
+  "remove.button": "Eemalda võti",
+  "instructions": "Loo Garmin Connecti veebilehel Personal API Key (konto seaded, Personal API Key) ja kleebi see siia. Samme tuuakse iga tund, alates tänasest. Päevi, mille oled ise sisestanud, ei muudeta.",
+  "add": "Lisa võti"
+}

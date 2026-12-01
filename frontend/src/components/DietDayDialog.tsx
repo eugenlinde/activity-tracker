@@ -3,7 +3,7 @@ import { Button, Input, Modal } from 'antd'
 import { dietApi } from '../api/diet'
 import type { DietEntry, DietStatus } from '../api/types'
 import { useLanguage } from '../i18n/LanguageContext'
-import { dayLabel, DIET_STATUS_ORDER, DIET_STATUSES, doneRequest } from '../lib/dietCalendar'
+import { dayLabel, DIET_STATUS_ORDER, DIET_STATUSES, dietStatusText, doneRequest } from '../lib/dietCalendar'
 import { ErrorMessage } from './ErrorMessage'
 
 interface Props {
@@ -16,14 +16,14 @@ interface Props {
 }
 
 export function DietDayDialog({ date, today, ...form }: Props) {
-  useLanguage()
+  const { t } = useLanguage()
   return (
     <Modal
       open={date !== null}
       title={
         date === null ? null : (
           <div>
-            <div className="diet-dialog-kicker">How did you eat on</div>
+            <div className="diet-dialog-kicker">{t('diet.dialog.kicker')}</div>
             <div>{dayLabel(date, today)}</div>
           </div>
         )
@@ -39,6 +39,7 @@ export function DietDayDialog({ date, today, ...form }: Props) {
 }
 
 function DietDayForm({ date, entry, onClose, onSaved, onRemoved }: Omit<Props, 'today' | 'date'> & { date: string }) {
+  const { t } = useLanguage()
   const [text, setText] = useState(entry?.comment ?? '')
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -88,7 +89,7 @@ function DietDayForm({ date, entry, onClose, onSaved, onRemoved }: Omit<Props, '
 
   return (
     <div className="form">
-      <div className="diet-statuses" role="group" aria-label="How did you eat">
+      <div className="diet-statuses" role="group" aria-label={t('diet.dialog.groupAria')}>
         {DIET_STATUS_ORDER.map((status) => (
           <Button
             key={status}
@@ -99,19 +100,19 @@ function DietDayForm({ date, entry, onClose, onSaved, onRemoved }: Omit<Props, '
             onClick={() => chooseStatus(status)}
           >
             <span className="diet-swatch" style={{ background: DIET_STATUSES[status].color }} />
-            {DIET_STATUSES[status].buttonLabel}
+            {dietStatusText(status, 'button')}
           </Button>
         ))}
       </div>
       <div className="diet-comment">
         <label htmlFor="diet-comment" className="stat-label">
-          Comment
+          {t('diet.dialog.comment')}
         </label>
         <Input.TextArea
           id="diet-comment"
           rows={3}
           maxLength={500}
-          placeholder="What happened? e.g. birthday dinner, skipped lunch…"
+          placeholder={t('diet.dialog.commentPlaceholder')}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
@@ -119,10 +120,10 @@ function DietDayForm({ date, entry, onClose, onSaved, onRemoved }: Omit<Props, '
       <ErrorMessage error={error} />
       <div className="diet-actions">
         <Button disabled={busy} onClick={clearDay}>
-          Clear day
+          {t('diet.dialog.clear')}
         </Button>
         <Button type="primary" disabled={busy} onClick={done}>
-          Done
+          {t('diet.dialog.done')}
         </Button>
       </div>
     </div>

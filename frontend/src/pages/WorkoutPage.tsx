@@ -27,15 +27,16 @@ import {
 } from '../lib/workout'
 
 function BackLink() {
+  const { t } = useLanguage()
   return (
     <Link to={ACTIVITIES_ROUTE} className="back-link">
-      All workouts
+      {t('workouts.back')}
     </Link>
   )
 }
 
 export function WorkoutPage() {
-  useLanguage()
+  const { t } = useLanguage()
   const { id: idParam } = useParams()
   const id = parseWorkoutId(idParam)
   const [activity, setActivity] = useState<ActivityResponse | null>(null)
@@ -89,7 +90,7 @@ export function WorkoutPage() {
     return (
       <>
         <BackLink />
-        <p>Workout not found</p>
+        <p>{t('workouts.notFound')}</p>
       </>
     )
   }
@@ -100,7 +101,7 @@ export function WorkoutPage() {
     return (
       <>
         <BackLink />
-        <p>Workout not found</p>
+        <p>{t('workouts.notFound')}</p>
       </>
     )
   }
@@ -123,37 +124,37 @@ export function WorkoutPage() {
       <header className="page-header">
         <div>
           <div className="page-kicker">{formatWorkoutWhen(activity.startedAt, activity.duration)}</div>
-          <h1>Workout</h1>
+          <h1>{t('workouts.detailTitle')}</h1>
         </div>
-        <Button onClick={() => setEditing(true)}>Edit</Button>
+        <Button onClick={() => setEditing(true)}>{t('workouts.editShort')}</Button>
       </header>
       {activity.notes && <p className="workout-notes">{activity.notes}</p>}
       <div className="workout-strip">
         <div className="stat-block">
           <span className="stat">
             {activity.duration === null ? '—' : Math.round(durationValue ?? 0)}
-            {activity.duration !== null && <span className="stat-unit">min</span>}
+            {activity.duration !== null && <span className="stat-unit">{t('workouts.unit.min')}</span>}
           </span>
-          <span className="stat-label">Duration</span>
+          <span className="stat-label">{t('workouts.stat.duration')}</span>
         </div>
         <div className="stat-block">
           <span className="stat">{Math.round(exercisesValue ?? 0)}</span>
-          <span className="stat-label">Exercises</span>
+          <span className="stat-label">{t('workouts.exercises.title')}</span>
         </div>
         <div className="stat-block">
           <span className="stat">{Math.round(setsValue ?? 0)}</span>
-          <span className="stat-label">Sets</span>
+          <span className="stat-label">{t('workouts.stat.sets')}</span>
         </div>
         <div className="stat-block">
           <span className="stat">
             {formatVolume(volumeValue ?? 0)}
-            <span className="stat-unit">kg</span>
+            <span className="stat-unit">{t('workouts.unit.kg')}</span>
           </span>
-          <span className="stat-label">Volume</span>
+          <span className="stat-label">{t('workouts.stat.volume')}</span>
         </div>
       </div>
       {exercises.length === 0 ? (
-        <span className="muted">No exercises recorded.</span>
+        <span className="muted">{t('workouts.exercises.empty')}</span>
       ) : (
         <div className="stack">
           {exercises.map((exercise, index) => {
@@ -194,12 +195,12 @@ export function WorkoutPage() {
         </div>
       )}
       <div>
-        <h3 className="subhead">Media</h3>
+        <h3 className="subhead">{t('workouts.media.title')}</h3>
         <ActivityMedia activityId={activity.id} editable />
       </div>
       <Modal
         open={editing}
-        title="Edit workout"
+        title={t('workouts.edit')}
         onCancel={() => setEditing(false)}
         footer={null}
         destroyOnHidden

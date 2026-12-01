@@ -4,7 +4,8 @@ import { ACTIVITY_TYPES, type ActivityRequest, type ActivityResponse, type Activ
 import { isoToLocalInput, localInputToIso, nowLocalInput } from '../lib/datetime'
 import { fromDrafts, toDrafts, type ExerciseDraft } from '../lib/details'
 import { isoToMinutes, minutesToIso } from '../lib/duration'
-import { ACTIVITY_LABELS } from '../lib/labels'
+import { useLanguage } from '../i18n/LanguageContext'
+import { activityLabel } from '../lib/labels'
 import { ErrorMessage } from './ErrorMessage'
 import { ExerciseEditor } from './ExerciseEditor'
 import { Field } from './Field'
@@ -15,9 +16,9 @@ interface Props {
   onCancel?: () => void
 }
 
-const TYPE_OPTIONS = ACTIVITY_TYPES.map((type) => ({ value: type, label: ACTIVITY_LABELS[type] }))
-
 export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
+  const { t } = useLanguage()
+  const typeOptions = ACTIVITY_TYPES.map((type) => ({ value: type, label: activityLabel(type) }))
   const [activityType, setActivityType] = useState<ActivityType>(initial?.activityType ?? 'WEIGHTS')
   const [startedAt, setStartedAt] = useState(initial ? isoToLocalInput(initial.startedAt) : nowLocalInput())
   const [minutes, setMinutes] = useState(
@@ -50,10 +51,10 @@ export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
   return (
     <form className="form" onSubmit={handleSubmit}>
       <div className="form-grid">
-        <Field label="Type">
-          <Select<ActivityType> value={activityType} onChange={setActivityType} options={TYPE_OPTIONS} />
+        <Field label={t('workouts.form.type')}>
+          <Select<ActivityType> value={activityType} onChange={setActivityType} options={typeOptions} />
         </Field>
-        <Field label="Started at">
+        <Field label={t('workouts.form.startedAt')}>
           <Input
             type="datetime-local"
             value={startedAt}
@@ -61,7 +62,7 @@ export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
             required
           />
         </Field>
-        <Field label="Duration (minutes)">
+        <Field label={t('workouts.form.duration')}>
           <Input
             type="number"
             inputMode="numeric"
@@ -71,15 +72,15 @@ export function ActivityForm({ initial, onSubmit, onCancel }: Props) {
           />
         </Field>
       </div>
-      <Field label="Notes">
+      <Field label={t('workouts.notes')}>
         <Input value={notes} maxLength={255} onChange={(e) => setNotes(e.target.value)} />
       </Field>
       <ExerciseEditor value={exercises} onChange={setExercises} />
       <ErrorMessage error={error} />
       <div className="form-actions">
-        {onCancel && <Button onClick={onCancel}>Cancel</Button>}
+        {onCancel && <Button onClick={onCancel}>{t('workouts.form.cancel')}</Button>}
         <Button type="primary" htmlType="submit" loading={busy}>
-          {initial ? 'Save' : 'Add workout'}
+          {initial ? t('workouts.form.save') : t('workouts.form.add')}
         </Button>
       </div>
     </form>

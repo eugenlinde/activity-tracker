@@ -1,46 +1,22 @@
 import type { DietEntry, DietStatus } from '../api/types'
 import { palette } from '../theme'
-import { currentLocale } from './i18n'
+import { currentLocale, t } from './i18n'
 
 export interface DietStatusInfo {
-  letter: string
   color: string
-  counterLabel: string
-  legendLabel: string
-  buttonLabel: string
 }
 
 export const DIET_STATUS_ORDER: readonly DietStatus[] = ['ON_PLAN', 'MORE', 'LESS', 'OUTSIDE']
 
 export const DIET_STATUSES: Record<DietStatus, DietStatusInfo> = {
-  ON_PLAN: {
-    letter: 'P',
-    color: palette.sage,
-    counterLabel: 'On plan',
-    legendLabel: 'On plan',
-    buttonLabel: 'Ate by the plan',
-  },
-  MORE: {
-    letter: 'M',
-    color: palette.sand,
-    counterLabel: 'More',
-    legendLabel: 'Ate more',
-    buttonLabel: 'Ate more than planned',
-  },
-  LESS: {
-    letter: 'L',
-    color: palette.blue,
-    counterLabel: 'Less',
-    legendLabel: 'Ate less',
-    buttonLabel: 'Ate less than planned',
-  },
-  OUTSIDE: {
-    letter: 'O',
-    color: palette.danger,
-    counterLabel: 'Outside',
-    legendLabel: 'Outside plan',
-    buttonLabel: 'Ate outside the plan',
-  },
+  ON_PLAN: { color: palette.sage },
+  MORE: { color: palette.sand },
+  LESS: { color: palette.blue },
+  OUTSIDE: { color: palette.danger },
+}
+
+export function dietStatusText(status: DietStatus, kind: 'letter' | 'counter' | 'legend' | 'button'): string {
+  return t('diet.status.' + status + '.' + kind)
 }
 
 export const NOT_LOGGED_COLOR = palette.muted
@@ -145,12 +121,12 @@ export function dayLabel(isoDate: string, today: string): string {
     month: 'long',
     timeZone: 'UTC',
   })
-  return isoDate === today ? `Today · ${text}` : text
+  return isoDate === today ? t('diet.today', { date: text }) : text
 }
 
 export function dayAriaLabel(isoDate: string, status: DietStatus | null | undefined): string {
   const text = dayLabel(isoDate, '')
-  return status ? `${text}, ${DIET_STATUSES[status].counterLabel}` : text
+  return status ? t('diet.dayAria', { date: text, status: dietStatusText(status, 'counter') }) : text
 }
 
 export function doneRequest(

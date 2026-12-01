@@ -7,6 +7,7 @@ import {
   isWorkoutPageType,
   parseWorkoutId,
   formatExerciseIndex,
+  formatSessionCount,
   formatSetChip,
   formatTarget,
   formatVolume,
@@ -132,6 +133,45 @@ describe('formatTarget', () => {
 
   it('keeps free text reps', () => {
     expect(formatTarget(exercise({ targetReps: '10-15' }))).toBe('Target: 10-15 reps')
+  })
+})
+
+describe('formatSessionCount', () => {
+  it('uses singular only for 1 in English', () => {
+    expect(formatSessionCount(0)).toBe('0 sessions')
+    expect(formatSessionCount(1)).toBe('1 session')
+    expect(formatSessionCount(5)).toBe('5 sessions')
+  })
+
+  it('uses singular only for 1 in Estonian', () => {
+    setLanguage('et')
+    expect(formatSessionCount(0)).toBe('0 trenni')
+    expect(formatSessionCount(1)).toBe('1 trenn')
+    expect(formatSessionCount(5)).toBe('5 trenni')
+  })
+})
+
+describe('formatTarget in Estonian', () => {
+  beforeEach(() => {
+    setLanguage('et')
+  })
+
+  it('shows all three parts', () => {
+    expect(formatTarget(exercise({ targetSets: 4, targetReps: '8', repsInReserve: '2' }))).toBe(
+      'Eesmärk: 4 seeriat × 8 kordust · RIR 2',
+    )
+  })
+
+  it('reads one set as singular', () => {
+    expect(formatTarget(exercise({ targetSets: 1, targetReps: '8' }))).toBe('Eesmärk: 1 seeria × 8 kordust')
+  })
+
+  it('shows RIR alone', () => {
+    expect(formatTarget(exercise({ repsInReserve: '2' }))).toBe('Eesmärk: RIR 2')
+  })
+
+  it('returns null when nothing is set', () => {
+    expect(formatTarget(exercise())).toBeNull()
   })
 })
 

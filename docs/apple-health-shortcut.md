@@ -24,9 +24,7 @@ version that takes the token from the page has not run on a phone yet.
 
 1. On the iPhone, open **Apple Health** in the app and press **Add the
    Shortcut**. Safari downloads a file.
-2. Open the downloaded file (the download arrow in Safari, or the Files
-   app under Downloads). It opens in the Shortcuts app: press **Add
-   Shortcut**. It asks nothing.
+2. Open the downloaded file with the Shortcuts app. It asks nothing.
 3. Back on the page, press **Sync now**.
 4. On the first run, allow reading Health and sending to the app.
 

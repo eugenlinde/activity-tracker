@@ -1,9 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { demoTokenStore, http, onDemoUnauthorized, onUnauthorized, tokenStore } from './client'
+import {
+  demoTokenStore,
+  http,
+  onDemoUnauthorized,
+  onUnauthorized,
+  roleStore,
+  tokenStore,
+} from './client'
 
 function stubEnvironment(pathname: string, status: number) {
   const storage = new Map<string, string>()
   storage.set('token', 'owner-token')
+  storage.set('role', 'VIEWER')
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
@@ -60,6 +68,7 @@ describe('api client token choice', () => {
     offOwner()
     expect(demoTokenStore.get()).toBeNull()
     expect(tokenStore.get()).toBe('owner-token')
+    expect(roleStore.get()).toBe('VIEWER')
     expect(demoListener).toHaveBeenCalledTimes(1)
     expect(ownerListener).not.toHaveBeenCalled()
   })
@@ -74,6 +83,7 @@ describe('api client token choice', () => {
     offDemo()
     offOwner()
     expect(tokenStore.get()).toBeNull()
+    expect(roleStore.get()).toBeNull()
     expect(demoTokenStore.get()).toBe('demo-token')
     expect(ownerListener).toHaveBeenCalledTimes(1)
     expect(demoListener).not.toHaveBeenCalled()

@@ -215,6 +215,17 @@ developer's call; this is the suggested one.
       forbid the wording. Open: hand agent text over as a file with the
       factory's own token check, and say so on the issue when a text
       was dropped. Needs the developer's decision.
+- [x] Languages: Estonian by default, English by a switch, texts in
+      `frontend/src/locales/<lang>/<area>.json` — issues #144, #146,
+      #147, #148, all in production 2026-12-01. Open: server error
+      texts are English; the signed-in screens were not looked at in a
+      browser.
+- [x] Accounts (GDPR): only the owner, a public demo and read-only
+      viewers — tracking issue #152; #153 (no signup), #154 (demo account,
+      nightly reset), #157 (public demo under `/demo`), #159 (viewer
+      accounts created from the Shares page), all in production
+      2026-12-02. Open: case-insensitive e-mail when sharing;
+      `SIGNUP_ALLOWED_EMAILS` left in `infra/`.
 - [ ] Restore drill with real data — the first one ran on an empty
       database; production holds real entries since 2026-11-18.
 - [ ] Later for import: Excel files, aerobic and diet rows, workout

@@ -1871,3 +1871,38 @@ developer says when to merge.
   hash and the backend then needs no change; the token section of the
   page is gone, "Disconnect" removes the token; the Shortcut stores
   nothing.
+
+## 2026-12-01 — Languages
+
+- Developer's decisions: Estonian is the default, English by a switch;
+  translations are JSON files in the code base, no tool to manage them.
+- Builder's calls: four issues (foundation first, then three areas in
+  parallel); one JSON file per language per area so parallel pull
+  requests do not touch the same file; the choice is kept in the
+  browser (`localStorage` key `language`), no backend or database
+  change; no library — a small own helper (the spec agent's choice: the
+  implementation agent cannot change the frontend's package files);
+  plural is "exactly 1" versus the rest in both languages; server error
+  texts stay English for now.
+
+## 2026-12-02 — Accounts: only the owner, a public demo and read-only viewers (issue 152)
+
+- Developer's decisions (GDPR: health data is special-category data; no
+  grey zone even for a hobby project): production holds the owner, one
+  demo account with made-up data, and read-only viewer accounts the
+  owner creates. Nobody can register. Sharing stays, through viewer
+  accounts (the builder proposed a secret link without an account; the
+  developer chose viewer accounts). The demo is public, lives in
+  production, needs no login, visitors may also change data, and a
+  nightly job wipes and regenerates only the demo account's data.
+  Production held only the owner's account: nothing to delete.
+- Builder's calls: four sub-issues (153 close signup, 154 demo account and
+  nightly reset, then the public demo under `/demo/...` and viewer
+  accounts, opened only after 154 because both need the stored role);
+  153 and 154 built one after the other, not in parallel, because 154's
+  first spec still used signup and both touched the same properties
+  files; signup removed outright, no switch; demo data in English (the
+  demo is for an international audience); a demo visitor may not
+  import (OpenRouter costs), connect Garmin or Apple Health, share, or
+  upload media; when a viewer's last share is revoked the viewer
+  account is deleted (no account without a reason to exist).

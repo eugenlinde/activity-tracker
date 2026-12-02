@@ -17,4 +17,6 @@ public interface ShareRepository extends JpaRepository<Share, Long> {
     Optional<Share> findByIdAndOwnerId(Long id, Long ownerId);
 
     boolean existsByOwnerIdAndViewerId(Long ownerId, Long viewerId);
+
+    void deleteAllByOwnerIdOrViewerId(Long ownerId, Long viewerId);
 }

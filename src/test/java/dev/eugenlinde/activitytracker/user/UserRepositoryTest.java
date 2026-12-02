@@ -1,6 +1,7 @@
 package dev.eugenlinde.activitytracker.user;
 
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
+import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +48,31 @@ class UserRepositoryTest {
 
         assertEquals(15000, entityManager.find(User.class, changed.getId()).getStepsGoal());
         assertEquals(8000, entityManager.find(User.class, untouched.getId()).getStepsGoal());
+    }
+
+    @Test
+    void role_whenNeverSet_readsBackAsUser() {
+        User user = persistUser("role-default@example.com");
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(Role.USER, entityManager.find(User.class, user.getId()).getRole());
+    }
+
+    @Test
+    void role_whenDemo_readsBackAsDemo() {
+        User user = new User();
+        user.setEmail("role-demo@example.com");
+        user.setFirstName("First");
+        user.setLastName("Last");
+        user.setPassword("hash");
+        user.setEnabled(true);
+        user.setRole(Role.DEMO);
+        entityManager.persist(user);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(Role.DEMO, entityManager.find(User.class, user.getId()).getRole());
     }
 
     private User persistUser(String email) {

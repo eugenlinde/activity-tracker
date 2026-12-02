@@ -9,6 +9,12 @@ export const GARMIN_ROUTE = '/garmin'
 export const APPLE_HEALTH_ROUTE = '/apple-health'
 export const SHARED_ROUTE = '/shared/:ownerId'
 export const ACTIVITY_ROUTE = '/activities/:id'
+export const DEMO_ROUTE = '/demo'
+export const DEMO_ACTIVITIES_ROUTE = '/demo/activities'
+export const DEMO_ACTIVITY_ROUTE = '/demo/activities/:id'
+export const DEMO_AEROBIC_ROUTE = '/demo/aerobic'
+export const DEMO_DIET_ROUTE = '/demo/diet'
+export const DEMO_FALLBACK_ROUTE = '/demo/*'
 export const FALLBACK_ROUTE = '*'
 
 export function activityPath(id: number): string {
@@ -27,5 +33,10 @@ export const ROUTE_PATTERNS: readonly string[] = [
   APPLE_HEALTH_ROUTE,
   SHARED_ROUTE,
   ACTIVITY_ROUTE,
+  DEMO_ROUTE,
+  DEMO_ACTIVITIES_ROUTE,
+  DEMO_ACTIVITY_ROUTE,
+  DEMO_AEROBIC_ROUTE,
+  DEMO_DIET_ROUTE,
   FALLBACK_ROUTE,
 ]

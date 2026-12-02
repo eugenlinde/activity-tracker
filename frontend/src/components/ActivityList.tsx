@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Button } from 'antd'
 import { DeleteOutlined, DownOutlined, EditOutlined, UpOutlined } from '@ant-design/icons'
 import type { ActivityResponse } from '../api/types'
 import { ActivityMedia } from './ActivityMedia'
 import { ExerciseDetails } from './ExerciseDetails'
 import { useLanguage } from '../i18n/LanguageContext'
+import { isDemoPath, pathFor } from '../lib/demo'
 import { exerciseCount } from '../lib/details'
 import { formatDuration } from '../lib/duration'
 import { t } from '../lib/i18n'
@@ -35,6 +36,7 @@ function titleOf(activity: ActivityResponse): string {
 
 export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Props) {
   useLanguage()
+  const demo = isDemoPath(useLocation().pathname)
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set())
   const delays = useRef(new Map<number, number>())
 
@@ -76,7 +78,7 @@ export function ActivityList({ activities, onEdit, onDelete, linkWeights }: Prop
           <article key={a.id} className="workout m-rise m-hover-row" style={{ animationDelay: `${delay}ms` }}>
             <div className="workout-head">
               {linked ? (
-                <Link to={activityPath(a.id)} className="workout-toggle">
+                <Link to={pathFor(activityPath(a.id), demo)} className="workout-toggle">
                   {rowContent}
                 </Link>
               ) : (

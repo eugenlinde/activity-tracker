@@ -9,12 +9,12 @@ import App from './App'
 import { AuthProvider } from './auth/AuthContext'
 import { LanguageProvider } from './i18n/LanguageContext'
 import { sendClientError } from './api/clientErrors'
-import { tokenStore } from './api/client'
+import { tokenForCurrentPath } from './api/client'
 import { createClientErrorReporter, routePatternOf } from './lib/clientErrors'
 import { ROUTE_PATTERNS } from './lib/routes'
 import { appTheme } from './theme'
 
-const reportClientError = createClientErrorReporter(sendClientError, () => !!tokenStore.get())
+const reportClientError = createClientErrorReporter(sendClientError, () => !!tokenForCurrentPath())
 const currentRoute = () => routePatternOf(window.location.pathname, ROUTE_PATTERNS)
 window.addEventListener('error', (event) => reportClientError(event.error, currentRoute()))
 window.addEventListener('unhandledrejection', (event) =>

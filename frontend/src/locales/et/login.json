@@ -4,5 +4,6 @@
   "signIn": "Logi sisse",
   "subtitle.login": "Jätka sealt, kus pooleli jäi.",
   "email": "E-post",
-  "password": "Parool"
+  "password": "Parool",
+  "tryDemo": "Proovi demot"
 }

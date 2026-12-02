@@ -1,0 +1,40 @@
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.demo-banner a {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.demo-unavailable {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  color: var(--text);
+  text-align: center;
+}
+
+.demo-unavailable a {
+  color: var(--sage);
+}
+
+.demo-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

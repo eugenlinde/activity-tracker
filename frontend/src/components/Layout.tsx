@@ -16,24 +16,18 @@ import {
 } from '@ant-design/icons'
 import { useAuth } from '../auth/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { isDemoPath, navKeysFor, pathFor, selectedNavKey } from '../lib/demo'
+import { DemoBanner } from './DemoBanner'
 import { LanguageSwitch } from './LanguageSwitch'
 import '../styles/nav.css'
-
-function selectedKey(pathname: string): string {
-  if (pathname.startsWith('/shares') || pathname.startsWith('/shared')) return '/shares'
-  if (pathname.startsWith('/activities')) return '/activities'
-  if (pathname.startsWith('/diet')) return '/diet'
-  if (pathname.startsWith('/aerobic')) return '/aerobic'
-  if (pathname.startsWith('/import')) return '/import'
-  if (pathname.startsWith('/garmin')) return '/garmin'
-  if (pathname.startsWith('/apple-health')) return '/apple-health'
-  return '/'
-}
 
 export function Layout() {
   const { logout } = useAuth()
   const { t } = useLanguage()
-  const navItems = [
+  const location = useLocation()
+  const demo = isDemoPath(location.pathname)
+  const allowedKeys = navKeysFor(demo)
+  const allNavItems = [
     { key: '/', icon: <AppstoreOutlined />, label: t('common.nav.dashboard') },
     { key: '/activities', icon: <ThunderboltOutlined />, label: t('common.nav.workouts') },
     { key: '/diet', icon: <CoffeeOutlined />, label: t('common.nav.diet') },
@@ -43,8 +37,8 @@ export function Layout() {
     { key: '/garmin', icon: <ApiOutlined />, label: t('common.nav.garmin') },
     { key: '/apple-health', icon: <AppleOutlined />, label: t('common.nav.appleHealth') },
   ]
+  const navItems = allNavItems.filter((item) => allowedKeys.includes(item.key))
   const navigate = useNavigate()
-  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [burgerUsed, setBurgerUsed] = useState(false)
 
@@ -55,7 +49,7 @@ export function Layout() {
 
   function go(path: string) {
     setMenuOpen(false)
-    navigate(path)
+    navigate(pathFor(path, demo))
   }
 
   return (
@@ -88,27 +82,30 @@ export function Layout() {
           <Menu
             mode="inline"
             items={navItems}
-            selectedKeys={[selectedKey(location.pathname)]}
+            selectedKeys={[selectedNavKey(location.pathname)]}
             onClick={({ key }) => go(key)}
           />
           <div className="navlang">
             <LanguageSwitch />
           </div>
-          <div className="navuser">
-            <span>{t('common.nav.signedIn')}</span>
-            <Button
-              className="nav-signout"
-              type="text"
-              size="small"
-              icon={<LogoutOutlined />}
-              onClick={onLogout}
-            >
-              {t('common.nav.signOut')}
-            </Button>
-          </div>
+          {!demo && (
+            <div className="navuser">
+              <span>{t('common.nav.signedIn')}</span>
+              <Button
+                className="nav-signout"
+                type="text"
+                size="small"
+                icon={<LogoutOutlined />}
+                onClick={onLogout}
+              >
+                {t('common.nav.signOut')}
+              </Button>
+            </div>
+          )}
         </div>
       </nav>
       <main className="content">
+        {demo && <DemoBanner />}
         <Outlet />
       </main>
     </div>

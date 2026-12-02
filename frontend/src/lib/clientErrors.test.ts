@@ -113,6 +113,7 @@ describe('routePatternOf', () => {
     expect(routePatternOf('/aerobic', ROUTE_PATTERNS)).toBe('/aerobic')
     expect(routePatternOf('/diet', ROUTE_PATTERNS)).toBe('/diet')
     expect(routePatternOf('/apple-health', ROUTE_PATTERNS)).toBe('/apple-health')
+    expect(routePatternOf('/demo/activities/7', ROUTE_PATTERNS)).toBe('/demo/activities/:id')
   })
 
   it('returns * for anything else', () => {

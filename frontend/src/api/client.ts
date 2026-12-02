@@ -1,3 +1,4 @@
+import { tokenKindFor } from '../lib/demo'
 import type { ValidationErrors } from './types'
 
 const TOKEN_KEY = 'token'
@@ -8,14 +9,38 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 }
 
+let demoToken: string | null = null
+
+export const demoTokenStore = {
+  get: () => demoToken,
+  set: (token: string) => {
+    demoToken = token
+  },
+  clear: () => {
+    demoToken = null
+  },
+}
+
+export function tokenForCurrentPath(): string | null {
+  return tokenKindFor(window.location.pathname) === 'demo' ? demoTokenStore.get() : tokenStore.get()
+}
+
 type UnauthorizedListener = () => void
 
 const unauthorizedListeners = new Set<UnauthorizedListener>()
+const demoUnauthorizedListeners = new Set<UnauthorizedListener>()
 
 export function onUnauthorized(listener: UnauthorizedListener): () => void {
   unauthorizedListeners.add(listener)
   return () => {
     unauthorizedListeners.delete(listener)
+  }
+}
+
+export function onDemoUnauthorized(listener: UnauthorizedListener): () => void {
+  demoUnauthorizedListeners.add(listener)
+  return () => {
+    demoUnauthorizedListeners.delete(listener)
   }
 }
 
@@ -51,15 +76,21 @@ async function send(path: string, init: RequestInit, accept: string): Promise<Re
   const headers = new Headers(init.headers)
   headers.set('Accept', accept)
   if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  const token = tokenStore.get()
+  const demo = tokenKindFor(window.location.pathname) === 'demo'
+  const token = demo ? demoTokenStore.get() : tokenStore.get()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   const response = await fetch(path, { ...init, headers })
 
   if (!response.ok) {
     if (response.status === 401) {
-      tokenStore.clear()
-      unauthorizedListeners.forEach((listener) => listener())
+      if (demo) {
+        demoTokenStore.clear()
+        demoUnauthorizedListeners.forEach((listener) => listener())
+      } else {
+        tokenStore.clear()
+        unauthorizedListeners.forEach((listener) => listener())
+      }
     }
     throw new ApiError(response.status, await parseBody(response))
   }

@@ -76,7 +76,7 @@ class DemoAccessTest {
     void login_asTheDemoUser_returns401ForAnyPassword() throws Exception {
         demoDataService.reset();
 
-        mockMvc.perform(loginRequest(DemoDataService.DEMO_EMAIL, "demo")).andExpect(status().isUnauthorized());
+        mockMvc.perform(loginRequest(DemoDataService.DEMO_EMAIL, "demo-password")).andExpect(status().isUnauthorized());
         mockMvc.perform(loginRequest(DemoDataService.DEMO_EMAIL, "password")).andExpect(status().isUnauthorized());
     }
 

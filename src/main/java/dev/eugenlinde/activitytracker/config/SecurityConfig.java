@@ -67,8 +67,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/shares/received").hasAnyRole("USER", "VIEWER")
                         .requestMatchers("/api/imports/**", "/api/garmin/**", "/api/apple-health/**", "/api/shares/**").hasRole("USER")
                         .requestMatchers(HttpMethod.POST, "/api/activities/*/media").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/api/activities", "/api/activities/*/media", "/api/media/*").hasAnyRole("USER", "DEMO", "VIEWER")
+                        .requestMatchers(HttpMethod.POST, "/api/client-errors").hasAnyRole("USER", "DEMO", "VIEWER")
                         .requestMatchers("/api/**").hasAnyRole("USER", "DEMO")
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { DemoGate } from './auth/DemoGate'
 import { RequireAuth } from './auth/RequireAuth'
+import { RequireOwner } from './auth/RequireOwner'
 import { Layout } from './components/Layout'
 import {
   ACTIVITIES_ROUTE,
@@ -50,17 +51,19 @@ export default function App() {
       </Route>
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
-          <Route path={DASHBOARD_ROUTE} element={<DashboardPage />} />
-          <Route path={ACTIVITIES_ROUTE} element={<ActivitiesPage />} />
-          <Route path={DIET_ROUTE} element={<DietPage />} />
-          <Route path={AEROBIC_ROUTE} element={<AerobicPage />} />
-          <Route path={SHARES_ROUTE}element={<SharesPage />} />
-          <Route path={IMPORT_ROUTE} element={<ImportPage />} />
-          <Route path={GARMIN_ROUTE} element={<GarminPage />} />
-          <Route path={APPLE_HEALTH_ROUTE} element={<AppleHealthPage />} />
+          <Route path={SHARES_ROUTE} element={<SharesPage />} />
           <Route path={SHARED_ROUTE} element={<SharedLogPage />} />
-          <Route path={ACTIVITY_ROUTE} element={<WorkoutPage />} />
-          <Route path={FALLBACK_ROUTE} element={<Navigate to={DASHBOARD_ROUTE} replace />} />
+          <Route element={<RequireOwner />}>
+            <Route path={DASHBOARD_ROUTE} element={<DashboardPage />} />
+            <Route path={ACTIVITIES_ROUTE} element={<ActivitiesPage />} />
+            <Route path={DIET_ROUTE} element={<DietPage />} />
+            <Route path={AEROBIC_ROUTE} element={<AerobicPage />} />
+            <Route path={IMPORT_ROUTE} element={<ImportPage />} />
+            <Route path={GARMIN_ROUTE} element={<GarminPage />} />
+            <Route path={APPLE_HEALTH_ROUTE} element={<AppleHealthPage />} />
+            <Route path={ACTIVITY_ROUTE} element={<WorkoutPage />} />
+            <Route path={FALLBACK_ROUTE} element={<Navigate to={DASHBOARD_ROUTE} replace />} />
+          </Route>
         </Route>
       </Route>
     </Routes>

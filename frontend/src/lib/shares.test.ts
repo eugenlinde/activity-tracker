@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { setLanguage } from './i18n'
-import { logsCountText, peopleCountText } from './shares'
+import { logsCountText, peopleCountText, shareLabel } from './shares'
+
+describe('shareLabel', () => {
+  it('puts the name before the address', () => {
+    expect(shareLabel('mari@example.com', 'Coach Mari')).toBe('Coach Mari (mari@example.com)')
+  })
+
+  it('shows only the address without a name', () => {
+    expect(shareLabel('mari@example.com', null)).toBe('mari@example.com')
+    expect(shareLabel('mari@example.com', undefined)).toBe('mari@example.com')
+  })
+
+  it('shows only the address for a blank name', () => {
+    expect(shareLabel('mari@example.com', '')).toBe('mari@example.com')
+    expect(shareLabel('mari@example.com', '   ')).toBe('mari@example.com')
+  })
+})
 
 describe('peopleCountText', () => {
   it('pluralises in English', () => {

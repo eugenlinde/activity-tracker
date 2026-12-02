@@ -84,6 +84,15 @@ class DemoAccessTest {
     }
 
     @Test
+    void demoEndpoint_responseCarriesTheDemoRole() throws Exception {
+        demoDataService.reset();
+
+        mockMvc.perform(post("/api/auth/demo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("DEMO"));
+    }
+
+    @Test
     void demoEndpoint_withoutADemoUser_returns404() throws Exception {
         mockMvc.perform(post("/api/auth/demo"))
                 .andExpect(status().isNotFound());

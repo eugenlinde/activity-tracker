@@ -2101,6 +2101,47 @@ A later issue decides how visitors reach it.
 demo user and its data stay in the database until removed by hand.
 
 
+## Viewer accounts (issue 159; accounts 4/4)
+
+**What it is.** A third role, `VIEWER`: a read-only account the owner creates
+while sharing. Nobody can register, so this is how a friend or coach gets to
+see a log. A viewer stores no health data of their own.
+
+**How one is made.** On the Shares page the owner types an e-mail address and
+an optional name. If no user has that address, the backend creates a `VIEWER`
+(enabled, name stored as first name) with a random 20-character password of
+letters and digits, stores only its BCrypt hash, makes the share, and returns
+the password once in the response. The page shows it once with a copy button;
+it is kept only in the page's state and cannot be shown again. An existing
+`VIEWER` only gets the new share, without a password. The owner's own address,
+`demo@demo.invalid` and any account that is not a `VIEWER` are refused with
+400. Only `USER` can create or revoke shares.
+
+**When one is deleted.** Revoking the last active share of a `VIEWER` deletes
+the account for good, including its already-revoked share rows. Sharing again
+later creates a new account with a new password, which is also how the owner
+gives a viewer a new password. A signed-in viewer whose account was deleted
+keeps a valid token until it expires but sees nothing (empty received list,
+403 on every log); signing in again gives 401. Shares between two full
+accounts that existed before keep working and can be revoked; revoking never
+deletes a `USER`.
+
+**What a viewer can call.** `GET /api/shares/received`, `GET /api/activities`
+with `ownerId` of an owner who shared (without `ownerId`: their own, empty,
+log), `GET /api/activities/{id}/media`, `GET /api/media/{id}` of such an owner,
+and `POST /api/client-errors`. Everything else under `/api/**` answers 403.
+`DEMO` is unchanged: still 403 on every `/api/shares/**` call.
+
+**What the browser does.** The login response carries `role`; the browser
+stores it next to the token (`role` in local storage, a missing value counts
+as `USER`). A viewer lands on `/shares` (or the shared log they were sent from),
+sees only the "Logs shared with you" panel, and any other address redirects to
+`/shares`. The menu has only that entry, the language switch and sign out.
+
+**How to stop it.** Revoke the shares; the viewer account goes with the last
+one.
+
+
 ## Target (not built yet)
 
 Filled in phase by phase as each piece becomes real — see

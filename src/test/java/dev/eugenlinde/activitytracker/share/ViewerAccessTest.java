@@ -327,7 +327,7 @@ class ViewerAccessTest {
         return objectMapper.readTree(body).get(0).get("id").asLong();
     }
 
-    private void assertForbidden(MockHttpServletRequestBuilder request) throws Exception {
+    private void assertForbidden(org.springframework.test.web.servlet.RequestBuilder request) throws Exception {
         mockMvc.perform(request).andExpect(status().isForbidden());
     }
 

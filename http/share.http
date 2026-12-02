@@ -8,7 +8,8 @@ Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "email": {{email}}
+  "email": {{email}},
+  "name": "Coach Mari"
 }
 
 ### get shares

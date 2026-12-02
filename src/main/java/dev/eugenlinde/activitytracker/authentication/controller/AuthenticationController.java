@@ -21,12 +21,11 @@ public class AuthenticationController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest) {
-        String token = authenticationService.logIn(loginRequest);
-        return ResponseEntity.ok(new LoginResponse(token));
+        return ResponseEntity.ok(authenticationService.logIn(loginRequest));
     }
 
     @PostMapping("/demo")
     public ResponseEntity<LoginResponse> demo() {
-        return ResponseEntity.ok(new LoginResponse(authenticationService.demoLogIn()));
+        return ResponseEntity.ok(authenticationService.demoLogIn());
     }
 }

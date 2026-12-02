@@ -1,4 +1,6 @@
 package dev.eugenlinde.activitytracker.authentication.dto;
 
-public record LoginResponse(String token) {
+import dev.eugenlinde.activitytracker.user.model.Role;
+
+public record LoginResponse(String token, Role role) {
 }

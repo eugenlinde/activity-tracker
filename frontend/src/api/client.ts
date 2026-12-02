@@ -9,6 +9,14 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 }
 
+const ROLE_KEY = 'role'
+
+export const roleStore = {
+  get: () => localStorage.getItem(ROLE_KEY),
+  set: (role: string) => localStorage.setItem(ROLE_KEY, role),
+  clear: () => localStorage.removeItem(ROLE_KEY),
+}
+
 let demoToken: string | null = null
 
 export const demoTokenStore = {
@@ -89,6 +97,7 @@ async function send(path: string, init: RequestInit, accept: string): Promise<Re
         demoUnauthorizedListeners.forEach((listener) => listener())
       } else {
         tokenStore.clear()
+        roleStore.clear()
         unauthorizedListeners.forEach((listener) => listener())
       }
     }

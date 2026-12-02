@@ -4,10 +4,11 @@ import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.common.exception.SelfShareException;
 import dev.eugenlinde.activitytracker.common.exception.ShareExistsException;
 import dev.eugenlinde.activitytracker.common.exception.ShareNotFoundException;
-import dev.eugenlinde.activitytracker.common.exception.UserNotFoundException;
+import dev.eugenlinde.activitytracker.common.exception.ViewerNotAllowedException;
 import dev.eugenlinde.activitytracker.config.SecurityConfig;
 import dev.eugenlinde.activitytracker.media.MediaRepository;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
+import dev.eugenlinde.activitytracker.share.dto.ShareCreatedResponse;
 import dev.eugenlinde.activitytracker.share.dto.ShareResponse;
 import dev.eugenlinde.activitytracker.share.service.ShareService;
 import org.junit.jupiter.api.Test;
@@ -50,19 +51,42 @@ class ShareControllerTest {
     private ActivityRepository activityRepository;
 
     private static JwtRequestPostProcessor authenticatedAs(Long userId) {
+        return authenticatedAs(userId, "ROLE_USER");
+    }
+
+    private static JwtRequestPostProcessor authenticatedAs(Long userId, String role) {
         return jwt()
                 .jwt(builder -> builder.subject(String.valueOf(userId)))
-                .authorities(new SimpleGrantedAuthority("ROLE_USER"));
+                .authorities(new SimpleGrantedAuthority(role));
     }
 
     @Test
-    void createShare_whenValid_returns201AndPassesTokenSubject() throws Exception {
+    void createShare_whenValid_returns201WithPasswordAndPassesTokenSubject() throws Exception {
+        when(shareService.create(userId, "viewer@example.com", "Coach Mari"))
+                .thenReturn(new ShareCreatedResponse(10L, "viewer@example.com", "Coach Mari", "abcdefghij0123456789"));
+
+        mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"viewer@example.com\",\"name\":\"Coach Mari\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.email").value("viewer@example.com"))
+                .andExpect(jsonPath("$.name").value("Coach Mari"))
+                .andExpect(jsonPath("$.password").value("abcdefghij0123456789"));
+
+        verify(shareService).create(userId, "viewer@example.com", "Coach Mari");
+    }
+
+    @Test
+    void createShare_whenExistingViewer_returnsNullPassword() throws Exception {
+        when(shareService.create(userId, "viewer@example.com", null))
+                .thenReturn(new ShareCreatedResponse(10L, "viewer@example.com", null, null));
+
         mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
                         .contentType(MediaType.APPLICATION_JSON).content(validBody))
                 .andExpect(status().isCreated())
-                .andExpect(content().string(""));
-
-        verify(shareService).create(userId, "viewer@example.com");
+                .andExpect(jsonPath("$.password").value((Object) null))
+                .andExpect(jsonPath("$.name").value((Object) null));
     }
 
     @Test
@@ -76,17 +100,31 @@ class ShareControllerTest {
     }
 
     @Test
-    void createShare_whenViewerUnknown_returns404() throws Exception {
-        doThrow(new UserNotFoundException()).when(shareService).create(userId, "viewer@example.com");
+    void createShare_whenNameLongerThan100_returns400AndSkipsService() throws Exception {
+        String name = "x".repeat(101);
+
+        mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"viewer@example.com\",\"name\":\"" + name + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.name").exists());
+
+        verifyNoInteractions(shareService);
+    }
+
+    @Test
+    void createShare_whenViewerNotAllowed_returns400WithMessage() throws Exception {
+        doThrow(new ViewerNotAllowedException()).when(shareService).create(userId, "viewer@example.com", null);
 
         mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
                         .contentType(MediaType.APPLICATION_JSON).content(validBody))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("This address belongs to an account that cannot be a viewer"));
     }
 
     @Test
     void createShare_whenSelfShare_returns400() throws Exception {
-        doThrow(new SelfShareException()).when(shareService).create(userId, "viewer@example.com");
+        doThrow(new SelfShareException()).when(shareService).create(userId, "viewer@example.com", null);
 
         mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
                         .contentType(MediaType.APPLICATION_JSON).content(validBody))
@@ -95,7 +133,7 @@ class ShareControllerTest {
 
     @Test
     void createShare_whenDuplicate_returns409() throws Exception {
-        doThrow(new ShareExistsException()).when(shareService).create(userId, "viewer@example.com");
+        doThrow(new ShareExistsException()).when(shareService).create(userId, "viewer@example.com", null);
 
         mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
                         .contentType(MediaType.APPLICATION_JSON).content(validBody))
@@ -106,7 +144,7 @@ class ShareControllerTest {
     @Test
     void createShare_whenConstraintViolated_returns409WithoutLeakingSql() throws Exception {
         doThrow(new DataIntegrityViolationException("duplicate key value violates unique constraint \"uq_shares_active_pair\""))
-                .when(shareService).create(userId, "viewer@example.com");
+                .when(shareService).create(userId, "viewer@example.com", null);
 
         mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
                         .contentType(MediaType.APPLICATION_JSON).content(validBody))
@@ -124,17 +162,20 @@ class ShareControllerTest {
 
     @Test
     void getShares_returnsCallersShares() throws Exception {
-        when(shareService.getUserShares(userId)).thenReturn(List.of(new ShareResponse(10L, userId, "viewer@example.com")));
+        when(shareService.getUserShares(userId))
+                .thenReturn(List.of(new ShareResponse(10L, userId, "viewer@example.com", "Coach Mari")));
 
         mockMvc.perform(get("/api/shares").with(authenticatedAs(userId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(10))
-                .andExpect(jsonPath("$[0].email").value("viewer@example.com"));
+                .andExpect(jsonPath("$[0].email").value("viewer@example.com"))
+                .andExpect(jsonPath("$[0].name").value("Coach Mari"));
     }
 
     @Test
     void getReceivedShares_returnsSharesForCaller() throws Exception {
-        when(shareService.getUserReceivedShares(userId)).thenReturn(List.of(new ShareResponse(10L, 5L, "owner@example.com")));
+        when(shareService.getUserReceivedShares(userId))
+                .thenReturn(List.of(new ShareResponse(10L, 5L, "owner@example.com", null)));
 
         mockMvc.perform(get("/api/shares/received").with(authenticatedAs(userId)))
                 .andExpect(status().isOk())
@@ -155,5 +196,37 @@ class ShareControllerTest {
 
         mockMvc.perform(delete("/api/shares/10").with(authenticatedAs(userId)))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void viewerToken_isRefusedOnCreateListAndDelete() throws Exception {
+        mockMvc.perform(post("/api/shares").with(authenticatedAs(userId, "ROLE_VIEWER"))
+                        .contentType(MediaType.APPLICATION_JSON).content(validBody))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/shares").with(authenticatedAs(userId, "ROLE_VIEWER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/shares/10").with(authenticatedAs(userId, "ROLE_VIEWER")))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(shareService);
+    }
+
+    @Test
+    void viewerToken_mayReadReceivedShares() throws Exception {
+        when(shareService.getUserReceivedShares(userId)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/shares/received").with(authenticatedAs(userId, "ROLE_VIEWER")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void demoToken_isRefusedOnCreateAndReceived() throws Exception {
+        mockMvc.perform(post("/api/shares").with(authenticatedAs(userId, "ROLE_DEMO"))
+                        .contentType(MediaType.APPLICATION_JSON).content(validBody))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/shares/received").with(authenticatedAs(userId, "ROLE_DEMO")))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(shareService);
     }
 }

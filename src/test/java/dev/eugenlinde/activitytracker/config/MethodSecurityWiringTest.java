@@ -8,6 +8,7 @@ import dev.eugenlinde.activitytracker.activity.service.ActivityService;
 import dev.eugenlinde.activitytracker.media.service.MediaService;
 import dev.eugenlinde.activitytracker.share.service.ShareService;
 import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +52,7 @@ class MethodSecurityWiringTest {
     void setUp() {
         owner = saveUser("wiring-owner@example.com");
         viewer = saveUser("wiring-viewer@example.com");
+        viewer.setRole(Role.VIEWER);
         stranger = saveUser("wiring-stranger@example.com");
         activity = new Activity();
         activity.setActivityType(ActivityType.RUNNING);
@@ -58,7 +60,7 @@ class MethodSecurityWiringTest {
         activity.setStartedAt(Instant.parse("2026-10-01T08:00:00Z"));
         activity.setUser(owner);
         activityRepository.save(activity);
-        shareService.create(owner.getId(), viewer.getEmail());
+        shareService.create(owner.getId(), viewer.getEmail(), null);
     }
 
     @AfterEach

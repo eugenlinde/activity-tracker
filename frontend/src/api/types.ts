@@ -24,8 +24,11 @@ export interface LoginRequest {
   password: string
 }
 
+export type Role = 'USER' | 'DEMO' | 'VIEWER'
+
 export interface LoginResponse {
   token: string
+  role: Role
 }
 
 export interface WorkoutSet {
@@ -70,12 +73,21 @@ export interface ActivityResponse {
 
 export interface ShareRequest {
   email: string
+  name?: string
 }
 
 export interface ShareResponse {
   id: number
   ownerId: number
   email: string
+  name: string | null
+}
+
+export interface ShareCreatedResponse {
+  id: number
+  email: string
+  name: string | null
+  password: string | null
 }
 
 export type GarminSyncStatus = 'OK' | 'FAILED'

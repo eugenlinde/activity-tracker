@@ -60,6 +60,15 @@ class AuthenticationFlowTest {
     }
 
     @Test
+    void login_response_carriesTheRoleOfTheUser() throws Exception {
+        createUser();
+
+        mockMvc.perform(loginRequest(EMAIL, PASSWORD))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("USER"));
+    }
+
+    @Test
     void login_withWrongPassword_returns401() throws Exception {
         createUser();
 

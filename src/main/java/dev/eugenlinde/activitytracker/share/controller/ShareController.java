@@ -1,5 +1,6 @@
 package dev.eugenlinde.activitytracker.share.controller;
 
+import dev.eugenlinde.activitytracker.share.dto.ShareCreatedResponse;
 import dev.eugenlinde.activitytracker.share.dto.ShareRequest;
 import dev.eugenlinde.activitytracker.share.dto.ShareResponse;
 import dev.eugenlinde.activitytracker.share.service.ShareService;
@@ -23,13 +24,13 @@ public class ShareController {
     }
 
     @PostMapping()
-    public ResponseEntity<Void> createShare(
+    public ResponseEntity<ShareCreatedResponse> createShare(
             @RequestBody @Valid ShareRequest shareRequest,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        shareService.create(userId(jwt), shareRequest.email());
+        ShareCreatedResponse created = shareService.create(userId(jwt), shareRequest.email(), shareRequest.name());
 
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping()

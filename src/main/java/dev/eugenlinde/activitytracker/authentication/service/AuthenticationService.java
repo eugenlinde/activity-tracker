@@ -1,6 +1,7 @@
 package dev.eugenlinde.activitytracker.authentication.service;
 
 import dev.eugenlinde.activitytracker.authentication.dto.LoginRequest;
+import dev.eugenlinde.activitytracker.authentication.dto.LoginResponse;
 import dev.eugenlinde.activitytracker.common.exception.DemoNotAvailableException;
 import dev.eugenlinde.activitytracker.demo.service.DemoDataService;
 import dev.eugenlinde.activitytracker.user.UserRepository;
@@ -31,15 +32,15 @@ public class AuthenticationService {
         this.userRepository = userRepository;
     }
 
-    public String demoLogIn() {
+    public LoginResponse demoLogIn() {
         User demo = userRepository.findByEmail(DemoDataService.DEMO_EMAIL)
                 .filter(user -> user.getRole() == Role.DEMO && user.isEnabled())
                 .orElseThrow(DemoNotAvailableException::new);
 
-        return tokenService.generateDemoToken(new SecurityUser(demo));
+        return new LoginResponse(tokenService.generateDemoToken(new SecurityUser(demo)), demo.getRole());
     }
 
-    public String logIn(LoginRequest loginRequest) {
+    public LoginResponse logIn(LoginRequest loginRequest) {
         UsernamePasswordAuthenticationToken authenticationToken =
                 UsernamePasswordAuthenticationToken
                         .unauthenticated(
@@ -49,6 +50,8 @@ public class AuthenticationService {
 
         Authentication authentication = authenticationManager.authenticate(authenticationToken);
 
-        return tokenService.generateToken(authentication);
+        SecurityUser principal = (SecurityUser) authentication.getPrincipal();
+
+        return new LoginResponse(tokenService.generateToken(authentication), principal.getRole());
     }
 }

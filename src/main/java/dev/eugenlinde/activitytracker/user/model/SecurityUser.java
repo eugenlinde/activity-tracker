@@ -34,6 +34,10 @@ public class SecurityUser implements UserDetails {
         return this.user.isEnabled();
     }
 
+    public Role getRole() {
+        return this.user.getRole();
+    }
+
     public Long getId() {
         return this.user.getId();
     }

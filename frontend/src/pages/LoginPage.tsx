@@ -8,6 +8,7 @@ import { Field } from '../components/Field'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { useLanguage } from '../i18n/LanguageContext'
 import { loginGridCells } from '../lib/loginGrid'
+import { landingPathFor } from '../lib/roles'
 import { DEMO_ROUTE } from '../lib/routes'
 import '../styles/login.css'
 
@@ -31,9 +32,9 @@ export function LoginPage() {
     setError(null)
     setBusy(true)
     try {
-      const { token } = await authApi.login({ email, password })
-      login(token)
-      navigate(from, { replace: true })
+      const { token, role } = await authApi.login({ email, password })
+      login(token, role)
+      navigate(landingPathFor(role, from), { replace: true })
     } catch (err) {
       setError(err)
       setFailures((n) => n + 1)

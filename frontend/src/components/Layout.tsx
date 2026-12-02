@@ -16,17 +16,18 @@ import {
 } from '@ant-design/icons'
 import { useAuth } from '../auth/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
-import { isDemoPath, navKeysFor, pathFor, selectedNavKey } from '../lib/demo'
+import { isDemoPath, pathFor, selectedNavKey } from '../lib/demo'
+import { navKeysForRole } from '../lib/roles'
 import { DemoBanner } from './DemoBanner'
 import { LanguageSwitch } from './LanguageSwitch'
 import '../styles/nav.css'
 
 export function Layout() {
-  const { logout } = useAuth()
+  const { logout, role } = useAuth()
   const { t } = useLanguage()
   const location = useLocation()
   const demo = isDemoPath(location.pathname)
-  const allowedKeys = navKeysFor(demo)
+  const allowedKeys = navKeysForRole(role, demo)
   const allNavItems = [
     { key: '/', icon: <AppstoreOutlined />, label: t('common.nav.dashboard') },
     { key: '/activities', icon: <ThunderboltOutlined />, label: t('common.nav.workouts') },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { Button, Modal, Tag } from 'antd'
 import { activitiesApi } from '../api/activities'
 import type { ActivityRequest, ActivityResponse } from '../api/types'
@@ -7,6 +7,7 @@ import { ActivityForm } from '../components/ActivityForm'
 import { ActivityMedia } from '../components/ActivityMedia'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { useLanguage } from '../i18n/LanguageContext'
+import { isDemoPath, pathFor } from '../lib/demo'
 import { exerciseCount } from '../lib/details'
 import { isoToMinutes } from '../lib/duration'
 import { staggerDelay } from '../lib/motion'
@@ -28,8 +29,9 @@ import {
 
 function BackLink() {
   const { t } = useLanguage()
+  const demo = isDemoPath(useLocation().pathname)
   return (
-    <Link to={ACTIVITIES_ROUTE} className="back-link">
+    <Link to={pathFor(ACTIVITIES_ROUTE, demo)} className="back-link">
       {t('workouts.back')}
     </Link>
   )

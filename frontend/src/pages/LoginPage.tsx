@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Input } from 'antd'
 import { authApi } from '../api/auth'
 import { useAuth } from '../auth/AuthContext'
@@ -8,6 +8,7 @@ import { Field } from '../components/Field'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { useLanguage } from '../i18n/LanguageContext'
 import { loginGridCells } from '../lib/loginGrid'
+import { DEMO_ROUTE } from '../lib/routes'
 import '../styles/login.css'
 
 const GRID_CELLS = loginGridCells()
@@ -99,6 +100,7 @@ export function LoginPage() {
         <Button type="primary" htmlType="submit" loading={busy} size="large" block>
           {t('login.signIn')}
         </Button>
+        <Link to={DEMO_ROUTE}>{t('login.tryDemo')}</Link>
       </form>
       </div>
     </div>

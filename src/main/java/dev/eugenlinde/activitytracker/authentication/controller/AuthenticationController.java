@@ -24,4 +24,9 @@ public class AuthenticationController {
         String token = authenticationService.logIn(loginRequest);
         return ResponseEntity.ok(new LoginResponse(token));
     }
+
+    @PostMapping("/demo")
+    public ResponseEntity<LoginResponse> demo() {
+        return ResponseEntity.ok(new LoginResponse(authenticationService.demoLogIn()));
+    }
 }

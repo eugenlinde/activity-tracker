@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Button } from 'antd'
 import { CloseOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { activitiesApi } from '../api/activities'
@@ -17,6 +17,7 @@ import {
 } from '../lib/calendar'
 import { useLanguage } from '../i18n/LanguageContext'
 import { todayIso, weekdayShortNames } from '../lib/dates'
+import { isDemoPath, pathFor } from '../lib/demo'
 import { t } from '../lib/i18n'
 import { staggerDelay } from '../lib/motion'
 import { palette } from '../theme'
@@ -29,6 +30,7 @@ function pad(n: number): string {
 
 export function CalendarCard() {
   useLanguage()
+  const demo = isDemoPath(useLocation().pathname)
   const today = todayIso()
   const [activities, setActivities] = useState<ActivityResponse[]>([])
   const [error, setError] = useState<unknown>(null)
@@ -172,12 +174,12 @@ export function CalendarCard() {
           {selectedSummary && (selectedSummary.hasWorkout || selectedSummary.hasAerobic) && (
             <div className="calendar-panel-actions">
               {selectedSummary.hasWorkout && selectedSummary.firstWorkoutId !== null && (
-                <Link to={workoutPath(selectedSummary.firstWorkoutId)}>
+                <Link to={pathFor(workoutPath(selectedSummary.firstWorkoutId), demo)}>
                   <Button>{t('dashboard.calendar.viewWorkout')}</Button>
                 </Link>
               )}
               {selectedSummary.hasAerobic && (
-                <Link to={AEROBIC_PATH}>
+                <Link to={pathFor(AEROBIC_PATH, demo)}>
                   <Button>{t('dashboard.calendar.viewAerobic')}</Button>
                 </Link>
               )}

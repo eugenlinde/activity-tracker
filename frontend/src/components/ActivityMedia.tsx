@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { App, Button } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { mediaApi } from '../api/media'
 import type { MediaResponse } from '../api/types'
 import { useLanguage } from '../i18n/LanguageContext'
+import { canUploadMedia, isDemoPath } from '../lib/demo'
 import { ErrorMessage } from './ErrorMessage'
 import { MediaThumbnail } from './MediaThumbnail'
 
@@ -15,6 +17,7 @@ interface Props {
 export function ActivityMedia({ activityId, editable }: Props) {
   const { t } = useLanguage()
   const { modal } = App.useApp()
+  const uploadAllowed = canUploadMedia(editable, isDemoPath(useLocation().pathname))
   const [media, setMedia] = useState<MediaResponse[]>([])
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -77,14 +80,14 @@ export function ActivityMedia({ activityId, editable }: Props) {
             )}
           </div>
         ))}
-        {editable && (
+        {uploadAllowed && (
           <label className="upload">
             <PlusOutlined aria-hidden="true" />
             {busy ? t('workouts.media.uploading') : t('workouts.media.add')}
             <input type="file" accept="image/jpeg" onChange={upload} disabled={busy} hidden />
           </label>
         )}
-        {!editable && media.length === 0 && <span className="muted">{t('workouts.media.empty')}</span>}
+        {!uploadAllowed && media.length === 0 && <span className="muted">{t('workouts.media.empty')}</span>}
       </div>
       <ErrorMessage error={error} />
     </div>

@@ -58,6 +58,9 @@ Content-Type: application/json
   "password": "{{password}}"
 }
 
+### Demo sign-in — no body. Expect 200 and {"token": "..."} (2 hours, authority DEMO), or 404 when the demo user does not exist.
+POST {{baseUrl}}/api/auth/demo
+
 ###############################################################################
 # USING THE TOKEN
 ###############################################################################

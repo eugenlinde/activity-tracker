@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { DemoGate } from './auth/DemoGate'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
 import {
@@ -7,6 +8,12 @@ import {
   AEROBIC_ROUTE,
   APPLE_HEALTH_ROUTE,
   DASHBOARD_ROUTE,
+  DEMO_ACTIVITIES_ROUTE,
+  DEMO_ACTIVITY_ROUTE,
+  DEMO_AEROBIC_ROUTE,
+  DEMO_DIET_ROUTE,
+  DEMO_FALLBACK_ROUTE,
+  DEMO_ROUTE,
   DIET_ROUTE,
   FALLBACK_ROUTE,
   GARMIN_ROUTE,
@@ -31,6 +38,16 @@ export default function App() {
   return (
     <Routes>
       <Route path={LOGIN_ROUTE} element={<LoginPage />} />
+      <Route element={<DemoGate />}>
+        <Route element={<Layout />}>
+          <Route path={DEMO_ROUTE} element={<DashboardPage />} />
+          <Route path={DEMO_ACTIVITIES_ROUTE} element={<ActivitiesPage />} />
+          <Route path={DEMO_ACTIVITY_ROUTE} element={<WorkoutPage />} />
+          <Route path={DEMO_AEROBIC_ROUTE} element={<AerobicPage />} />
+          <Route path={DEMO_DIET_ROUTE} element={<DietPage />} />
+          <Route path={DEMO_FALLBACK_ROUTE} element={<Navigate to={DEMO_ROUTE} replace />} />
+        </Route>
+      </Route>
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path={DASHBOARD_ROUTE} element={<DashboardPage />} />

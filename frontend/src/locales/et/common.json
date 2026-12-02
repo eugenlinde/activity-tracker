@@ -11,6 +11,9 @@
   "nav.menu": "Menüü",
   "nav.signedIn": "Sisse logitud",
   "nav.signOut": "Logi välja",
+  "demo.banner": "Demo — andmed on väljamõeldud ja kõik muudatused kustutatakse igal ööl.",
+  "demo.signIn": "Logi sisse",
+  "demo.unavailable": "Demo ei ole praegu saadaval.",
   "language.label": "Keel",
   "error.fallback": "Midagi läks valesti"
 }

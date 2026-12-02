@@ -11,6 +11,9 @@
   "nav.menu": "Menu",
   "nav.signedIn": "Signed in",
   "nav.signOut": "Sign out",
+  "demo.banner": "Demo — the data is made up, and every change is wiped each night.",
+  "demo.signIn": "Sign in",
+  "demo.unavailable": "The demo is not available right now.",
   "language.label": "Language",
   "error.fallback": "Something went wrong"
 }

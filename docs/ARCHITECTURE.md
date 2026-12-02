@@ -2049,6 +2049,58 @@ Safari opens the `shortcuts://` link after the page's request, and
 whether the generated file reads its input, are both untried.
 
 
+## Demo account (issue 154; accounts 2/4; backend only)
+
+**What it is.** One account with made-up data for the public demo that comes
+in a later issue. Email `demo@demo.invalid` (a reserved domain that never
+delivers), name "Demo", role `DEMO`. It exists in every environment
+(production, staging, local) and is created at application start if it is
+missing. The `users` table has a new column `role` (`USER` or `DEMO`,
+default `USER`); every existing user is `USER` and nothing changes for them.
+
+**When it resets.** Once at every application start and every night at
+03:30 (server time zone), in one database transaction: the data of the demo
+user is deleted and fresh data for the 90 days ending today (the application
+clock, UTC) is generated. If a reset fails the transaction rolls back, the
+old data stays, and the error is logged; at start the application still
+comes up.
+
+**What is deleted.** Only rows of the demo user: its activities (with
+exercises and sets), the media rows of those activities (the stored files are
+removed after the commit), weight, body fat, steps and diet entries, Garmin
+and Apple Health connections, and shares where it is owner or viewer (soft
+deleted, the way the app removes shares). Another user can share with
+`demo@demo.invalid`; the next reset removes that share.
+
+**What is restored.** The user row is updated, never deleted: first name
+"Demo", last name empty, steps goal 8000, enabled, role `DEMO`, and a new
+password hash of 32 random bytes that is never stored or logged, so nobody
+knows the password, not even after a reset. Email and id never change.
+
+**The data.** Deterministic: the same day gives the same data. Weight every
+day (about 84 → 80 kg), body fat every 3–4 days (about 22 → 19 %), steps every
+day (more on weekdays, a lazy day now and then), strength on Monday,
+Wednesday and Friday with weights that grow every two weeks, running on
+Tuesday and cycling on Saturday, a diet entry on most days. No strength or
+aerobic session is dated today. No media files are generated. All rules of
+the data are in `DemoDataGenerator`.
+
+**The switches.** `demo.enabled` (default `true` in `application.properties`,
+so production and staging have it; `false` in the test profile) and
+`demo.reset-cron` (default `0 30 3 * * *`). With `demo.enabled=false`
+nothing happens: no scheduler, no demo user. If a user with the email
+`demo@demo.invalid` already exists with a role other than `DEMO`, it is left
+completely untouched, one error line is logged, and that environment has no
+demo.
+
+**What the demo user can do.** Nothing yet. It has the authority `DEMO`,
+`/api/**` needs `USER` (403), and logging in with any password gives 401.
+A later issue decides how visitors reach it.
+
+**How to stop it.** Set `demo.enabled=false` for the backend and restart. The
+demo user and its data stay in the database until removed by hand.
+
+
 ## Target (not built yet)
 
 Filled in phase by phase as each piece becomes real — see

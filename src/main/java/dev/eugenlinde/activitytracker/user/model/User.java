@@ -48,6 +48,11 @@ public class User {
     @Setter
     @Column(nullable = false)
     private int stepsGoal = 8000;
+    @Getter
+    @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private Role role = Role.USER;
 
     public User() {
     }

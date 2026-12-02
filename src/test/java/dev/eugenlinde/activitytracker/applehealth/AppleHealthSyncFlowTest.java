@@ -1,6 +1,9 @@
 package dev.eugenlinde.activitytracker.applehealth;
 
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,11 +42,19 @@ class AppleHealthSyncFlowTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private String loginToken(String email) throws Exception {
-        mockMvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD
-                        + "\",\"firstName\":\"Ann\",\"lastName\":\"Lee\"}")).andExpect(status().isCreated());
+        User user = new User();
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(PASSWORD));
+        user.setFirstName("Ann");
+        user.setLastName("Lee");
+        user.setEnabled(true);
+        userRepository.save(user);
         String body = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(status().isOk())

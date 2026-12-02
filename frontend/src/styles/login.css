@@ -119,17 +119,6 @@
   margin-top: 6px;
 }
 
-.login-switch {
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.login-switch .ant-btn {
-  padding: 0;
-  height: auto;
-  font-size: 14px;
-  vertical-align: baseline;
-}
 
 .login-shake-a {
   animation: login-shake-a 0.3s;

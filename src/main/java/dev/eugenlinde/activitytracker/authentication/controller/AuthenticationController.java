@@ -2,10 +2,8 @@ package dev.eugenlinde.activitytracker.authentication.controller;
 
 import dev.eugenlinde.activitytracker.authentication.dto.LoginRequest;
 import dev.eugenlinde.activitytracker.authentication.dto.LoginResponse;
-import dev.eugenlinde.activitytracker.authentication.dto.SignupRequest;
 import dev.eugenlinde.activitytracker.authentication.service.AuthenticationService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,12 +17,6 @@ public class AuthenticationController {
 
     public AuthenticationController(AuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
-    }
-
-    @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody @Valid SignupRequest signupRequest) {
-        authenticationService.signUp(signupRequest);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/login")

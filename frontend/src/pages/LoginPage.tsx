@@ -10,8 +10,6 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { loginGridCells } from '../lib/loginGrid'
 import '../styles/login.css'
 
-type Mode = 'login' | 'signup'
-
 const GRID_CELLS = loginGridCells()
 
 export function LoginPage() {
@@ -21,11 +19,8 @@ export function LoginPage() {
   const location = useLocation()
   const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname ?? '/'
 
-  const [mode, setMode] = useState<Mode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [failures, setFailures] = useState(0)
@@ -35,9 +30,6 @@ export function LoginPage() {
     setError(null)
     setBusy(true)
     try {
-      if (mode === 'signup') {
-        await authApi.signup({ email, password, firstName, lastName })
-      }
       const { token } = await authApi.login({ email, password })
       login(token)
       navigate(from, { replace: true })
@@ -77,21 +69,9 @@ export function LoginPage() {
           tracker
         </div>
         <div>
-          <h1 className="login-title">{mode === 'login' ? t('login.signIn') : t('login.createAccount')}</h1>
-          <div className="login-subtitle">
-            {mode === 'login' ? t('login.subtitle.login') : t('login.subtitle.signup')}
-          </div>
+          <h1 className="login-title">{t('login.signIn')}</h1>
+          <div className="login-subtitle">{t('login.subtitle.login')}</div>
         </div>
-        {mode === 'signup' && (
-          <div className="form-grid">
-            <Field label={t('login.firstName')}>
-              <Input size="large" value={firstName} onChange={(e) => setFirstName(e.target.value)} required minLength={2} />
-            </Field>
-            <Field label={t('login.lastName')}>
-              <Input size="large" value={lastName} onChange={(e) => setLastName(e.target.value)} required minLength={2} />
-            </Field>
-          </div>
-        )}
         <Field label={t('login.email')}>
           <Input
             size="large"
@@ -105,11 +85,10 @@ export function LoginPage() {
         <Field label={t('login.password')}>
           <Input.Password
             size="large"
-            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            minLength={mode === 'signup' ? 8 : undefined}
           />
         </Field>
         {error != null && (
@@ -118,14 +97,8 @@ export function LoginPage() {
           </div>
         )}
         <Button type="primary" htmlType="submit" loading={busy} size="large" block>
-          {mode === 'login' ? t('login.signIn') : t('login.createAccount')}
+          {t('login.signIn')}
         </Button>
-        <div className="login-switch">
-          {mode === 'login' ? t('login.noAccount') : t('login.alreadyRegistered')}{' '}
-          <Button type="link" htmlType="button" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
-            {mode === 'login' ? t('login.createOne') : t('login.signIn')}
-          </Button>
-        </div>
       </form>
       </div>
     </div>

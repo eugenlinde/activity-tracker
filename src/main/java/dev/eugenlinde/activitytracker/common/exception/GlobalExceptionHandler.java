@@ -54,11 +54,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
     }
 
-    @ExceptionHandler(UserExistsException.class)
-    public ResponseEntity<Object> userExistsException(UserExistsException exception) {
-        return new ResponseEntity<>(exception.getMessage(), HttpStatus.CONFLICT);
-    }
-
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Object> authenticationException(AuthenticationException exception) {
         return new ResponseEntity<>("Unauthorized", HttpStatus.UNAUTHORIZED);
@@ -123,11 +118,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(MediaNotFoundException.class)
     public ResponseEntity<Object> mediaNotFoundException(MediaNotFoundException exception) {
         return new ResponseEntity<>(exception.getMessage(), HttpStatus.NOT_FOUND);
-    }
-
-    @ExceptionHandler(SignupNotAllowedException.class)
-    public ResponseEntity<Object> signupNotAllowedException(SignupNotAllowedException exception) {
-        return new ResponseEntity<>(exception.getMessage(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(WeightEntryNotFoundException.class)

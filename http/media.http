@@ -79,12 +79,6 @@ Content-Type: application/json
     client.global.set("viewerToken", response.body.token);
 %}
 
-### signup third user — 201 first time, 409 after; either is fine
-POST {{baseUrl}}/api/auth/signup
-Content-Type: application/json
-
-{ "email": "{{thirdEmail}}", "password": "{{password}}", "firstName": "Third", "lastName": "User" }
-
 ### login third
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json

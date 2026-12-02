@@ -1,7 +1,10 @@
 package dev.eugenlinde.activitytracker.authentication;
 
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -13,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -29,27 +33,25 @@ class AuthenticationFlowTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Test
-    void signup_returns201_thenDuplicateReturns409() throws Exception {
-        signUp().andExpect(status().isCreated());
+    void signup_endpointIsGone_createsNoUser() throws Exception {
+        String email = "signup-gone@example.com";
 
-        signUp().andExpect(status().isConflict());
-    }
-
-    @Test
-    void signup_whenBodyInvalid_returns400PerField() throws Exception {
         mockMvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"nope\",\"password\":\"short\",\"firstName\":\"A\",\"lastName\":\"B\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.email").exists())
-                .andExpect(jsonPath("$.password").exists())
-                .andExpect(jsonPath("$.firstName").exists());
+                        .content("{\"email\":\"" + email + "\",\"password\":\"long-enough-pw\",\"firstName\":\"Ann\",\"lastName\":\"Lee\"}"))
+                .andExpect(status().isNotFound());
+
+        assertFalse(userRepository.existsByEmail(email));
     }
 
     @Test
     void login_withCorrectCredentials_returnsTokenThatAuthenticatesApiRequests() throws Exception {
-        signUp().andExpect(status().isCreated());
+        createUser();
 
         String token = logIn(EMAIL, PASSWORD);
 
@@ -59,7 +61,7 @@ class AuthenticationFlowTest {
 
     @Test
     void login_withWrongPassword_returns401() throws Exception {
-        signUp().andExpect(status().isCreated());
+        createUser();
 
         mockMvc.perform(loginRequest(EMAIL, "wrong-password"))
                 .andExpect(status().isUnauthorized());
@@ -67,7 +69,7 @@ class AuthenticationFlowTest {
 
     @Test
     void login_withUnknownEmail_returnsSame401AsWrongPassword() throws Exception {
-        signUp().andExpect(status().isCreated());
+        createUser();
         String wrongPasswordBody = mockMvc.perform(loginRequest(EMAIL, "wrong-password"))
                 .andReturn().getResponse().getContentAsString();
 
@@ -84,7 +86,7 @@ class AuthenticationFlowTest {
 
     @Test
     void apiRequest_withTamperedToken_returns401() throws Exception {
-        signUp().andExpect(status().isCreated());
+        createUser();
         String token = logIn(EMAIL, PASSWORD);
         String tampered = token.substring(0, token.length() - 2) + (token.endsWith("A") ? "BB" : "AA");
 
@@ -92,9 +94,14 @@ class AuthenticationFlowTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    private org.springframework.test.web.servlet.ResultActions signUp() throws Exception {
-        return mockMvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"" + EMAIL + "\",\"password\":\"" + PASSWORD + "\",\"firstName\":\"Ann\",\"lastName\":\"Lee\"}"));
+    private void createUser() {
+        User user = new User();
+        user.setEmail(EMAIL);
+        user.setPassword(passwordEncoder.encode(PASSWORD));
+        user.setFirstName("Ann");
+        user.setLastName("Lee");
+        user.setEnabled(true);
+        userRepository.save(user);
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder loginRequest(String email, String password) {

@@ -150,8 +150,9 @@ yet):
   production database password and JWT secret, generated on the box by
   `provision.sh` and never shown; the site address; the invited e-mail
   list; placeholder OpenRouter values. Readable by `root` and `deploy`
-  only. To invite someone: add the address to `SIGNUP_ALLOWED_EMAILS`
-  there and restart the backend.
+  only. There is no sign-up any more: accounts cannot be created through
+  the application, and `SIGNUP_ALLOWED_EMAILS` is unused (the app ignores
+  it).
 - GitHub environment `production`, usable only by runs on `main`:
   `DEPLOY_HOST` (the server's address) and `DEPLOY_SSH_KEY` (the private
   half of a key made only for deploys). Pull requests and forks cannot
@@ -185,9 +186,9 @@ Everything the server runs comes from `infra/`. Rehearsed on the laptop on
 
 Two changes in the app itself for running in public:
 
-- **Sign-up is by invitation.** `SIGNUP_ALLOWED_EMAILS` lists the addresses
-  that may create an account. `*` means anyone (used for local
-  development); if the variable is missing, nobody can sign up.
+- **There is no sign-up.** The login page only signs in and
+  `POST /api/auth/signup` does not exist. `SIGNUP_ALLOWED_EMAILS` in
+  `infra/` is unused and can be removed by hand.
 - **Health check.** `GET /actuator/health` answers `{"status":"UP"}`
   without a login. The deploy step will use it to decide whether a new
   version started. No other actuator endpoint is reachable.
@@ -654,7 +655,8 @@ scripts are the ones from `main`: a pull request that changes
   production's containers were never restarted.
 
 **Who can reach it.** Anyone who knows the address, like production.
-Sign-up is closed and staging has its own list of invited addresses.
+There is no sign-up: accounts cannot be created through the application,
+and `SIGNUP_ALLOWED_EMAILS` in `infra/` is unused.
 There is no extra password in front: the browser's password prompt and
 the app's own login would use the same request header.
 

@@ -2,14 +2,7 @@
   "tagline.title": "Sinu trennid, vaikselt talletatud.",
   "tagline.sub": "Trennid, aeroobne treening, toitumine ja kehanäitajad ühes päevikus — näevad ainult need, kelle sa ise valid.",
   "signIn": "Logi sisse",
-  "createAccount": "Loo konto",
   "subtitle.login": "Jätka sealt, kus pooleli jäi.",
-  "subtitle.signup": "Võtab minuti. Sinu päevik on privaatne, kuni sa seda jagad.",
-  "firstName": "Eesnimi",
-  "lastName": "Perekonnanimi",
   "email": "E-post",
-  "password": "Parool",
-  "noAccount": "Kontot veel pole?",
-  "createOne": "Loo konto",
-  "alreadyRegistered": "Juba registreeritud?"
+  "password": "Parool"
 }

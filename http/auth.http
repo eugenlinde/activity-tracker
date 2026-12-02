@@ -4,57 +4,6 @@
 @password = secret123
 
 ###############################################################################
-# SIGNUP
-###############################################################################
-
-### Signup — success. Expect 201 Created, empty body.
-# Change @email above if this user already exists.
-POST {{baseUrl}}/api/auth/signup
-Content-Type: application/json
-
-{
-  "email": "{{email}}",
-  "password": "{{password}}",
-  "firstName": "Demo",
-  "lastName": "User"
-}
-
-### Signup — duplicate. Expect 409 "User already exists".
-POST {{baseUrl}}/api/auth/signup
-Content-Type: application/json
-
-{
-  "email": "{{email}}",
-  "password": "{{password}}",
-  "firstName": "Demo",
-  "lastName": "User"
-}
-
-### Signup — invalid email + short password + short names.
-# Expect 400 with a per-field error map.
-POST {{baseUrl}}/api/auth/signup
-Content-Type: application/json
-
-{
-  "email": "not-an-email",
-  "password": "short",
-  "firstName": "A",
-  "lastName": "B"
-}
-
-### Signup — missing password entirely.
-# Expect 400. This is the case @Size alone would have let through —
-# it only fails because @NotBlank is also present.
-POST {{baseUrl}}/api/auth/signup
-Content-Type: application/json
-
-{
-  "email": "missing-password@example.com",
-  "firstName": "Demo",
-  "lastName": "User"
-}
-
-###############################################################################
 # LOGIN
 ###############################################################################
 

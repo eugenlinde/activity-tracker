@@ -81,7 +81,7 @@ fi
 jq -r '
   def inside:
     (contains("\n") | not)
-    and (startswith("src/") or startswith("frontend/src/") or startswith("http/") or startswith("docs/"))
+    and (startswith("src/") or startswith("frontend/src/") or startswith("frontend/e2e/") or startswith("http/") or startswith("docs/"))
     and (split("/") | all(. as $part
       | $part != "" and $part != ".."
       and ((["claude.md", "agents.md", ".claude", ".mcp.json", ".github", ".git"] | index($part | ascii_downcase)) == null)));

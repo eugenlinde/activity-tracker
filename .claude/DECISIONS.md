@@ -1925,3 +1925,11 @@ developer says when to merge.
   issues, drives spec → PR → CI, builds out-of-reach changes in
   interactive pull requests); the developer approves specs, merges and
   decides settings and money.
+
+## 2026-12-03 — `infra` is a required check on `main` (audit gap F-08)
+
+- Developer's decision (ok in chat): the CI job `infra` (shellcheck and
+  the infra/factory script tests) joins `backend` and `frontend` as a
+  required check, so a pull request that breaks the factory's own scripts
+  can no longer be merged green. Set by the builder through the GitHub
+  API.

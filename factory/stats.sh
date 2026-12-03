@@ -6,7 +6,7 @@ days=${2:-7}
 since=$(date -u -d "$days days ago" +%Y-%m-%d 2>/dev/null || date -u -v-"$days"d +%Y-%m-%d)
 
 pulls=$(gh pr list --repo "$repo" --state merged --search "merged:>=$since" --limit 200 \
-  --json number,createdAt,mergedAt,labels,comments)
+  --json number,title,createdAt,mergedAt,labels,comments)
 
 jq -r --arg since "$since" --arg days "$days" '
   def hours: ((.mergedAt | fromdate) - (.createdAt | fromdate)) / 3600;
@@ -26,7 +26,9 @@ jq -r --arg since "$since" --arg days "$days" '
     "| Open to merge, median hours (factory) | \($f | map(hours) | median * 10 | floor / 10) |",
     "| Factory pull requests that passed in round 1 | \($f | map(select(rounds <= 1)) | length) |",
     "| Factory pull requests that needed a fix round | \($f | map(select(rounds > 1)) | length) |",
-    "| Estimated agent cost, USD (build and fix runs) | \($f | map(cost) | add // 0 | . * 100 | floor / 100) |"
+    "| Estimated agent cost, USD (build and fix runs) | \($f | map(cost) | add // 0 | . * 100 | floor / 100) |",
+    "| ... per factory pull request, USD | \(if ($f | length) == 0 then 0 else ($f | map(cost) | add // 0) / ($f | length) * 100 | floor / 100 end) |",
+    "| Merged pull requests that revert an earlier one | \(map(select(.title | test("^Revert "))) | length) |"
 ' <<< "$pulls"
 
 waiting=$(gh issue list --repo "$repo" --state open --label needs-human --json number --jq length)

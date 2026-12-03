@@ -44,6 +44,11 @@ factory that works but is a black box to its owner is a failure.
   merge a pull request it judges right, and reports afterwards. Money,
   secrets and deleting real data stay with the developer. See
   `.claude/DECISIONS.md`, 2026-12-03.
+  The delegation holds only in a session where the developer has said
+  so. In any other session a pull request labelled `protected-area`
+  (schema, authentication, dependencies, workflows, `infra/`, `factory/`)
+  waits for the developer's own "ok"; the rest may be merged when every
+  required check is green and the review passed.
 - **Bare minimum only.** No nice-to-have tools, features, or spend. Budget
   is €20/month for VPS, backups, domain, and the app's own OpenRouter
   calls. If something needs more, say so and stop.

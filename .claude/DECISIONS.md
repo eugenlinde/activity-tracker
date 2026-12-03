@@ -1964,3 +1964,18 @@ developer says when to merge.
 - Builder's calls (audit gaps F-01, F-09, F-10): a label, not a block,
   for protected areas, set by a workflow that only reads the file list;
   numbers as one script and a weekly run page, no dashboard.
+
+## 2026-12-03 — The writing agents run the build and tests themselves (audit gap F-13)
+
+- Project lead's call under the developer's delegation; it changes the
+  developer's decision of 2026-11-24 ("the agent runs no commands"), so
+  the developer should read this one. The implementation and fix agents
+  may run `factory-check backend` and `factory-check frontend`, nothing
+  else. Reason: 10 of 33 factory pull requests last week needed a fix
+  round, several for compile errors a local build finds in two minutes.
+- Simplest version chosen: same job, two literally allowed commands, the
+  build started with an emptied environment. Rejected as over-engineering
+  for a one-user hobby project: a separate secret-less job with the
+  change handed over as a patch, or a second user account on the runner.
+  Residual risk and the off switch are in `docs/ARCHITECTURE.md`,
+  "Factory: implementation agent".

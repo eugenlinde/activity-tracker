@@ -9,8 +9,8 @@ usage() {
   echo "       report.sh unchecked --repo R --issue N --pr N" >&2
   echo "       report.sh token --repo R --issue N --pr N --branch factory/issue-N" >&2
   echo "       report.sh closed --repo R --issue N --pr N --branch factory/issue-N" >&2
-  echo "       report.sh finished --repo R --issue N --pr N --model M --agent success|failure --turns N --cost C --seconds N --denials N" >&2
-  echo "       report.sh fixed --repo R --issue N --pr N --model M --agent success|failure --turns N --cost C --seconds N --denials N" >&2
+  echo "       report.sh finished --repo R --issue N --pr N --model M --agent success|failure --turns N --cost C --seconds N --denials N [--shots URL]" >&2
+  echo "       report.sh fixed --repo R --issue N --pr N --model M --agent success|failure --turns N --cost C --seconds N --denials N [--shots URL]" >&2
   echo "       report.sh unchanged --repo R --issue N --pr N --agent success|failure" >&2
   echo "       report.sh moved --repo R --issue N --pr N" >&2
   echo "       outside, too-many, unchecked, token and closed take --role fix after a fix" >&2
@@ -34,6 +34,7 @@ seconds=""
 denials=""
 role=build
 open=""
+shots=""
 while [ $# -gt 0 ]; do
   case $1 in
     --repo) repo=${2:-}; shift 2 ;;
@@ -50,6 +51,7 @@ while [ $# -gt 0 ]; do
     --denials) denials=${2:-}; shift 2 ;;
     --role) role=${2:-}; shift 2 ;;
     --open) open=${2:-}; shift 2 ;;
+    --shots) shots=${2:-}; shift 2 ;;
     *) usage ;;
   esac
 done
@@ -72,6 +74,11 @@ esac
 [ -z "$seconds" ] || [[ $seconds =~ $count ]] || usage
 [ -z "$denials" ] || [[ $denials =~ $count ]] || usage
 [ -z "$cost" ] || [[ $cost =~ ^[0-9]{1,6}(\.[0-9]{1,4})?$ ]] || usage
+[ -z "$shots" ] || [[ $shots =~ ^https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/actions/runs/[0-9]{1,20}/artifacts/[0-9]{1,20}$ ]] || usage
+seen=""
+if [ -n "$shots" ]; then
+  seen=" [Screenshots of the agent's browser check]($shots) (kept 7 days)."
+fi
 
 marker='<!-- factory-implement -->'
 
@@ -196,7 +203,7 @@ case $what in
       try gh pr edit "$pr" --repo "$repo" --add-label needs-human
       try gh issue edit "$issue" --repo "$repo" --add-label needs-human
     else
-      try on_pr "**Fix agent:** committed a fix. CI and the review take it from here; that is the next round."$'\n\n'"<sub>$numbers.</sub>"
+      try on_pr "**Fix agent:** committed a fix. CI and the review take it from here; that is the next round.$seen"$'\n\n'"<sub>$numbers.</sub>"
     fi
     gh pr edit "$pr" --repo "$repo" --remove-label building --remove-label needs-fix > /dev/null 2>&1 || true
     ;;
@@ -229,7 +236,10 @@ case $what in
       try on_issue "**$who:** pull request #$pr has a commit, but the agent's run ended with an error after it, so the work may be incomplete. It is marked \`needs-human\`."$'\n\n'"<sub>$numbers.</sub>"
       try gh pr edit "$pr" --repo "$repo" --add-label needs-human
     else
-      try on_issue "**$who:** pull request #$pr holds the change. CI, staging and the review agent take it from here; nothing was compiled or tested by the agent."$'\n\n'"<sub>$numbers.</sub>"
+      try on_issue "**$who:** pull request #$pr holds the change. CI, staging and the review agent take it from here.$seen"$'\n\n'"<sub>$numbers.</sub>"
+      if [ -n "$shots" ]; then
+        try on_pr "**$who:**$seen"
+      fi
     fi
     gh pr edit "$pr" --repo "$repo" --remove-label building > /dev/null 2>&1 || true
     ;;

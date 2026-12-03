@@ -966,6 +966,26 @@ expect_no_log "needs-human"
 expect_log "pr edit 41 --repo owner/repo --remove-label building"
 end
 
+begin "a finished run with screenshots links them on the issue and on the pull request"
+report finished --repo owner/repo --issue 7 --pr 41 --model m --agent success --turns 1 --cost 0.1 --seconds 5 --denials 0 --shots https://github.com/owner/repo/actions/runs/123/artifacts/456
+expect_status 0
+for WHERE in 'issue comment 7' 'pr comment 41'; do
+  case "$(body_of "$WHERE")" in *"(https://github.com/owner/repo/actions/runs/123/artifacts/456)"*) ;; *) fail "no link in: $WHERE" ;; esac
+done
+end
+
+begin "a finished run without screenshots says nothing on the pull request"
+report finished --repo owner/repo --issue 7 --pr 41 --model m --agent success --turns 1 --cost 0.1 --seconds 5 --denials 0
+expect_status 0
+expect_no_log "pr comment"
+end
+
+begin "a screenshots link that is not a GitHub artifact is refused"
+report finished --repo owner/repo --issue 7 --pr 41 --model m --agent success --turns 1 --cost 0.1 --seconds 5 --denials 0 --shots 'https://evil.example/x'
+expect_status 2
+expect_no_log "comment"
+end
+
 begin "a fix is reported on the pull request with its numbers, and the round goes on"
 report fixed --repo owner/repo --issue 7 --pr 41 --model claude-sonnet-5-5 --agent success --turns 9 --cost 0.2 --seconds 40 --denials 0
 expect_status 0

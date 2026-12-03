@@ -18,7 +18,7 @@
 | D3 Automated validation | 3 | Backend 861 tests (Testcontainers, Postgres 17), frontend Vitest suite, factory/infra script suites; browser tests in required CI job `e2e`: the demo's main path, tab titles, and a walk through all five demo pages that fails on any failed API call or console error (frontend and backend checked together). Specs name the tests before implementation; agents write them with the change (PRs 177, 181, 188). | — |
 | D4 Agent-runnable environment | 3 | `make dev` runs the whole app with the demo data. Each agent run gets a fresh GitHub runner with Java, Node, Docker and Chromium; up to two builds run side by side. The writing agents run `factory-check backend|frontend|e2e`; on issue 187 the summary shows `Bash_e2e.1,Bash_frontend.1` and the screenshots are kept as artifact `agent-browser-check`. Three factory PRs since the change (177, 181, 188): CI green on the first attempt each time. | — |
 | D5 Spec & triage | 3 | Unchanged: spec agent on every issue (questions / out of reach / spec with tests and "done when"), approval by label. On 2026-12-03 four issues (162, 167, 168, 175) went issue → spec → approved → PR without edits to the spec. | — |
-| D6 Review gates & human checkpoints | 2 | Required checks `backend`, `frontend`, `infra`, `e2e`; review agent, gate, fix agent; staging per PR; label `protected-area` after CI; `CLAUDE.md` says which merges wait for the developer. Not 3: the screenshots sit with the agent's run, not on the pull request; today's merges of protected areas were made under the developer's delegation, not by the developer. | F-23 |
+| D6 Review gates & human checkpoints | 2 | Required checks `backend`, `frontend`, `infra`, `e2e`; review agent, gate, fix agent; staging per PR; label `protected-area` after CI; `CLAUDE.md` says which merges wait for the developer. The agent's comment on the pull request links the screenshots of its browser check (`factory/implement/report.sh`). Not 3: today's merges of protected areas were made under the developer's delegation, not by the developer; the link has not yet been seen on a real factory pull request. | — |
 | D7 Measurement | 2 | `factory/stats.sh` weekly: merged PRs, factory share, open→merge time, fix rounds, cost in total and per factory PR, reverts. Used once to decide (F-13). Not 3: no regular look yet. | F-22 |
 | D8 Self-improvement | 2 | Rule in `CLAUDE.md`, `docs/agent-lessons.md`, `docs/golden-tasks.md`; golden tasks 2 and 3 replayed once after prompt changes (pass). Not 3: one replay is not a routine; nothing yet makes a prompt change wait for it. | F-24 |
 
@@ -225,9 +225,10 @@
 - **Dimension:** D6
 - **Impact:** low
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-03)
 - **Why it matters:** Whoever merges a visible change still has to open the agent's run or staging to see it.
 - **Fix idea:** In `factory/implement/report.sh`, add a link to the run's artifact `agent-browser-check` to the agent's comment.
+- **Resolution:** `factory/implement/report.sh` takes `--shots URL` and links it on the issue and the pull request; `.github/workflows/factory-agent.yml` passes the artifact's link when the run produced screenshots; tests in `factory/test/implement.sh`.
 
 ### F-24 – Replay the golden tasks with every prompt or model change
 - **Dimension:** D8
@@ -240,8 +241,8 @@
 ## Next steps
 
 1. F-24 – The only medium-impact gap left; a habit, not a build.
-2. F-23 – One line in the report script.
-3. F-22 – First due in January 2027.
+2. F-22 – First due in January 2027.
+3. F-21 – Waits for the first review comment that comes twice.
 
 ## History
 
@@ -255,3 +256,4 @@
 | 2026-12-03 | L5 | 3 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | Re-audit after F-01, F-02, F-05–F-07, F-09–F-14 fixed (six by hand, three built by the factory): D1 2→3, D4 1→2, D7 1→2, D8 1→2; L3→L5 by the cap rules, on one day of evidence for D4, D7, D8; new gaps F-16–F-20 |
 | 2026-12-03 | L5 | 3 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | Evidence added, no score change: factory PRs 177 (bug fix) and 181 (visible change with its own browser test) both green on the first CI run and passed review in round 1; "Protected areas" runs after CI (first run: success) |
 | 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-15–F-20 fixed (F-16 built by the factory); D3 2→3, D4 2→3; new gaps F-21–F-24, all about habits or one-line follow-ups |
+| 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-23 fixed (screenshots linked on the pull request); D6 stays 2 |

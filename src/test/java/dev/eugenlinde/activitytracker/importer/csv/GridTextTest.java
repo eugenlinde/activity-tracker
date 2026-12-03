@@ -1,19 +1,16 @@
 package dev.eugenlinde.activitytracker.importer.csv;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class GridTextTest {
 
     @Test
     void indexed_writesEachFilledCellWithItsColumnNumberAfterTheRowNumber() {
-        List<List<String>> rows = List.of(
-                List.of("", "Treening 1", "", "Seeriad", "Raskus"),
-                List.of("5-20", "Kükk", "", "2", "102,5")
-        );
+        List<List<String>> rows =
+                List.of(List.of("", "Treening 1", "", "Seeriad", "Raskus"), List.of("5-20", "Kükk", "", "2", "102,5"));
 
         assertEquals("""
                 1: [1] Treening 1 | [3] Seeriad | [4] Raskus
@@ -22,12 +19,7 @@ class GridTextTest {
 
     @Test
     void indexed_leavesOutEmptyRowsButKeepsCountingThem() {
-        List<List<String>> rows = List.of(
-                List.of("a", ""),
-                List.of("", "", ""),
-                List.of(" ", "\t"),
-                List.of("", "b")
-        );
+        List<List<String>> rows = List.of(List.of("a", ""), List.of("", "", ""), List.of(" ", "\t"), List.of("", "b"));
 
         assertEquals("1: [0] a\n4: [1] b", GridText.indexed(rows));
     }

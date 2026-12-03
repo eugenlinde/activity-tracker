@@ -1,5 +1,10 @@
 package dev.eugenlinde.activitytracker.demo.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.demo.DemoDataGenerator;
@@ -8,6 +13,8 @@ import dev.eugenlinde.activitytracker.media.storage.StorageService;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.User;
 import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
+import java.time.LocalDate;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,14 +23,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-
-import javax.sql.DataSource;
-import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -34,16 +33,22 @@ class DemoDataServiceRollbackTest {
 
     @Autowired
     private DemoDataService demoDataService;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private ActivityRepository activityRepository;
+
     @Autowired
     private WeightEntryRepository weightEntryRepository;
+
     @Autowired
     private DataSource dataSource;
+
     @MockitoSpyBean
     private DemoDataGenerator demoDataGenerator;
+
     @MockitoBean
     private StorageService storageService;
 
@@ -63,7 +68,9 @@ class DemoDataServiceRollbackTest {
         String passwordBefore = saved.getPassword();
         int weightsBefore = weightCount(id);
         int activitiesBefore = activityRepository.findAllByUserId(id).size();
-        doThrow(new IllegalStateException("generation failed")).when(demoDataGenerator).generate(any());
+        doThrow(new IllegalStateException("generation failed"))
+                .when(demoDataGenerator)
+                .generate(any());
 
         assertThrows(IllegalStateException.class, demoDataService::reset);
 
@@ -77,7 +84,9 @@ class DemoDataServiceRollbackTest {
     }
 
     private int weightCount(Long userId) {
-        int count = weightEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, FROM, TO).size();
+        int count = weightEntryRepository
+                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, FROM, TO)
+                .size();
         return count;
     }
 }

@@ -7,7 +7,7 @@ clean() {
 
 case "${1:-}" in
   backend)
-    clean ./gradlew --console=plain build > "${TMPDIR:-/tmp}/check-backend.log" 2>&1
+    clean ./gradlew --console=plain spotlessApply build > "${TMPDIR:-/tmp}/check-backend.log" 2>&1
     status=$?
     grep -E 'FAILED|error:|warning: \[|violations|> Task .* FAILED|BUILD|tests completed' "${TMPDIR:-/tmp}/check-backend.log" | head -n 60
     if [ "$status" -ne 0 ]; then

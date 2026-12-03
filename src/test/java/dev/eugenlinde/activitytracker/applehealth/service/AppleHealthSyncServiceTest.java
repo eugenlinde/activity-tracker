@@ -1,24 +1,5 @@
 package dev.eugenlinde.activitytracker.applehealth.service;
 
-import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthSyncResponse;
-import dev.eugenlinde.activitytracker.applehealth.dto.SyncCounts;
-import dev.eugenlinde.activitytracker.bodyfat.service.BodyFatService;
-import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
-import dev.eugenlinde.activitytracker.common.exception.InvalidSyncBodyException;
-import dev.eugenlinde.activitytracker.common.exception.InvalidSyncTokenException;
-import dev.eugenlinde.activitytracker.weight.service.WeightService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import tools.jackson.databind.json.JsonMapper;
-
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,6 +11,24 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthSyncResponse;
+import dev.eugenlinde.activitytracker.applehealth.dto.SyncCounts;
+import dev.eugenlinde.activitytracker.bodyfat.service.BodyFatService;
+import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.common.exception.InvalidSyncBodyException;
+import dev.eugenlinde.activitytracker.common.exception.InvalidSyncTokenException;
+import dev.eugenlinde.activitytracker.weight.service.WeightService;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.json.JsonMapper;
 
 class AppleHealthSyncServiceTest {
     private static final Long USER_ID = 7L;
@@ -78,10 +77,20 @@ class AppleHealthSyncServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "", "   ", "not json", "[]", "\"text\"", "42", "null",
-            "{\"weights\":{}}", "{\"weights\":\"x\"}", "{\"bodyFat\":5}", "{\"weights\":[],\"bodyFat\":true}"
-    })
+    @ValueSource(
+            strings = {
+                "",
+                "   ",
+                "not json",
+                "[]",
+                "\"text\"",
+                "42",
+                "null",
+                "{\"weights\":{}}",
+                "{\"weights\":\"x\"}",
+                "{\"bodyFat\":5}",
+                "{\"weights\":[],\"bodyFat\":true}"
+            })
     void sync_withUnreadableBody_isRefusedWithAFixedMessageAndNothingIsSaved(String body) {
         InvalidSyncBodyException exception =
                 assertThrows(InvalidSyncBodyException.class, () -> syncService.sync(HEADER, body));
@@ -149,8 +158,8 @@ class AppleHealthSyncServiceTest {
         for (int index = 0; index < bodyFatEntries.length; index++) {
             bodyFatEntries[index] = entry("2026-01-01", "18");
         }
-        String body = "{\"weights\":[" + String.join(",", weightEntries)
-                + "],\"bodyFat\":[" + String.join(",", bodyFatEntries) + "]}";
+        String body = "{\"weights\":[" + String.join(",", weightEntries) + "],\"bodyFat\":["
+                + String.join(",", bodyFatEntries) + "]}";
 
         assertThrows(InvalidSyncBodyException.class, () -> syncService.sync(HEADER, body));
 
@@ -256,8 +265,8 @@ class AppleHealthSyncServiceTest {
 
     @Test
     void sync_skipsFutureDays_butAcceptsTomorrow() {
-        AppleHealthSyncResponse response = syncService.sync(
-                HEADER, weights(entry("2026-12-01", "80"), entry("2026-12-02", "81")));
+        AppleHealthSyncResponse response =
+                syncService.sync(HEADER, weights(entry("2026-12-01", "80"), entry("2026-12-02", "81")));
 
         assertEquals(new SyncCounts(1, 0, 1), response.weights());
         verify(weightService).saveFromAppleHealth(USER_ID, LocalDate.parse("2026-12-01"), new BigDecimal("80.0"));
@@ -280,9 +289,7 @@ class AppleHealthSyncServiceTest {
 
     @Test
     void sync_ofSamplesWithTheSameTime_keepsTheLaterOneInTheList() {
-        String body = weights(
-                entry("2026-11-20T07:00:00+01:00", "80"),
-                entry("2026-11-20T07:00:00+01:00", "81"));
+        String body = weights(entry("2026-11-20T07:00:00+01:00", "80"), entry("2026-11-20T07:00:00+01:00", "81"));
 
         syncService.sync(HEADER, body);
 

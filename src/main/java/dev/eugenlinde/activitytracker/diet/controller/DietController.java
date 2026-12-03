@@ -4,6 +4,8 @@ import dev.eugenlinde.activitytracker.diet.dto.DietRequest;
 import dev.eugenlinde.activitytracker.diet.dto.DietResponse;
 import dev.eugenlinde.activitytracker.diet.service.DietService;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,9 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/diet")
@@ -33,8 +32,7 @@ public class DietController {
     public ResponseEntity<List<DietResponse>> getDiet(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
-    ) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return ResponseEntity.ok(dietService.findAll(userId(jwt), from, to));
     }
 
@@ -42,17 +40,14 @@ public class DietController {
     public ResponseEntity<DietResponse> putDiet(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestBody @Valid DietRequest dietRequest,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
-        return ResponseEntity.ok(
-                dietService.upsert(userId(jwt), date, dietRequest.status(), dietRequest.comment()));
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(dietService.upsert(userId(jwt), date, dietRequest.status(), dietRequest.comment()));
     }
 
     @DeleteMapping("/{date}")
     public ResponseEntity<Void> deleteDiet(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+            @AuthenticationPrincipal Jwt jwt) {
         dietService.delete(userId(jwt), date);
         return ResponseEntity.noContent().build();
     }

@@ -1,5 +1,12 @@
 package dev.eugenlinde.activitytracker.demo.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.model.Activity;
@@ -30,6 +37,13 @@ import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
 import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
 import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,21 +53,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import javax.sql.DataSource;
-import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -66,32 +65,46 @@ class DemoDataServiceTest {
 
     @Autowired
     private DemoDataService demoDataService;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private ActivityRepository activityRepository;
+
     @Autowired
     private WeightEntryRepository weightEntryRepository;
+
     @Autowired
     private BodyFatEntryRepository bodyFatEntryRepository;
+
     @Autowired
     private StepEntryRepository stepEntryRepository;
+
     @Autowired
     private DietEntryRepository dietEntryRepository;
+
     @Autowired
     private GarminConnectionRepository garminConnectionRepository;
+
     @Autowired
     private AppleHealthConnectionRepository appleHealthConnectionRepository;
+
     @Autowired
     private MediaRepository mediaRepository;
+
     @Autowired
     private ShareRepository shareRepository;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
+
     @Autowired
     private EntryDatePolicy entryDatePolicy;
+
     @Autowired
     private DataSource dataSource;
+
     @MockitoBean
     private StorageService storageService;
 
@@ -118,8 +131,12 @@ class DemoDataServiceTest {
         assertEquals(entryDatePolicy.today(), weights.getLast().getEntryDate());
         assertEquals(entryDatePolicy.today(), steps.getLast().getEntryDate());
         assertFalse(activityRepository.findAllByUserId(demo.getId()).isEmpty());
-        assertFalse(bodyFatEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(demo.getId(), FROM, TO).isEmpty());
-        assertFalse(dietEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(demo.getId(), FROM, TO).isEmpty());
+        assertFalse(bodyFatEntryRepository
+                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(demo.getId(), FROM, TO)
+                .isEmpty());
+        assertFalse(dietEntryRepository
+                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(demo.getId(), FROM, TO)
+                .isEmpty());
     }
 
     @Test
@@ -132,7 +149,11 @@ class DemoDataServiceTest {
 
         User after = demoUser();
         assertEquals(before.getId(), after.getId());
-        assertEquals(1, userRepository.findAll().stream().filter(u -> u.getEmail().equals(DemoDataService.DEMO_EMAIL)).count());
+        assertEquals(
+                1,
+                userRepository.findAll().stream()
+                        .filter(u -> u.getEmail().equals(DemoDataService.DEMO_EMAIL))
+                        .count());
         assertEquals(90, weights(after.getId()).size());
         assertEquals(90, steps(after.getId()).size());
         assertEquals(contentBefore, content(after.getId()));
@@ -242,7 +263,9 @@ class DemoDataServiceTest {
         assertEquals(1, weights(regular.getId()).size());
         assertTrue(steps(regular.getId()).isEmpty());
         assertTrue(activityRepository.findAllByUserId(regular.getId()).isEmpty());
-        assertTrue(dietEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(regular.getId(), FROM, TO).isEmpty());
+        assertTrue(dietEntryRepository
+                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(regular.getId(), FROM, TO)
+                .isEmpty());
     }
 
     private User demoUser() {
@@ -272,13 +295,21 @@ class DemoDataServiceTest {
         List<Object> content = new ArrayList<>();
         weights(userId).forEach(e -> content.add(List.of("weight", e.getEntryDate(), e.getWeightKg(), e.getSource())));
         steps(userId).forEach(e -> content.add(List.of("steps", e.getEntryDate(), e.getSteps(), e.getSource())));
-        bodyFatEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, FROM, TO)
+        bodyFatEntryRepository
+                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, FROM, TO)
                 .forEach(e -> content.add(List.of("bodyFat", e.getEntryDate(), e.getBodyFatPercent())));
-        dietEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, FROM, TO)
-                .forEach(e -> content.add(List.of("diet", e.getEntryDate(), e.getStatus(), String.valueOf(e.getComment()))));
+        dietEntryRepository
+                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, FROM, TO)
+                .forEach(e ->
+                        content.add(List.of("diet", e.getEntryDate(), e.getStatus(), String.valueOf(e.getComment()))));
         activityRepository.findAllByUserId(userId).stream()
                 .sorted((a, b) -> a.getStartedAt().compareTo(b.getStartedAt()))
-                .forEach(a -> content.add(List.of("activity", a.getActivityType(), a.getStartedAt(), a.getDuration(), a.getDetails() == null ? "none" : a.getDetails())));
+                .forEach(a -> content.add(List.of(
+                        "activity",
+                        a.getActivityType(),
+                        a.getStartedAt(),
+                        a.getDuration(),
+                        a.getDetails() == null ? "none" : a.getDetails())));
         return content;
     }
 
@@ -286,13 +317,21 @@ class DemoDataServiceTest {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
         List<Object> rows = new ArrayList<>();
         rows.add(jdbc.queryForList("select * from users where id = ?", userId));
-        for (String table : List.of("activities", "weight_entries", "body_fat_entries", "step_entries",
-                "diet_entries", "garmin_connections", "apple_health_connections")) {
+        for (String table : List.of(
+                "activities",
+                "weight_entries",
+                "body_fat_entries",
+                "step_entries",
+                "diet_entries",
+                "garmin_connections",
+                "apple_health_connections")) {
             rows.add(jdbc.queryForList("select * from " + table + " where user_id = ? order by id", userId));
         }
         rows.add(jdbc.queryForList(
-                "select * from media where activity_id in (select id from activities where user_id = ?) order by id", userId));
-        rows.add(jdbc.queryForList("select * from shares where owner_id = ? or viewer_id = ? order by id", userId, userId));
+                "select * from media where activity_id in (select id from activities where user_id = ?) order by id",
+                userId));
+        rows.add(jdbc.queryForList(
+                "select * from shares where owner_id = ? or viewer_id = ? order by id", userId, userId));
         return rows;
     }
 
@@ -338,8 +377,8 @@ class DemoDataServiceTest {
         activity.setActivityType(ActivityType.WEIGHTS);
         activity.setStartedAt(Instant.parse("2026-11-01T17:00:00Z"));
         activity.setDuration(Duration.ofMinutes(60));
-        activity.setDetails(new Session("1", List.of(
-                new Exercise("Squat", "8-10", "1-2", 3, null, null, List.of(new WorkoutSet(100.0, 8))))));
+        activity.setDetails(new Session(
+                "1", List.of(new Exercise("Squat", "8-10", "1-2", 3, null, null, List.of(new WorkoutSet(100.0, 8))))));
         return activity;
     }
 

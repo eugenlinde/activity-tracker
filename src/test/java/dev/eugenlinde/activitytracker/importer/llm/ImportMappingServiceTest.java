@@ -1,5 +1,16 @@
 package dev.eugenlinde.activitytracker.importer.llm;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
 import dev.eugenlinde.activitytracker.common.exception.ImportMappingException;
 import dev.eugenlinde.activitytracker.importer.csv.CsvText;
 import dev.eugenlinde.activitytracker.importer.csv.DateOrder;
@@ -9,6 +20,10 @@ import dev.eugenlinde.activitytracker.openrouter.OpenRouterClientConfig;
 import dev.eugenlinde.activitytracker.openrouter.OpenRouterProperties;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import java.lang.reflect.RecordComponent;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,22 +35,6 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
-
-import java.lang.reflect.RecordComponent;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class ImportMappingServiceTest {
 
@@ -62,7 +61,8 @@ class ImportMappingServiceTest {
                       {"label":"Nädal 2","weightColumn":8,"repsColumn":10,"repsInReserveColumn":9,"commentColumn":11}],
              "workouts":[{"label":"Treening 1","firstRow":4,"lastRow":5},{"label":"Treening 2","firstRow":8,"lastRow":8}]}
             """;
-    private static final String LAYOUT_ROWS_BACKWARDS = LAYOUT_ANSWER.replace("\"firstRow\":4,\"lastRow\":5", "\"firstRow\":5,\"lastRow\":4");
+    private static final String LAYOUT_ROWS_BACKWARDS =
+            LAYOUT_ANSWER.replace("\"firstRow\":4,\"lastRow\":5", "\"firstRow\":5,\"lastRow\":4");
     private static final String LAYOUT_NOT_A_GRID = """
             {"nameColumn":0,"targetRepsColumn":null,"videoColumn":null,"weeks":[],"workouts":[]}
             """;
@@ -90,12 +90,19 @@ class ImportMappingServiceTest {
     }
 
     private String completion(String content, String finishReason) {
-        ObjectNode message = jsonMapper.createObjectNode().put("role", "assistant").put("content", content);
+        ObjectNode message =
+                jsonMapper.createObjectNode().put("role", "assistant").put("content", content);
         ObjectNode choice = jsonMapper.createObjectNode().put("finish_reason", finishReason);
         choice.set("message", message);
         ObjectNode body = jsonMapper.createObjectNode();
         body.putArray("choices").add(choice);
-        body.set("usage", jsonMapper.createObjectNode().put("prompt_tokens", 10).put("completion_tokens", 5).put("total_tokens", 15));
+        body.set(
+                "usage",
+                jsonMapper
+                        .createObjectNode()
+                        .put("prompt_tokens", 10)
+                        .put("completion_tokens", 5)
+                        .put("total_tokens", 15));
         return body.toString();
     }
 
@@ -119,7 +126,9 @@ class ImportMappingServiceTest {
 
         FileAnalysis analysis = service.analyse("Kuupäev;Kaal\n01.11.2026;81,3");
 
-        assertEquals(new FileAnalysis(FileAnalysis.Kind.TABLE, new TableMapping(1, 0, DateOrder.DMY, 1, null), null), analysis);
+        assertEquals(
+                new FileAnalysis(FileAnalysis.Kind.TABLE, new TableMapping(1, 0, DateOrder.DMY, 1, null), null),
+                analysis);
     }
 
     @Test
@@ -142,8 +151,12 @@ class ImportMappingServiceTest {
                  "dayGrid":{"labelColumn":0,"dateLabel":"Kuupäev","weightLabel":"Tühikaal","stepsLabel":null,"dateOrder":"DMY"}}
                 """);
 
-        assertEquals(new FileAnalysis(FileAnalysis.Kind.DAY_GRID, null,
-                new DayGridMapping(0, "Kuupäev", "Tühikaal", null, DateOrder.DMY)), service.analyse("x"));
+        assertEquals(
+                new FileAnalysis(
+                        FileAnalysis.Kind.DAY_GRID,
+                        null,
+                        new DayGridMapping(0, "Kuupäev", "Tühikaal", null, DateOrder.DMY)),
+                service.analyse("x"));
     }
 
     @Test
@@ -199,10 +212,18 @@ class ImportMappingServiceTest {
 
         GridLayout layout = service.gridLayout(SHEET);
 
-        assertEquals(new GridLayout(1, 0, 2,
-                List.of(new GridLayout.Week("Nädal 1", 3, 5, 4, 6), new GridLayout.Week("Nädal 2", 8, 10, 9, 11)),
-                List.of(new GridLayout.Workout("Treening 1", 4, 5), new GridLayout.Workout("Treening 2", 8, 8))
-        ), layout);
+        assertEquals(
+                new GridLayout(
+                        1,
+                        0,
+                        2,
+                        List.of(
+                                new GridLayout.Week("Nädal 1", 3, 5, 4, 6),
+                                new GridLayout.Week("Nädal 2", 8, 10, 9, 11)),
+                        List.of(
+                                new GridLayout.Workout("Treening 1", 4, 5),
+                                new GridLayout.Workout("Treening 2", 8, 8))),
+                layout);
     }
 
     @Test
@@ -229,7 +250,8 @@ class ImportMappingServiceTest {
 
     @Test
     void gridLayout_requiredFieldMissing_isSentBackInsteadOfCrashing() {
-        answer("{\"nameColumn\":null,\"targetRepsColumn\":null,\"videoColumn\":null,\"weeks\":[null],\"workouts\":null}");
+        answer(
+                "{\"nameColumn\":null,\"targetRepsColumn\":null,\"videoColumn\":null,\"weeks\":[null],\"workouts\":null}");
         server.expect(requestTo(URL))
                 .andExpect(jsonPath("$.messages[3].content", containsString("nameColumn")))
                 .andRespond(withSuccess(completion(LAYOUT_ANSWER, "stop"), MediaType.APPLICATION_JSON));
@@ -272,7 +294,9 @@ class ImportMappingServiceTest {
     @Test
     void gridLayout_upstreamError_failsWithoutRetryAndKeepsTheUpstreamBodyOutOfTheMessage() {
         server.expect(ExpectedCount.once(), requestTo(URL))
-                .andRespond(withServerError().body("flagged input: Kükk kangiga 100 kg").contentType(MediaType.TEXT_PLAIN));
+                .andRespond(withServerError()
+                        .body("flagged input: Kükk kangiga 100 kg")
+                        .contentType(MediaType.TEXT_PLAIN));
 
         ImportMappingException failure = assertThrows(ImportMappingException.class, () -> service.gridLayout(SHEET));
 
@@ -318,7 +342,10 @@ class ImportMappingServiceTest {
     }
 
     private static List<String> components(Class<?> record) {
-        return Arrays.stream(record.getRecordComponents()).map(RecordComponent::getName).sorted().toList();
+        return Arrays.stream(record.getRecordComponents())
+                .map(RecordComponent::getName)
+                .sorted()
+                .toList();
     }
 
     private static List<String> required(JsonNode object) {

@@ -1,29 +1,5 @@
 package dev.eugenlinde.activitytracker.steps.service;
 
-import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
-import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
-import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
-import dev.eugenlinde.activitytracker.common.exception.StepEntryNotFoundException;
-import dev.eugenlinde.activitytracker.steps.StepEntryRepository;
-import dev.eugenlinde.activitytracker.common.exception.UserNotFoundException;
-import dev.eugenlinde.activitytracker.steps.dto.StepsGoalResponse;
-import dev.eugenlinde.activitytracker.steps.dto.StepsResponse;
-import dev.eugenlinde.activitytracker.steps.dto.StepsSummaryResponse;
-import dev.eugenlinde.activitytracker.steps.model.StepEntry;
-import dev.eugenlinde.activitytracker.steps.model.StepSource;
-import dev.eugenlinde.activitytracker.user.UserRepository;
-import dev.eugenlinde.activitytracker.user.model.User;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -35,6 +11,29 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
+import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
+import dev.eugenlinde.activitytracker.common.exception.StepEntryNotFoundException;
+import dev.eugenlinde.activitytracker.common.exception.UserNotFoundException;
+import dev.eugenlinde.activitytracker.steps.StepEntryRepository;
+import dev.eugenlinde.activitytracker.steps.dto.StepsGoalResponse;
+import dev.eugenlinde.activitytracker.steps.dto.StepsResponse;
+import dev.eugenlinde.activitytracker.steps.dto.StepsSummaryResponse;
+import dev.eugenlinde.activitytracker.steps.model.StepEntry;
+import dev.eugenlinde.activitytracker.steps.model.StepSource;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class StepsServiceTest {
     private static final LocalDate TODAY = LocalDate.parse("2026-11-13");
@@ -142,9 +141,7 @@ class StepsServiceTest {
 
     @Test
     void upsert_whenDateIsFurtherInTheFuture_isRejectedAndNothingIsSaved() {
-        assertThrows(
-                InvalidEntryDateException.class,
-                () -> stepsService.upsert(userId, TODAY.plusDays(2), 9870));
+        assertThrows(InvalidEntryDateException.class, () -> stepsService.upsert(userId, TODAY.plusDays(2), 9870));
 
         verify(stepEntryRepository, never()).saveAndFlush(any());
     }
@@ -152,7 +149,7 @@ class StepsServiceTest {
     @Test
     void findAll_withoutRange_coversTheLastEightWeeks() {
         when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
-                userId, LocalDate.parse("2026-09-18"), LocalDate.parse("2026-11-14")))
+                        userId, LocalDate.parse("2026-09-18"), LocalDate.parse("2026-11-14")))
                 .thenReturn(List.of(entry(LocalDate.parse("2026-11-12"), 8200), entry(TODAY, 9870)));
 
         List<StepsResponse> responses = stepsService.findAll(userId, null, null);
@@ -195,7 +192,8 @@ class StepsServiceTest {
 
     @Test
     void summarize_whenNothingIsLogged_isZeroWithNoBestDay() {
-        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, SUMMARY_FROM, SUMMARY_TO))
+        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
+                        userId, SUMMARY_FROM, SUMMARY_TO))
                 .thenReturn(List.of());
 
         assertEquals(
@@ -205,11 +203,10 @@ class StepsServiceTest {
 
     @Test
     void summarize_countsTheDaysTotalAverageAndBestDay() {
-        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, SUMMARY_FROM, SUMMARY_TO))
+        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
+                        userId, SUMMARY_FROM, SUMMARY_TO))
                 .thenReturn(List.of(
-                        entry(SUMMARY_FROM, 8000),
-                        entry(SUMMARY_FROM.plusDays(1), 10000),
-                        entry(SUMMARY_TO, 9001)));
+                        entry(SUMMARY_FROM, 8000), entry(SUMMARY_FROM.plusDays(1), 10000), entry(SUMMARY_TO, 9001)));
 
         assertEquals(
                 new StepsSummaryResponse(
@@ -219,15 +216,18 @@ class StepsServiceTest {
 
     @Test
     void summarize_roundsTheAverageHalfUp() {
-        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, SUMMARY_FROM, SUMMARY_TO))
+        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
+                        userId, SUMMARY_FROM, SUMMARY_TO))
                 .thenReturn(List.of(entry(SUMMARY_FROM, 5000), entry(SUMMARY_TO, 5001)));
 
-        assertEquals(5001, stepsService.summarize(userId, SUMMARY_FROM, SUMMARY_TO).averagePerLoggedDay());
+        assertEquals(
+                5001, stepsService.summarize(userId, SUMMARY_FROM, SUMMARY_TO).averagePerLoggedDay());
     }
 
     @Test
     void summarize_roundsTheAverageDownBelowHalf() {
-        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, SUMMARY_FROM, SUMMARY_TO))
+        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
+                        userId, SUMMARY_FROM, SUMMARY_TO))
                 .thenReturn(List.of(entry(SUMMARY_FROM, 1), entry(SUMMARY_FROM.plusDays(1), 1), entry(SUMMARY_TO, 2)));
 
         assertEquals(1, stepsService.summarize(userId, SUMMARY_FROM, SUMMARY_TO).averagePerLoggedDay());
@@ -235,11 +235,10 @@ class StepsServiceTest {
 
     @Test
     void summarize_onATieForTheBestDay_picksTheEarlierDate() {
-        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, SUMMARY_FROM, SUMMARY_TO))
+        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
+                        userId, SUMMARY_FROM, SUMMARY_TO))
                 .thenReturn(List.of(
-                        entry(SUMMARY_FROM, 10000),
-                        entry(SUMMARY_FROM.plusDays(1), 5000),
-                        entry(SUMMARY_TO, 10000)));
+                        entry(SUMMARY_FROM, 10000), entry(SUMMARY_FROM.plusDays(1), 5000), entry(SUMMARY_TO, 10000)));
 
         assertEquals(
                 new StepsResponse(SUMMARY_FROM, 10000),
@@ -248,7 +247,8 @@ class StepsServiceTest {
 
     @Test
     void summarize_keepsATotalAboveIntegerMaxValue() {
-        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, SUMMARY_FROM, SUMMARY_TO))
+        when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
+                        userId, SUMMARY_FROM, SUMMARY_TO))
                 .thenReturn(List.of(entry(SUMMARY_FROM, Integer.MAX_VALUE), entry(SUMMARY_TO, Integer.MAX_VALUE)));
 
         StepsSummaryResponse summary = stepsService.summarize(userId, SUMMARY_FROM, SUMMARY_TO);
@@ -260,12 +260,9 @@ class StepsServiceTest {
 
     @Test
     void summarize_whenFromIsAfterTo_isRejectedWithoutQuerying() {
-        assertThrows(
-                InvalidDateRangeException.class,
-                () -> stepsService.summarize(userId, SUMMARY_TO, SUMMARY_FROM));
+        assertThrows(InvalidDateRangeException.class, () -> stepsService.summarize(userId, SUMMARY_TO, SUMMARY_FROM));
 
-        verify(stepEntryRepository, never())
-                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(any(), any(), any());
+        verify(stepEntryRepository, never()).findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(any(), any(), any());
     }
 
     @Test
@@ -274,8 +271,7 @@ class StepsServiceTest {
 
         assertThrows(InvalidDateRangeException.class, () -> stepsService.summarize(userId, SUMMARY_FROM, to));
 
-        verify(stepEntryRepository, never())
-                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(any(), any(), any());
+        verify(stepEntryRepository, never()).findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(any(), any(), any());
     }
 
     @Test

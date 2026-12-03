@@ -11,16 +11,15 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 
 @SpringBootApplication
 @EnableConfigurationProperties({
-        StorageProperties.class,
-        OpenRouterProperties.class,
-        ImportProperties.class,
-        ErrorReportProperties.class,
-        GarminProperties.class
+    StorageProperties.class,
+    OpenRouterProperties.class,
+    ImportProperties.class,
+    ErrorReportProperties.class,
+    GarminProperties.class
 })
 public class ActivityTrackerApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(ActivityTrackerApplication.class, args);
     }
-
 }

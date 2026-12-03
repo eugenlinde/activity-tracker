@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // \"\"' | grep -q '\\.java$' && cd \"$CLAUDE_PROJECT_DIR\" && ./gradlew -q spotlessApply > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -10,8 +10,6 @@ import dev.eugenlinde.activitytracker.demo.DemoData.DietPoint;
 import dev.eugenlinde.activitytracker.demo.DemoData.StepsPoint;
 import dev.eugenlinde.activitytracker.demo.DemoData.WeightPoint;
 import dev.eugenlinde.activitytracker.diet.model.DietStatus;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
@@ -21,6 +19,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import org.springframework.stereotype.Component;
 
 @Component
 public class DemoDataGenerator {
@@ -39,29 +38,25 @@ public class DemoDataGenerator {
             "Skipped lunch, busy day",
             "Dinner out with friends",
             "Meal prep paid off",
-            "Late snack"
-    );
+            "Late snack");
 
     private static final List<Template> MONDAY = List.of(
             new Template("Back squat", 60, 2.5),
             new Template("Bench press", 50, 2.5),
             new Template("Barbell row", 45, 2.5),
-            new Template("Overhead press", 30, 2.5)
-    );
+            new Template("Overhead press", 30, 2.5));
 
     private static final List<Template> WEDNESDAY = List.of(
             new Template("Deadlift", 80, 2.5),
             new Template("Lat pulldown", 45, 2.5),
             new Template("Leg press", 100, 5),
             new Template("Dumbbell shoulder press", 14, 1),
-            new Template("Biceps curl", 10, 1)
-    );
+            new Template("Biceps curl", 10, 1));
 
     private static final List<Template> FRIDAY = List.of(
             new Template("Front squat", 45, 2.5),
             new Template("Incline bench press", 40, 2.5),
-            new Template("Seated cable row", 40, 2.5)
-    );
+            new Template("Seated cable row", 40, 2.5));
 
     public DemoData generate(LocalDate today) {
         LocalDate first = today.minusDays(DAYS - 1);
@@ -170,19 +165,13 @@ public class DemoDataGenerator {
                 ActivityType.WEIGHTS,
                 date.atTime(17, 0).toInstant(ZoneOffset.UTC),
                 Duration.ofMinutes(minutes),
-                new Session("1", exercises)
-        );
+                new Session("1", exercises));
     }
 
     private ActivityPoint aerobic(LocalDate date, ActivityType type) {
         Random random = random(date, AEROBIC);
         int minutes = 25 + random.nextInt(26);
-        return new ActivityPoint(
-                type,
-                date.atTime(6, 30).toInstant(ZoneOffset.UTC),
-                Duration.ofMinutes(minutes),
-                null
-        );
+        return new ActivityPoint(type, date.atTime(6, 30).toInstant(ZoneOffset.UTC), Duration.ofMinutes(minutes), null);
     }
 
     private double wobble(Random random, double range) {
@@ -197,6 +186,5 @@ public class DemoDataGenerator {
         return new Random(z);
     }
 
-    private record Template(String name, double start, double step) {
-    }
+    private record Template(String name, double start, double step) {}
 }

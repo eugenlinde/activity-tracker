@@ -57,6 +57,7 @@ tasks.named('test') {
 
 spotless {
     java {
+        palantirJavaFormat('2.103.0')
         removeUnusedImports()
         trimTrailingWhitespace()
         leadingTabsToSpaces(4)

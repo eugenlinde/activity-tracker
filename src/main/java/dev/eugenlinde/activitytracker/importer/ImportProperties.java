@@ -13,8 +13,10 @@ import org.springframework.validation.annotation.Validated;
 public class ImportProperties {
     @Min(1)
     private int maxTextBytes = 200_000;
+
     @Min(1)
     private int dailyPreviewLimit = 20;
+
     @Min(1)
     private int analysisRows = 40;
 }

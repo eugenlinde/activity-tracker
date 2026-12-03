@@ -12,15 +12,18 @@ public class Media {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Getter
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "activity_id", nullable = false)
     @Getter
     @Setter
     private Activity activity;
+
     @Column(nullable = false, unique = true)
     @Getter
     @Setter
     private String storageKey;
+
     @Column(nullable = false)
     @Getter
     @Setter

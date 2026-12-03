@@ -1,5 +1,7 @@
 package dev.eugenlinde.activitytracker.config;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.model.Activity;
@@ -10,6 +12,8 @@ import dev.eugenlinde.activitytracker.share.service.ShareService;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Duration;
+import java.time.Instant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,11 +26,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.time.Instant;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
@@ -34,12 +33,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class MethodSecurityWiringTest {
     @Autowired
     private ActivityService activityService;
+
     @Autowired
     private MediaService mediaService;
+
     @Autowired
     private ShareService shareService;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private ActivityRepository activityRepository;
 

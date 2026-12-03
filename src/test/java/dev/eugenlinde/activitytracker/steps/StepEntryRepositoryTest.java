@@ -1,9 +1,16 @@
 package dev.eugenlinde.activitytracker.steps;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
-import dev.eugenlinde.activitytracker.user.model.User;
 import dev.eugenlinde.activitytracker.steps.model.StepEntry;
 import dev.eugenlinde.activitytracker.steps.model.StepSource;
+import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.LocalDate;
+import java.util.List;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,20 +20,13 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class StepEntryRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private StepEntryRepository stepEntryRepository;
 
@@ -69,7 +69,9 @@ class StepEntryRepositoryTest {
     void findByUserIdAndEntryDate_whenEntryBelongsToAnotherUser_returnsEmpty() {
         persistEntry(stranger, "2026-11-05", 7000);
 
-        assertTrue(stepEntryRepository.findByUserIdAndEntryDate(owner.getId(), LocalDate.parse("2026-11-05")).isEmpty());
+        assertTrue(stepEntryRepository
+                .findByUserIdAndEntryDate(owner.getId(), LocalDate.parse("2026-11-05"))
+                .isEmpty());
     }
 
     @Test
@@ -98,7 +100,9 @@ class StepEntryRepositoryTest {
         persistEntry(owner, "2026-11-05", 7000);
         persistEntry(stranger, "2026-11-05", 7000);
 
-        assertTrue(stepEntryRepository.findByUserIdAndEntryDate(stranger.getId(), LocalDate.parse("2026-11-05")).isPresent());
+        assertTrue(stepEntryRepository
+                .findByUserIdAndEntryDate(stranger.getId(), LocalDate.parse("2026-11-05"))
+                .isPresent());
     }
 
     @Test

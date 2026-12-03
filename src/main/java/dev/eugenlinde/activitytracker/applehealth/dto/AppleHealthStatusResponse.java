@@ -1,14 +1,9 @@
 package dev.eugenlinde.activitytracker.applehealth.dto;
 
 import dev.eugenlinde.activitytracker.applehealth.model.AppleHealthConnection;
-
 import java.time.Instant;
 
-public record AppleHealthStatusResponse(
-        boolean tokenExists,
-        Instant tokenCreatedAt,
-        AppleHealthLastSync lastSync
-) {
+public record AppleHealthStatusResponse(boolean tokenExists, Instant tokenCreatedAt, AppleHealthLastSync lastSync) {
     public static AppleHealthStatusResponse from(AppleHealthConnection connection) {
         AppleHealthLastSync lastSync = connection.getLastSyncAt() == null
                 ? null

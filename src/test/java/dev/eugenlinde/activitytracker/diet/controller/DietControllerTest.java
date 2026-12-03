@@ -1,5 +1,16 @@
 package dev.eugenlinde.activitytracker.diet.controller;
 
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.common.exception.DietEntryNotFoundException;
 import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
@@ -10,6 +21,8 @@ import dev.eugenlinde.activitytracker.diet.model.DietStatus;
 import dev.eugenlinde.activitytracker.diet.service.DietService;
 import dev.eugenlinde.activitytracker.media.MediaRepository;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -23,20 +36,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @WebMvcTest(DietController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -45,20 +44,23 @@ class DietControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private DietService dietService;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
 
     private final Long userId = 7L;
 
     private static JwtRequestPostProcessor authenticatedAs(Long userId) {
-        return jwt()
-                .jwt(builder -> builder.subject(String.valueOf(userId)))
+        return jwt().jwt(builder -> builder.subject(String.valueOf(userId)))
                 .authorities(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
@@ -106,16 +108,16 @@ class DietControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "/api/diet",
-            "/api/diet?from=2026-11-01",
-            "/api/diet?to=2026-11-30",
-            "/api/diet?from=yesterday&to=2026-11-30",
-            "/api/diet?from=2026-11-01&to=30-11-2026"
-    })
+    @ValueSource(
+            strings = {
+                "/api/diet",
+                "/api/diet?from=2026-11-01",
+                "/api/diet?to=2026-11-30",
+                "/api/diet?from=yesterday&to=2026-11-30",
+                "/api/diet?from=2026-11-01&to=30-11-2026"
+            })
     void getDiet_withMissingOrMalformedParameters_returns400(String url) throws Exception {
-        mockMvc.perform(get(url).with(authenticatedAs(userId)))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(get(url).with(authenticatedAs(userId))).andExpect(status().isBadRequest());
 
         verifyNoInteractions(dietService);
     }
@@ -158,13 +160,14 @@ class DietControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "{}",
-            "{\"status\": null}",
-            "{\"status\": \"HUNGRY\"}",
-            "{\"status\": \"on_plan\"}",
-            "{\"status\": \"MORE\", \"comment\": \"__LONG501__\"}"
-    })
+    @ValueSource(
+            strings = {
+                "{}",
+                "{\"status\": null}",
+                "{\"status\": \"HUNGRY\"}",
+                "{\"status\": \"on_plan\"}",
+                "{\"status\": \"MORE\", \"comment\": \"__LONG501__\"}"
+            })
     void putDiet_withInvalidBody_returns400AndSavesNothing(String body) throws Exception {
         mockMvc.perform(put("/api/diet/2026-11-27")
                         .with(authenticatedAs(userId))

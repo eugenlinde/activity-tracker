@@ -1,24 +1,24 @@
 package dev.eugenlinde.activitytracker.authentication;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.User;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,10 +31,13 @@ class AuthenticationFlowTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @Autowired
     private ObjectMapper objectMapper;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -42,8 +45,10 @@ class AuthenticationFlowTest {
     void signup_endpointIsGone_createsNoUser() throws Exception {
         String email = "signup-gone@example.com";
 
-        mockMvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"long-enough-pw\",\"firstName\":\"Ann\",\"lastName\":\"Lee\"}"))
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email
+                                + "\",\"password\":\"long-enough-pw\",\"firstName\":\"Ann\",\"lastName\":\"Lee\"}"))
                 .andExpect(status().isNotFound());
 
         assertFalse(userRepository.existsByEmail(email));
@@ -89,7 +94,9 @@ class AuthenticationFlowTest {
     void login_withOtherCapitalsAndWrongPassword_returnsSame401() throws Exception {
         createUser();
         String wrongPasswordBody = mockMvc.perform(loginRequest(EMAIL, "wrong-password"))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
         mockMvc.perform(loginRequest("AUTH-FLOW@Example.com", "wrong-password"))
                 .andExpect(status().isUnauthorized())
@@ -109,15 +116,16 @@ class AuthenticationFlowTest {
     void login_withWrongPassword_returns401() throws Exception {
         createUser();
 
-        mockMvc.perform(loginRequest(EMAIL, "wrong-password"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(loginRequest(EMAIL, "wrong-password")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void login_withUnknownEmail_returnsSame401AsWrongPassword() throws Exception {
         createUser();
         String wrongPasswordBody = mockMvc.perform(loginRequest(EMAIL, "wrong-password"))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
         mockMvc.perform(loginRequest("nobody@example.com", PASSWORD))
                 .andExpect(status().isUnauthorized())
@@ -126,8 +134,7 @@ class AuthenticationFlowTest {
 
     @Test
     void apiRequest_withoutToken_returns401() throws Exception {
-        mockMvc.perform(get("/api/activities"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/activities")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -150,15 +157,19 @@ class AuthenticationFlowTest {
         userRepository.save(user);
     }
 
-    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder loginRequest(String email, String password) {
-        return post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder loginRequest(
+            String email, String password) {
+        return post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}");
     }
 
     private String logIn(String email, String password) throws Exception {
         String body = mockMvc.perform(loginRequest(email, password))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         JsonNode json = objectMapper.readTree(body);
         return json.get("token").asText();
     }

@@ -1,5 +1,17 @@
 package dev.eugenlinde.activitytracker.bodyfat.controller;
 
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.bodyfat.dto.BodyFatResponse;
 import dev.eugenlinde.activitytracker.bodyfat.service.BodyFatService;
@@ -8,6 +20,9 @@ import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException
 import dev.eugenlinde.activitytracker.config.SecurityConfig;
 import dev.eugenlinde.activitytracker.media.MediaRepository;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -21,22 +36,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @WebMvcTest(BodyFatController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -45,20 +44,23 @@ class BodyFatControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private BodyFatService bodyFatService;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
 
     private final Long userId = 7L;
 
     private static JwtRequestPostProcessor authenticatedAs(Long userId) {
-        return jwt()
-                .jwt(builder -> builder.subject(String.valueOf(userId)))
+        return jwt().jwt(builder -> builder.subject(String.valueOf(userId)))
                 .authorities(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
@@ -89,7 +91,8 @@ class BodyFatControllerTest {
 
     @Test
     void getBodyFat_withRange_passesTheRange() throws Exception {
-        when(bodyFatService.findAll(userId, LocalDate.parse("2026-08-01"), DATE)).thenReturn(List.of());
+        when(bodyFatService.findAll(userId, LocalDate.parse("2026-08-01"), DATE))
+                .thenReturn(List.of());
 
         mockMvc.perform(get("/api/body-fat?from=2026-08-01&to=2026-11-30").with(authenticatedAs(userId)))
                 .andExpect(status().isOk())
@@ -152,15 +155,16 @@ class BodyFatControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "{}",
-            "{\"bodyFatPercent\": null}",
-            "{\"bodyFatPercent\": 2.9}",
-            "{\"bodyFatPercent\": 60.1}",
-            "{\"bodyFatPercent\": 17.95}",
-            "{\"bodyFatPercent\": -5}",
-            "{\"bodyFatPercent\": \"high\"}"
-    })
+    @ValueSource(
+            strings = {
+                "{}",
+                "{\"bodyFatPercent\": null}",
+                "{\"bodyFatPercent\": 2.9}",
+                "{\"bodyFatPercent\": 60.1}",
+                "{\"bodyFatPercent\": 17.95}",
+                "{\"bodyFatPercent\": -5}",
+                "{\"bodyFatPercent\": \"high\"}"
+            })
     void putBodyFat_withInvalidBody_returns400AndSavesNothing(String body) throws Exception {
         mockMvc.perform(put("/api/body-fat/2026-11-30")
                         .with(authenticatedAs(userId))

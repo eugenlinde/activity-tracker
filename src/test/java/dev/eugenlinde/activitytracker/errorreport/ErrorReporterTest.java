@@ -1,30 +1,5 @@
 package dev.eugenlinde.activitytracker.errorreport;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpRequest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.ClientHttpRequestInterceptor;
-import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.mock.http.client.MockClientHttpResponse;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestClient;
-
-import java.net.SocketTimeoutException;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -40,6 +15,30 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.mock.http.client.MockClientHttpResponse;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 
 class ErrorReporterTest {
 
@@ -116,16 +115,19 @@ class ErrorReporterTest {
                         .value("Prod error: IllegalStateException at ErrorReporterTest.failWithMessage"))
                 .andExpect(jsonPath("$.labels[0]").value("prod-error"))
                 .andExpect(jsonPath("$.labels.length()").value(1))
-                .andExpect(jsonPath("$.body", containsString("answered 500 for an unexpected error at 2026-11-27T10:00:00Z")))
+                .andExpect(jsonPath(
+                        "$.body", containsString("answered 500 for an unexpected error at 2026-11-27T10:00:00Z")))
                 .andExpect(jsonPath("$.body", containsString("Request: GET /api/activities/{id}")))
                 .andExpect(jsonPath("$.body", containsString("Exception: java.lang.IllegalStateException")))
                 .andExpect(jsonPath("$.body", containsString("Caused by: java.lang.IllegalArgumentException")))
                 .andExpect(jsonPath("$.body", containsString("```\n")))
-                .andExpect(jsonPath("$.body", containsString(
-                        "dev.eugenlinde.activitytracker.errorreport.ErrorReporterTest.failWithMessage:")))
+                .andExpect(jsonPath(
+                        "$.body",
+                        containsString(
+                                "dev.eugenlinde.activitytracker.errorreport.ErrorReporterTest.failWithMessage:")))
                 .andExpect(jsonPath("$.body", containsString("Fingerprint: " + ErrorReporter.fingerprint(error))))
-                .andExpect(jsonPath("$.body", containsString(
-                        "Find the cause, fix it, and add a test that reproduces it.")))
+                .andExpect(jsonPath(
+                        "$.body", containsString("Find the cause, fix it, and add a test that reproduces it.")))
                 .andRespond(withStatus(org.springframework.http.HttpStatus.CREATED));
 
         reporter.reportNow(error, "GET", "/api/activities/{id}");
@@ -196,8 +198,7 @@ class ErrorReporterTest {
     void openIssueWithSameFingerprint_opensNothing() {
         RuntimeException error = failWithMessage();
         String listed = "[{\"body\":\"text\\n\\nFingerprint: " + ErrorReporter.fingerprint(error) + "\\n\\nmore\"}]";
-        server.expect(requestTo(LIST_URL))
-                .andRespond(withSuccess(listed, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(LIST_URL)).andRespond(withSuccess(listed, MediaType.APPLICATION_JSON));
 
         reporter.reportNow(error, "GET", "/x");
 
@@ -207,8 +208,8 @@ class ErrorReporterTest {
     @Test
     void openIssueWithOtherFingerprint_stillOpens() {
         server.expect(requestTo(LIST_URL))
-                .andRespond(withSuccess("[{\"body\":\"Fingerprint: 0000000000000000\"},{\"body\":null}]",
-                        MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess(
+                        "[{\"body\":\"Fingerprint: 0000000000000000\"},{\"body\":null}]", MediaType.APPLICATION_JSON));
         expectCreate();
 
         reporter.reportNow(failWithMessage(), "GET", "/x");
@@ -273,8 +274,7 @@ class ErrorReporterTest {
     void fingerprint_differsForDifferentExceptionsFromSameMethod() {
         assertNotEquals(
                 ErrorReporter.fingerprint(otherTypeFromSameMethod(true)),
-                ErrorReporter.fingerprint(otherTypeFromSameMethod(false))
-        );
+                ErrorReporter.fingerprint(otherTypeFromSameMethod(false)));
     }
 
     @Test
@@ -294,18 +294,22 @@ class ErrorReporterTest {
         expectEmptyList();
         server.expect(requestTo(CREATE_URL))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(jsonPath("$.title")
-                        .value("Prod error (browser): TypeError at /assets/index-AbC123.js:10:1234"))
+                .andExpect(
+                        jsonPath("$.title").value("Prod error (browser): TypeError at /assets/index-AbC123.js:10:1234"))
                 .andExpect(jsonPath("$.labels[0]").value("prod-error"))
                 .andExpect(jsonPath("$.labels.length()").value(1))
-                .andExpect(jsonPath("$.body", containsString("This report came from the frontend, not from the backend.")))
+                .andExpect(
+                        jsonPath("$.body", containsString("This report came from the frontend, not from the backend.")))
                 .andExpect(jsonPath("$.body", containsString("Page: /shared/:ownerId")))
                 .andExpect(jsonPath("$.body", containsString("Error: TypeError")))
-                .andExpect(jsonPath("$.body", containsString(
-                        "```\n/assets/index-AbC123.js:10:1234\n/assets/vendor-XyZ.js:5:6\n```")))
+                .andExpect(jsonPath(
+                        "$.body",
+                        containsString("```\n/assets/index-AbC123.js:10:1234\n/assets/vendor-XyZ.js:5:6\n```")))
                 .andExpect(jsonPath("$.body", containsString("in the built bundle")))
-                .andExpect(jsonPath("$.body", containsString("Fingerprint: "
-                        + ErrorReporter.browserFingerprint("TypeError", BROWSER_FRAMES, "/shared/:ownerId"))))
+                .andExpect(jsonPath(
+                        "$.body",
+                        containsString("Fingerprint: "
+                                + ErrorReporter.browserFingerprint("TypeError", BROWSER_FRAMES, "/shared/:ownerId"))))
                 .andRespond(withStatus(HttpStatus.CREATED));
 
         reporter.reportBrowserNow("TypeError", BROWSER_FRAMES, "/shared/:ownerId");
@@ -317,8 +321,8 @@ class ErrorReporterTest {
     void browserReport_withOpenIssueOfSameFingerprint_opensNothing() {
         String fingerprint = ErrorReporter.browserFingerprint("TypeError", BROWSER_FRAMES, "/");
         server.expect(requestTo(LIST_URL))
-                .andRespond(withSuccess("[{\"body\":\"Fingerprint: " + fingerprint + "\"}]",
-                        MediaType.APPLICATION_JSON));
+                .andRespond(
+                        withSuccess("[{\"body\":\"Fingerprint: " + fingerprint + "\"}]", MediaType.APPLICATION_JSON));
 
         reporter.reportBrowserNow("TypeError", BROWSER_FRAMES, "/");
 
@@ -330,11 +334,11 @@ class ErrorReporterTest {
         String base = ErrorReporter.browserFingerprint("TypeError", BROWSER_FRAMES, "/");
 
         assertEquals(16, base.length());
-        assertEquals(base, ErrorReporter.browserFingerprint("TypeError",
-                List.of(BROWSER_FRAMES.get(0), "/other.js:1:1"), "/"));
+        assertEquals(
+                base,
+                ErrorReporter.browserFingerprint("TypeError", List.of(BROWSER_FRAMES.get(0), "/other.js:1:1"), "/"));
         assertNotEquals(base, ErrorReporter.browserFingerprint("RangeError", BROWSER_FRAMES, "/"));
-        assertNotEquals(base, ErrorReporter.browserFingerprint("TypeError",
-                List.of("/assets/other.js:1:1"), "/"));
+        assertNotEquals(base, ErrorReporter.browserFingerprint("TypeError", List.of("/assets/other.js:1:1"), "/"));
         assertNotEquals(base, ErrorReporter.browserFingerprint("TypeError", BROWSER_FRAMES, "/shares"));
     }
 
@@ -388,7 +392,8 @@ class ErrorReporterTest {
 
     private ErrorReporter reporterWithInterceptor(ClientHttpRequestInterceptor interceptor) {
         RestClient configured = new ErrorReportClientConfig().errorReportRestClient(RestClient.builder(), properties);
-        return new ErrorReporter(configured.mutate().requestInterceptor(interceptor).build(), properties, clock);
+        return new ErrorReporter(
+                configured.mutate().requestInterceptor(interceptor).build(), properties, clock);
     }
 
     private static ClientHttpResponse fakeResponse(HttpRequest request) {

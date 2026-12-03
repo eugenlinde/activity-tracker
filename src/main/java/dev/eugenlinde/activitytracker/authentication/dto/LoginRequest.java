@@ -8,8 +8,7 @@ import jakarta.validation.constraints.Size;
 
 public record LoginRequest(
         @Email @NotNull @NotBlank String email,
-        @Size(min = 8) @NotNull String password
-) {
+        @Size(min = 8) @NotNull String password) {
     public LoginRequest {
         email = EmailAddress.normalize(email);
     }

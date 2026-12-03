@@ -14,7 +14,6 @@ public class ErrorReportProperties {
     private int maxPerHour = 5;
 
     public boolean isEnabled() {
-        return githubToken != null && !githubToken.isBlank()
-                && githubRepo != null && !githubRepo.isBlank();
+        return githubToken != null && !githubToken.isBlank() && githubRepo != null && !githubRepo.isBlank();
     }
 }

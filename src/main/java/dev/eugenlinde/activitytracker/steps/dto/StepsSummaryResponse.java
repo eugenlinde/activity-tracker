@@ -8,5 +8,4 @@ public record StepsSummaryResponse(
         int daysLogged,
         long totalSteps,
         long averagePerLoggedDay,
-        StepsResponse bestDay
-) {}
+        StepsResponse bestDay) {}

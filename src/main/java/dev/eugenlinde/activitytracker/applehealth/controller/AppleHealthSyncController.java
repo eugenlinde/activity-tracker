@@ -21,8 +21,7 @@ public class AppleHealthSyncController {
     @PostMapping
     public ResponseEntity<AppleHealthSyncResponse> sync(
             @RequestHeader(value = "Authorization", required = false) String authorization,
-            @RequestBody(required = false) String body
-    ) {
+            @RequestBody(required = false) String body) {
         return ResponseEntity.ok(syncService.sync(authorization, body));
     }
 }

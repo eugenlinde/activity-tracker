@@ -1,28 +1,5 @@
 package dev.eugenlinde.activitytracker.applehealth.service;
 
-import dev.eugenlinde.activitytracker.applehealth.AppleHealthConnectionRepository;
-import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthStatusResponse;
-import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthTokenResponse;
-import dev.eugenlinde.activitytracker.applehealth.dto.SyncCounts;
-import dev.eugenlinde.activitytracker.applehealth.model.AppleHealthConnection;
-import dev.eugenlinde.activitytracker.common.exception.InvalidSyncTokenException;
-import dev.eugenlinde.activitytracker.common.exception.SyncTokenNotFoundException;
-import dev.eugenlinde.activitytracker.user.UserRepository;
-import dev.eugenlinde.activitytracker.user.model.User;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.util.HexFormat;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -34,6 +11,28 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.applehealth.AppleHealthConnectionRepository;
+import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthStatusResponse;
+import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthTokenResponse;
+import dev.eugenlinde.activitytracker.applehealth.dto.SyncCounts;
+import dev.eugenlinde.activitytracker.applehealth.model.AppleHealthConnection;
+import dev.eugenlinde.activitytracker.common.exception.InvalidSyncTokenException;
+import dev.eugenlinde.activitytracker.common.exception.SyncTokenNotFoundException;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.HexFormat;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class AppleHealthTokenServiceTest {
     private static final Long USER_ID = 7L;
@@ -50,20 +49,22 @@ class AppleHealthTokenServiceTest {
         ReflectionTestUtils.setField(user, "id", USER_ID);
         when(userRepository.getReferenceById(USER_ID)).thenReturn(user);
         when(connectionRepository.findByUserId(USER_ID)).thenAnswer(call -> Optional.ofNullable(stored));
-        when(connectionRepository.findByTokenHash(anyString())).thenAnswer(call ->
-                stored != null && stored.getTokenHash().equals(call.getArgument(0))
+        when(connectionRepository.findByTokenHash(anyString()))
+                .thenAnswer(call -> stored != null && stored.getTokenHash().equals(call.getArgument(0))
                         ? Optional.of(stored)
                         : Optional.empty());
-        when(connectionRepository.saveAndFlush(any(AppleHealthConnection.class))).thenAnswer(call -> {
-            stored = call.getArgument(0);
-            return stored;
-        });
-        tokenService = new AppleHealthTokenService(
-                connectionRepository, userRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+        when(connectionRepository.saveAndFlush(any(AppleHealthConnection.class)))
+                .thenAnswer(call -> {
+                    stored = call.getArgument(0);
+                    return stored;
+                });
+        tokenService =
+                new AppleHealthTokenService(connectionRepository, userRepository, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private static String sha256(String text) throws Exception {
-        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
+        return HexFormat.of()
+                .formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test

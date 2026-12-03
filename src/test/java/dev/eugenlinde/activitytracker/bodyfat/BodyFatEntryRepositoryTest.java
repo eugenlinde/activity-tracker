@@ -1,9 +1,17 @@
 package dev.eugenlinde.activitytracker.bodyfat;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.bodyfat.model.BodyFatEntry;
 import dev.eugenlinde.activitytracker.common.EntrySource;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,21 +21,13 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class BodyFatEntryRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private BodyFatEntryRepository bodyFatEntryRepository;
 
@@ -59,7 +59,9 @@ class BodyFatEntryRepositoryTest {
     void findByUserIdAndEntryDate_whenEntryBelongsToAnotherUser_returnsEmpty() {
         persistEntry(stranger, "2026-11-05", "25.0");
 
-        assertTrue(bodyFatEntryRepository.findByUserIdAndEntryDate(owner.getId(), LocalDate.parse("2026-11-05")).isEmpty());
+        assertTrue(bodyFatEntryRepository
+                .findByUserIdAndEntryDate(owner.getId(), LocalDate.parse("2026-11-05"))
+                .isEmpty());
     }
 
     @Test
@@ -103,7 +105,9 @@ class BodyFatEntryRepositoryTest {
         persistEntry(owner, "2026-11-05", "17.9");
         persistEntry(stranger, "2026-11-05", "25.0");
 
-        assertTrue(bodyFatEntryRepository.findByUserIdAndEntryDate(stranger.getId(), LocalDate.parse("2026-11-05")).isPresent());
+        assertTrue(bodyFatEntryRepository
+                .findByUserIdAndEntryDate(stranger.getId(), LocalDate.parse("2026-11-05"))
+                .isPresent());
     }
 
     private User persistUser(String email) {

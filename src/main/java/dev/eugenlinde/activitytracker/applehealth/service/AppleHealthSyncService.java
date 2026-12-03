@@ -6,13 +6,6 @@ import dev.eugenlinde.activitytracker.bodyfat.service.BodyFatService;
 import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
 import dev.eugenlinde.activitytracker.common.exception.InvalidSyncBodyException;
 import dev.eugenlinde.activitytracker.weight.service.WeightService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -20,6 +13,12 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Service
@@ -40,8 +39,7 @@ public class AppleHealthSyncService {
             BodyFatService bodyFatService,
             EntryDatePolicy entryDatePolicy,
             ObjectMapper objectMapper,
-            Clock clock
-    ) {
+            Clock clock) {
         this.tokenService = tokenService;
         this.weightService = weightService;
         this.bodyFatService = bodyFatService;
@@ -59,10 +57,10 @@ public class AppleHealthSyncService {
             throw InvalidSyncBodyException.tooManyEntries();
         }
         LocalDate latestAllowed = entryDatePolicy.latestAllowedDate();
-        SyncCounts weightCounts = apply(
-                userId, weights, SyncSamples.WEIGHT, latestAllowed, weightService::saveFromAppleHealth);
-        SyncCounts bodyFatCounts = apply(
-                userId, bodyFat, SyncSamples.BODY_FAT, latestAllowed, bodyFatService::saveFromAppleHealth);
+        SyncCounts weightCounts =
+                apply(userId, weights, SyncSamples.WEIGHT, latestAllowed, weightService::saveFromAppleHealth);
+        SyncCounts bodyFatCounts =
+                apply(userId, bodyFat, SyncSamples.BODY_FAT, latestAllowed, bodyFatService::saveFromAppleHealth);
         tokenService.recordSync(userId, Instant.now(clock), weightCounts, bodyFatCounts);
         log.info("Apple Health sync for user {}: weights {}, body fat {}", userId, weightCounts, bodyFatCounts);
         return new AppleHealthSyncResponse(weightCounts, bodyFatCounts);
@@ -96,12 +94,7 @@ public class AppleHealthSyncService {
     }
 
     private SyncCounts apply(
-            Long userId,
-            JsonNode entries,
-            UnaryOperator<BigDecimal> normalise,
-            LocalDate latestAllowed,
-            Saver saver
-    ) {
+            Long userId, JsonNode entries, UnaryOperator<BigDecimal> normalise, LocalDate latestAllowed, Saver saver) {
         int skipped = 0;
         Map<LocalDate, SyncSamples.Sample> latestPerDay = new TreeMap<>();
         for (int index = 0; index < entries.size(); index++) {

@@ -1,10 +1,9 @@
 package dev.eugenlinde.activitytracker.common;
 
 import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
-import org.springframework.stereotype.Component;
-
 import java.time.Clock;
 import java.time.LocalDate;
+import org.springframework.stereotype.Component;
 
 @Component
 public class EntryDatePolicy {

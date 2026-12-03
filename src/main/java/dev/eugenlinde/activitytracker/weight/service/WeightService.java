@@ -7,13 +7,12 @@ import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
 import dev.eugenlinde.activitytracker.weight.dto.WeightResponse;
 import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -27,8 +26,7 @@ public class WeightService {
     public WeightService(
             WeightEntryRepository weightEntryRepository,
             UserRepository userRepository,
-            EntryDatePolicy entryDatePolicy
-    ) {
+            EntryDatePolicy entryDatePolicy) {
         this.weightEntryRepository = weightEntryRepository;
         this.userRepository = userRepository;
         this.entryDatePolicy = entryDatePolicy;
@@ -55,9 +53,8 @@ public class WeightService {
 
     public WeightResponse upsert(Long userId, LocalDate date, BigDecimal weightKg) {
         entryDatePolicy.requireNotInFuture(date);
-        WeightEntry entry = weightEntryRepository
-                .findByUserIdAndEntryDate(userId, date)
-                .orElseGet(() -> newEntry(userId, date));
+        WeightEntry entry =
+                weightEntryRepository.findByUserIdAndEntryDate(userId, date).orElseGet(() -> newEntry(userId, date));
         entry.setWeightKg(weightKg);
         entry.setSource(EntrySource.MANUAL);
         return WeightResponse.from(weightEntryRepository.saveAndFlush(entry));
@@ -67,7 +64,8 @@ public class WeightService {
         Optional<WeightEntry> existing = weightEntryRepository.findByUserIdAndEntryDate(userId, date);
         if (existing.isPresent()) {
             WeightEntry entry = existing.get();
-            if (entry.getSource() != EntrySource.APPLE_HEALTH || entry.getWeightKg().compareTo(weightKg) == 0) {
+            if (entry.getSource() != EntrySource.APPLE_HEALTH
+                    || entry.getWeightKg().compareTo(weightKg) == 0) {
                 return false;
             }
             entry.setWeightKg(weightKg);

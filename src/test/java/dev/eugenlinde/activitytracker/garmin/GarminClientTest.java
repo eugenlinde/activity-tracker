@@ -1,20 +1,5 @@
 package dev.eugenlinde.activitytracker.garmin;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestClient;
-import tools.jackson.databind.json.JsonMapper;
-
-import java.net.SocketTimeoutException;
-import java.time.LocalDate;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -25,6 +10,20 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+import java.net.SocketTimeoutException;
+import java.time.LocalDate;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 class GarminClientTest {
     private static final String API_KEY = "the-secret-api-key";
@@ -74,8 +73,9 @@ class GarminClientTest {
 
     @Test
     void fetchAccessToken_readsAccessTokenFromAJsonBody() {
-        server.expect(requestTo(TOKEN_URL)).andRespond(withSuccess(
-                "{\"access_token\":\"" + TOKEN + "\",\"expires_in\":3600}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(TOKEN_URL))
+                .andRespond(withSuccess(
+                        "{\"access_token\":\"" + TOKEN + "\",\"expires_in\":3600}", MediaType.APPLICATION_JSON));
 
         assertEquals(TOKEN, client.fetchAccessToken(API_KEY));
     }
@@ -96,8 +96,10 @@ class GarminClientTest {
 
     @Test
     void fetchAccessToken_on401_throwsWithStatusOnly() {
-        server.expect(requestTo(TOKEN_URL)).andRespond(withStatus(HttpStatus.UNAUTHORIZED)
-                .contentType(MediaType.APPLICATION_JSON).body(LEAKY_BODY));
+        server.expect(requestTo(TOKEN_URL))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(LEAKY_BODY));
 
         GarminException exception = assertThrows(GarminException.class, () -> client.fetchAccessToken(API_KEY));
 
@@ -118,9 +120,10 @@ class GarminClientTest {
 
     @Test
     void fetchDailySteps_ignoresOtherFields() {
-        server.expect(requestTo(DAILY_URL)).andRespond(withSuccess(
-                "{\"calendarDate\":\"2026-11-28\",\"totalKilocalories\":2100.5,\"totalSteps\":42,\"x\":[1,2]}",
-                MediaType.APPLICATION_JSON));
+        server.expect(requestTo(DAILY_URL))
+                .andRespond(withSuccess(
+                        "{\"calendarDate\":\"2026-11-28\",\"totalKilocalories\":2100.5,\"totalSteps\":42,\"x\":[1,2]}",
+                        MediaType.APPLICATION_JSON));
 
         assertEquals(Optional.of(42), client.fetchDailySteps(TOKEN, DATE));
     }
@@ -155,7 +158,8 @@ class GarminClientTest {
 
     @Test
     void fetchDailySteps_withNullTotalSteps_isEmpty() {
-        server.expect(requestTo(DAILY_URL)).andRespond(withSuccess("{\"totalSteps\":null}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(DAILY_URL))
+                .andRespond(withSuccess("{\"totalSteps\":null}", MediaType.APPLICATION_JSON));
 
         assertEquals(Optional.empty(), client.fetchDailySteps(TOKEN, DATE));
     }
@@ -171,8 +175,10 @@ class GarminClientTest {
 
     @Test
     void fetchDailySteps_on401_throwsWithoutKeyTokenOrBody() {
-        server.expect(requestTo(DAILY_URL)).andRespond(withStatus(HttpStatus.UNAUTHORIZED)
-                .contentType(MediaType.APPLICATION_JSON).body(LEAKY_BODY));
+        server.expect(requestTo(DAILY_URL))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(LEAKY_BODY));
 
         GarminException exception = assertThrows(GarminException.class, () -> client.fetchDailySteps(TOKEN, DATE));
 
@@ -182,8 +188,10 @@ class GarminClientTest {
 
     @Test
     void fetchDailySteps_on500_throwsWithoutKeyTokenOrBody() {
-        server.expect(requestTo(DAILY_URL)).andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-                .contentType(MediaType.APPLICATION_JSON).body(LEAKY_BODY));
+        server.expect(requestTo(DAILY_URL))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(LEAKY_BODY));
 
         GarminException exception = assertThrows(GarminException.class, () -> client.fetchDailySteps(TOKEN, DATE));
 
@@ -193,7 +201,8 @@ class GarminClientTest {
 
     @Test
     void fetchDailySteps_onTimeout_throwsWithoutKeyTokenOrBody() {
-        server.expect(requestTo(DAILY_URL)).andRespond(withException(new SocketTimeoutException("Read timed out " + TOKEN)));
+        server.expect(requestTo(DAILY_URL))
+                .andRespond(withException(new SocketTimeoutException("Read timed out " + TOKEN)));
 
         GarminException exception = assertThrows(GarminException.class, () -> client.fetchDailySteps(TOKEN, DATE));
 

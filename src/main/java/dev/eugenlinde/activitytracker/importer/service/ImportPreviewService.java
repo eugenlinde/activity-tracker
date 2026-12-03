@@ -35,8 +35,6 @@ import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
 import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -50,6 +48,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ImportPreviewService {
@@ -77,8 +76,7 @@ public class ImportPreviewService {
             PreviewLimiter previewLimiter,
             EntryDatePolicy entryDatePolicy,
             ImportProperties importProperties,
-            Validator validator
-    ) {
+            Validator validator) {
         this.importMappingService = importMappingService;
         this.activityRepository = activityRepository;
         this.weightEntryRepository = weightEntryRepository;
@@ -91,7 +89,8 @@ public class ImportPreviewService {
 
     public ImportPreviewResponse preview(Long userId, String filename, byte[] bytes, Integer year) {
         if (year != null && (year < EARLIEST_YEAR || year > LATEST_YEAR)) {
-            throw new EmptyImportFileException("The year must be between " + EARLIEST_YEAR + " and " + LATEST_YEAR + ".");
+            throw new EmptyImportFileException(
+                    "The year must be between " + EARLIEST_YEAR + " and " + LATEST_YEAR + ".");
         }
         if (filename == null || !filename.toLowerCase(Locale.ROOT).endsWith(CSV_EXTENSION)) {
             throw new UnsupportedMediaTypeException("Only .csv files can be imported. Save the sheet as CSV first.");
@@ -145,11 +144,12 @@ public class ImportPreviewService {
         }
         GridRows grid = GridReader.read(rows, layout);
         if (grid.drafts().size() > MAX_WORKOUTS) {
-            throw new ImportTooLargeException("This file holds more than " + MAX_WORKOUTS
-                    + " workouts. Split it into smaller files.");
+            throw new ImportTooLargeException(
+                    "This file holds more than " + MAX_WORKOUTS + " workouts. Split it into smaller files.");
         }
         Map<String, Long> remaining = new HashMap<>();
-        activityRepository.countImportFingerprints(userId)
+        activityRepository
+                .countImportFingerprints(userId)
                 .forEach(count -> remaining.put(count.getFingerprint(), count.getTotal()));
 
         List<WorkoutPreview> workouts = new ArrayList<>();
@@ -157,8 +157,8 @@ public class ImportPreviewService {
             Session session = WorkoutDraftMapper.toSession(draft);
             Set<ConstraintViolation<Session>> violations = validator.validate(session);
             if (!violations.isEmpty()) {
-                throw new ImportTooLargeException("\"" + draft.label()
-                        + "\" has more exercises than the app can store in one workout.");
+                throw new ImportTooLargeException(
+                        "\"" + draft.label() + "\" has more exercises than the app can store in one workout.");
             }
             String fingerprint = ImportFingerprint.of(session);
             long left = remaining.getOrDefault(fingerprint, 0L);
@@ -172,7 +172,15 @@ public class ImportPreviewService {
                 .map(entry -> new SkippedEntryPreview(entry.row(), entry.workout(), entry.exercise()))
                 .toList();
         return new ImportPreviewResponse(
-                FileAnalysis.Kind.WORKOUT_GRID.name(), workouts, List.of(), List.of(), 0, 0, skipped.size(), skipped, null);
+                FileAnalysis.Kind.WORKOUT_GRID.name(),
+                workouts,
+                List.of(),
+                List.of(),
+                0,
+                0,
+                skipped.size(),
+                skipped,
+                null);
     }
 
     private static ImportPreviewResponse nothingToImport() {
@@ -181,8 +189,7 @@ public class ImportPreviewService {
     }
 
     private ImportPreviewResponse dayGridPreview(
-            Long userId, String filename, List<List<String>> rows, DayGridMapping mapping, Integer year
-    ) {
+            Long userId, String filename, List<List<String>> rows, DayGridMapping mapping, Integer year) {
         DayGridRows grid = DayGridReader.read(rows, mapping, year, yearInName(filename), entryDatePolicy.today());
         return tablePreview(userId, grid.table(), grid.assumedYear());
     }
@@ -200,26 +207,42 @@ public class ImportPreviewService {
         LocalDate latest = entryDatePolicy.latestAllowedDate();
         int unreadable = table.unreadable();
 
-        List<WeightRow> weightRows = table.weights().stream().filter(row -> !row.date().isAfter(latest)).toList();
-        List<StepsRow> stepsRows = table.steps().stream().filter(row -> !row.date().isAfter(latest)).toList();
+        List<WeightRow> weightRows = table.weights().stream()
+                .filter(row -> !row.date().isAfter(latest))
+                .toList();
+        List<StepsRow> stepsRows = table.steps().stream()
+                .filter(row -> !row.date().isAfter(latest))
+                .toList();
         unreadable += table.weights().size() - weightRows.size();
         unreadable += table.steps().size() - stepsRows.size();
 
         Map<LocalDate, BigDecimal> storedWeights = new HashMap<>();
         if (!weightRows.isEmpty()) {
-            LocalDate from = weightRows.stream().map(WeightRow::date).min(LocalDate::compareTo).orElseThrow();
-            LocalDate to = weightRows.stream().map(WeightRow::date).max(LocalDate::compareTo).orElseThrow();
-            for (WeightEntry entry : weightEntryRepository
-                    .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to)) {
+            LocalDate from = weightRows.stream()
+                    .map(WeightRow::date)
+                    .min(LocalDate::compareTo)
+                    .orElseThrow();
+            LocalDate to = weightRows.stream()
+                    .map(WeightRow::date)
+                    .max(LocalDate::compareTo)
+                    .orElseThrow();
+            for (WeightEntry entry :
+                    weightEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to)) {
                 storedWeights.put(entry.getEntryDate(), entry.getWeightKg());
             }
         }
         Map<LocalDate, Integer> storedSteps = new HashMap<>();
         if (!stepsRows.isEmpty()) {
-            LocalDate from = stepsRows.stream().map(StepsRow::date).min(LocalDate::compareTo).orElseThrow();
-            LocalDate to = stepsRows.stream().map(StepsRow::date).max(LocalDate::compareTo).orElseThrow();
-            for (StepEntry entry : stepEntryRepository
-                    .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to)) {
+            LocalDate from = stepsRows.stream()
+                    .map(StepsRow::date)
+                    .min(LocalDate::compareTo)
+                    .orElseThrow();
+            LocalDate to = stepsRows.stream()
+                    .map(StepsRow::date)
+                    .max(LocalDate::compareTo)
+                    .orElseThrow();
+            for (StepEntry entry :
+                    stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to)) {
                 storedSteps.put(entry.getEntryDate(), entry.getSteps());
             }
         }
@@ -245,7 +268,14 @@ public class ImportPreviewService {
             }
         }
         return new ImportPreviewResponse(
-                FileAnalysis.Kind.TABLE.name(), List.of(), weights, steps, unchangedWeights, unchangedSteps, unreadable,
-                List.of(), assumedYear);
+                FileAnalysis.Kind.TABLE.name(),
+                List.of(),
+                weights,
+                steps,
+                unchangedWeights,
+                unchangedSteps,
+                unreadable,
+                List.of(),
+                assumedYear);
     }
 }

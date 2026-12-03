@@ -1,5 +1,13 @@
 package dev.eugenlinde.activitytracker.applehealth.controller;
 
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthSyncResponse;
 import dev.eugenlinde.activitytracker.applehealth.dto.SyncCounts;
@@ -18,14 +26,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @WebMvcTest(AppleHealthSyncController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -35,19 +35,23 @@ class AppleHealthSyncControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private AppleHealthSyncService syncService;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
 
     @Test
     void sync_reachesTheServiceWithoutALoginToken_andReturnsTheCounts() throws Exception {
-        when(syncService.sync(HEADER, BODY)).thenReturn(
-                new AppleHealthSyncResponse(new SyncCounts(2, 1, 0), new SyncCounts(2, 0, 1)));
+        when(syncService.sync(HEADER, BODY))
+                .thenReturn(new AppleHealthSyncResponse(new SyncCounts(2, 1, 0), new SyncCounts(2, 0, 1)));
 
         mockMvc.perform(post("/api/apple-health/sync")
                         .header("Authorization", HEADER)

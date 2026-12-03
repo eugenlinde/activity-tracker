@@ -3,7 +3,6 @@ package dev.eugenlinde.activitytracker.importer.csv;
 import dev.eugenlinde.activitytracker.importer.WorkoutDraft;
 import dev.eugenlinde.activitytracker.importer.WorkoutDraft.DraftExercise;
 import dev.eugenlinde.activitytracker.importer.llm.GridLayout;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,10 +18,10 @@ public final class GridReader {
     private static final double MAX_WEIGHT = 1000;
     private static final Pattern REPS = Pattern.compile("\\d{1,4}(?:\\s*[,;/]\\s*\\d{1,4}|\\s+\\d{1,4})*");
     private static final Pattern NUMBER = Pattern.compile("\\d+");
-    private static final Pattern WEIGHT = Pattern.compile("(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(?:kg)?", Pattern.CASE_INSENSITIVE);
+    private static final Pattern WEIGHT =
+            Pattern.compile("(\\d{1,4}(?:[.,]\\d{1,3})?)\\s*(?:kg)?", Pattern.CASE_INSENSITIVE);
 
-    private GridReader() {
-    }
+    private GridReader() {}
 
     public static GridRows read(List<List<String>> rows, GridLayout layout) {
         List<WorkoutDraft> drafts = new ArrayList<>();
@@ -57,8 +56,7 @@ public final class GridReader {
                             cell(row, week.repsInReserveColumn()),
                             reps.get(),
                             cell(row, week.commentColumn()),
-                            webAddress(cell(row, layout.videoColumn()))
-                    ));
+                            webAddress(cell(row, layout.videoColumn()))));
                 }
                 if (!exercises.isEmpty()) {
                     drafts.add(new WorkoutDraft(label, exercises));
@@ -72,7 +70,8 @@ public final class GridReader {
         if (column == null || column < 0 || column >= row.size()) {
             return null;
         }
-        String value = row.get(column).replace('\u00a0', ' ').replace('\u202f', ' ').strip();
+        String value =
+                row.get(column).replace('\u00a0', ' ').replace('\u202f', ' ').strip();
         return value.isEmpty() ? null : value;
     }
 

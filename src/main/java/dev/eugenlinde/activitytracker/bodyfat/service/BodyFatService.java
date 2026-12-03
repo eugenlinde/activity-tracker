@@ -7,13 +7,12 @@ import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
 import dev.eugenlinde.activitytracker.common.EntrySource;
 import dev.eugenlinde.activitytracker.common.exception.BodyFatEntryNotFoundException;
 import dev.eugenlinde.activitytracker.user.UserRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -27,8 +26,7 @@ public class BodyFatService {
     public BodyFatService(
             BodyFatEntryRepository bodyFatEntryRepository,
             UserRepository userRepository,
-            EntryDatePolicy entryDatePolicy
-    ) {
+            EntryDatePolicy entryDatePolicy) {
         this.bodyFatEntryRepository = bodyFatEntryRepository;
         this.userRepository = userRepository;
         this.entryDatePolicy = entryDatePolicy;
@@ -55,9 +53,8 @@ public class BodyFatService {
 
     public BodyFatResponse upsert(Long userId, LocalDate date, BigDecimal bodyFatPercent) {
         entryDatePolicy.requireNotInFuture(date);
-        BodyFatEntry entry = bodyFatEntryRepository
-                .findByUserIdAndEntryDate(userId, date)
-                .orElseGet(() -> newEntry(userId, date));
+        BodyFatEntry entry =
+                bodyFatEntryRepository.findByUserIdAndEntryDate(userId, date).orElseGet(() -> newEntry(userId, date));
         entry.setBodyFatPercent(bodyFatPercent);
         entry.setSource(EntrySource.MANUAL);
         return BodyFatResponse.from(bodyFatEntryRepository.saveAndFlush(entry));

@@ -22,14 +22,13 @@ import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
 import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
 import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.security.SecureRandom;
-import java.util.Base64;
-import java.util.List;
 
 @Slf4j
 @Service
@@ -65,8 +64,7 @@ public class DemoDataService {
             MediaService mediaService,
             DemoDataGenerator demoDataGenerator,
             EntryDatePolicy entryDatePolicy,
-            PasswordEncoder passwordEncoder
-    ) {
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.activityRepository = activityRepository;
         this.weightEntryRepository = weightEntryRepository;
@@ -86,7 +84,8 @@ public class DemoDataService {
     public void reset() {
         User existing = userRepository.findByEmail(DEMO_EMAIL).orElse(null);
         if (existing != null && existing.getRole() != Role.DEMO) {
-            log.error("A user with the demo email exists without the role DEMO; the demo account is not created or reset");
+            log.error(
+                    "A user with the demo email exists without the role DEMO; the demo account is not created or reset");
             return;
         }
 
@@ -121,51 +120,61 @@ public class DemoDataService {
     }
 
     private void insert(User user, DemoData data) {
-        weightEntryRepository.saveAll(data.weights().stream().map(point -> {
-            WeightEntry entry = new WeightEntry();
-            entry.setUser(user);
-            entry.setEntryDate(point.date());
-            entry.setWeightKg(point.weightKg());
-            entry.setSource(EntrySource.MANUAL);
-            return entry;
-        }).toList());
+        weightEntryRepository.saveAll(data.weights().stream()
+                .map(point -> {
+                    WeightEntry entry = new WeightEntry();
+                    entry.setUser(user);
+                    entry.setEntryDate(point.date());
+                    entry.setWeightKg(point.weightKg());
+                    entry.setSource(EntrySource.MANUAL);
+                    return entry;
+                })
+                .toList());
 
-        bodyFatEntryRepository.saveAll(data.bodyFats().stream().map(point -> {
-            BodyFatEntry entry = new BodyFatEntry();
-            entry.setUser(user);
-            entry.setEntryDate(point.date());
-            entry.setBodyFatPercent(point.bodyFatPercent());
-            entry.setSource(EntrySource.MANUAL);
-            return entry;
-        }).toList());
+        bodyFatEntryRepository.saveAll(data.bodyFats().stream()
+                .map(point -> {
+                    BodyFatEntry entry = new BodyFatEntry();
+                    entry.setUser(user);
+                    entry.setEntryDate(point.date());
+                    entry.setBodyFatPercent(point.bodyFatPercent());
+                    entry.setSource(EntrySource.MANUAL);
+                    return entry;
+                })
+                .toList());
 
-        stepEntryRepository.saveAll(data.steps().stream().map(point -> {
-            StepEntry entry = new StepEntry();
-            entry.setUser(user);
-            entry.setEntryDate(point.date());
-            entry.setSteps(point.steps());
-            entry.setSource(StepSource.MANUAL);
-            return entry;
-        }).toList());
+        stepEntryRepository.saveAll(data.steps().stream()
+                .map(point -> {
+                    StepEntry entry = new StepEntry();
+                    entry.setUser(user);
+                    entry.setEntryDate(point.date());
+                    entry.setSteps(point.steps());
+                    entry.setSource(StepSource.MANUAL);
+                    return entry;
+                })
+                .toList());
 
-        dietEntryRepository.saveAll(data.diets().stream().map(point -> {
-            DietEntry entry = new DietEntry();
-            entry.setUser(user);
-            entry.setEntryDate(point.date());
-            entry.setStatus(point.status());
-            entry.setComment(point.comment());
-            return entry;
-        }).toList());
+        dietEntryRepository.saveAll(data.diets().stream()
+                .map(point -> {
+                    DietEntry entry = new DietEntry();
+                    entry.setUser(user);
+                    entry.setEntryDate(point.date());
+                    entry.setStatus(point.status());
+                    entry.setComment(point.comment());
+                    return entry;
+                })
+                .toList());
 
-        List<Activity> activities = data.activities().stream().map(point -> {
-            Activity activity = new Activity();
-            activity.setUser(user);
-            activity.setActivityType(point.activityType());
-            activity.setStartedAt(point.startedAt());
-            activity.setDuration(point.duration());
-            activity.setDetails(point.details());
-            return activity;
-        }).toList();
+        List<Activity> activities = data.activities().stream()
+                .map(point -> {
+                    Activity activity = new Activity();
+                    activity.setUser(user);
+                    activity.setActivityType(point.activityType());
+                    activity.setStartedAt(point.startedAt());
+                    activity.setDuration(point.duration());
+                    activity.setDetails(point.details());
+                    return activity;
+                })
+                .toList();
         activityRepository.saveAll(activities);
     }
 

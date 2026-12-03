@@ -1,5 +1,7 @@
 package dev.eugenlinde.activitytracker.repository;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.model.Activity;
@@ -7,6 +9,9 @@ import dev.eugenlinde.activitytracker.activity.model.ActivityType;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
 import dev.eugenlinde.activitytracker.share.model.Share;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,20 +20,16 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class RepositoryScopingTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private ActivityRepository activityRepository;
+
     @Autowired
     private ShareRepository shareRepository;
 
@@ -51,17 +52,23 @@ class RepositoryScopingTest {
     void findAllByUserId_returnsOnlyThatUsersActivities() {
         List<Activity> activities = activityRepository.findAllByUserId(owner.getId());
 
-        assertEquals(List.of(ownerActivity.getId()), activities.stream().map(Activity::getId).toList());
+        assertEquals(
+                List.of(ownerActivity.getId()),
+                activities.stream().map(Activity::getId).toList());
     }
 
     @Test
     void findByIdAndUserId_whenActivityBelongsToAnotherUser_returnsEmpty() {
-        assertTrue(activityRepository.findByIdAndUserId(strangerActivity.getId(), owner.getId()).isEmpty());
+        assertTrue(activityRepository
+                .findByIdAndUserId(strangerActivity.getId(), owner.getId())
+                .isEmpty());
     }
 
     @Test
     void findByIdAndUserId_whenActivityBelongsToUser_returnsIt() {
-        assertTrue(activityRepository.findByIdAndUserId(ownerActivity.getId(), owner.getId()).isPresent());
+        assertTrue(activityRepository
+                .findByIdAndUserId(ownerActivity.getId(), owner.getId())
+                .isPresent());
     }
 
     @Test

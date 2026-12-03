@@ -18,8 +18,7 @@ public final class CsvText {
     private static final char DEFAULT_DELIMITER = ',';
     private static final int DELIMITER_SAMPLE_LINES = 20;
 
-    private CsvText() {
-    }
+    private CsvText() {}
 
     public static List<List<String>> read(byte[] bytes) {
         return parse(decode(bytes));

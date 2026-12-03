@@ -1,7 +1,5 @@
 package dev.eugenlinde.activitytracker.applehealth.service;
 
-import tools.jackson.databind.JsonNode;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -11,6 +9,7 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
+import tools.jackson.databind.JsonNode;
 
 final class SyncSamples {
     private static final Pattern PLAIN_DECIMAL = Pattern.compile("[+-]?\\d+(?:[.,]\\d+)?");
@@ -23,15 +22,11 @@ final class SyncSamples {
 
     static final UnaryOperator<BigDecimal> WEIGHT = value -> inRange(round(value), WEIGHT_MIN, WEIGHT_MAX);
     static final UnaryOperator<BigDecimal> BODY_FAT = value -> inRange(
-            round(value.compareTo(BigDecimal.ONE) < 0 ? value.multiply(HUNDRED) : value),
-            BODY_FAT_MIN,
-            BODY_FAT_MAX);
+            round(value.compareTo(BigDecimal.ONE) < 0 ? value.multiply(HUNDRED) : value), BODY_FAT_MIN, BODY_FAT_MAX);
 
-    record Sample(LocalDate day, LocalTime time, BigDecimal value) {
-    }
+    record Sample(LocalDate day, LocalTime time, BigDecimal value) {}
 
-    private SyncSamples() {
-    }
+    private SyncSamples() {}
 
     static Sample read(JsonNode entry, UnaryOperator<BigDecimal> normalise) {
         if (entry == null || !entry.isObject()) {

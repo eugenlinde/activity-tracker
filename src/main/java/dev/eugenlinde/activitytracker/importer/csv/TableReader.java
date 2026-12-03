@@ -1,7 +1,6 @@
 package dev.eugenlinde.activitytracker.importer.csv;
 
 import dev.eugenlinde.activitytracker.importer.llm.TableMapping;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -23,8 +22,7 @@ public final class TableReader {
     private static final Pattern GROUPED_THOUSANDS = Pattern.compile("\\d{1,3}(?:[ ,.\\u00a0\\u202f]\\d{3})+");
     private static final Pattern DECIMAL = Pattern.compile("\\d+(?:\\.\\d+)?");
 
-    private TableReader() {
-    }
+    private TableReader() {}
 
     public static TableRows read(List<List<String>> rows, TableMapping mapping) {
         Map<LocalDate, BigDecimal> weights = new LinkedHashMap<>();
@@ -72,10 +70,13 @@ public final class TableReader {
         }
 
         return new TableRows(
-                weights.entrySet().stream().map(e -> new WeightRow(e.getKey(), e.getValue())).toList(),
-                steps.entrySet().stream().map(e -> new StepsRow(e.getKey(), e.getValue())).toList(),
-                unreadable
-        );
+                weights.entrySet().stream()
+                        .map(e -> new WeightRow(e.getKey(), e.getValue()))
+                        .toList(),
+                steps.entrySet().stream()
+                        .map(e -> new StepsRow(e.getKey(), e.getValue()))
+                        .toList(),
+                unreadable);
     }
 
     private static DateOrder dateOrder(List<List<String>> dataRows, TableMapping mapping) {
@@ -87,9 +88,11 @@ public final class TableReader {
                     .map(row -> DateReader.read(cell(row, mapping.dateColumn()), order))
                     .flatMap(Optional::stream)
                     .toList();
-            long span = dates.isEmpty() ? Long.MAX_VALUE : ChronoUnit.DAYS.between(
-                    dates.stream().min(LocalDate::compareTo).orElseThrow(),
-                    dates.stream().max(LocalDate::compareTo).orElseThrow());
+            long span = dates.isEmpty()
+                    ? Long.MAX_VALUE
+                    : ChronoUnit.DAYS.between(
+                            dates.stream().min(LocalDate::compareTo).orElseThrow(),
+                            dates.stream().max(LocalDate::compareTo).orElseThrow());
             if (dates.size() > bestCount || (dates.size() == bestCount && span < bestSpan)) {
                 best = order;
                 bestCount = dates.size();

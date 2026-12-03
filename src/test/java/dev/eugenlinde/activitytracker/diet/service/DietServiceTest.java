@@ -1,26 +1,5 @@
 package dev.eugenlinde.activitytracker.diet.service;
 
-import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
-import dev.eugenlinde.activitytracker.common.exception.DietEntryNotFoundException;
-import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
-import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
-import dev.eugenlinde.activitytracker.diet.DietEntryRepository;
-import dev.eugenlinde.activitytracker.diet.dto.DietResponse;
-import dev.eugenlinde.activitytracker.diet.model.DietEntry;
-import dev.eugenlinde.activitytracker.diet.model.DietStatus;
-import dev.eugenlinde.activitytracker.user.UserRepository;
-import dev.eugenlinde.activitytracker.user.model.User;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -31,6 +10,26 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.common.exception.DietEntryNotFoundException;
+import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
+import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
+import dev.eugenlinde.activitytracker.diet.DietEntryRepository;
+import dev.eugenlinde.activitytracker.diet.dto.DietResponse;
+import dev.eugenlinde.activitytracker.diet.model.DietEntry;
+import dev.eugenlinde.activitytracker.diet.model.DietStatus;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class DietServiceTest {
     private static final LocalDate TODAY = LocalDate.parse("2026-11-27");
@@ -129,7 +128,8 @@ class DietServiceTest {
 
     @Test
     void upsert_forTomorrow_isAccepted() {
-        when(dietEntryRepository.findByUserIdAndEntryDate(userId, TODAY.plusDays(1))).thenReturn(Optional.empty());
+        when(dietEntryRepository.findByUserIdAndEntryDate(userId, TODAY.plusDays(1)))
+                .thenReturn(Optional.empty());
 
         DietResponse response = dietService.upsert(userId, TODAY.plusDays(1), DietStatus.MORE, null);
 
@@ -182,8 +182,7 @@ class DietServiceTest {
         LocalDate from = LocalDate.parse("2026-01-01");
 
         InvalidDateRangeException exception = assertThrows(
-                InvalidDateRangeException.class,
-                () -> dietService.findAll(userId, from, from.plusDays(366)));
+                InvalidDateRangeException.class, () -> dietService.findAll(userId, from, from.plusDays(366)));
 
         assertEquals("A range covers at most 366 days", exception.getMessage());
     }

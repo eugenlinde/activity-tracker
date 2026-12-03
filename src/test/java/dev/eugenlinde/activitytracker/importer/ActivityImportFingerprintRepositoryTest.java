@@ -1,22 +1,21 @@
 package dev.eugenlinde.activitytracker.importer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.model.Activity;
 import dev.eugenlinde.activitytracker.activity.model.ActivityType;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Instant;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.time.Instant;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
@@ -25,6 +24,7 @@ class ActivityImportFingerprintRepositoryTest {
 
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private ActivityRepository activityRepository;
 
@@ -60,7 +60,8 @@ class ActivityImportFingerprintRepositoryTest {
         entityManager.clear();
 
         Map<String, Long> counts = activityRepository.countImportFingerprints(owner.getId()).stream()
-                .collect(Collectors.toMap(ActivityRepository.FingerprintCount::getFingerprint,
+                .collect(Collectors.toMap(
+                        ActivityRepository.FingerprintCount::getFingerprint,
                         ActivityRepository.FingerprintCount::getTotal));
 
         assertEquals(Map.of("aaa", 2L, "bbb", 1L), counts);

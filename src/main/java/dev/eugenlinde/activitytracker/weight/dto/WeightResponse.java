@@ -1,7 +1,6 @@
 package dev.eugenlinde.activitytracker.weight.dto;
 
 import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

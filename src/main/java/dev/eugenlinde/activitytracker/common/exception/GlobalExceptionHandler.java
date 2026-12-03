@@ -2,6 +2,10 @@ package dev.eugenlinde.activitytracker.common.exception;
 
 import dev.eugenlinde.activitytracker.errorreport.ErrorReporter;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -18,11 +22,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -193,16 +192,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ImportMappingException.class)
     public ResponseEntity<Object> importMappingException(ImportMappingException exception) {
         log.warn("Import mapping failed: {}", exception.getMessage());
-        return new ResponseEntity<>("Could not read this file. Trying again may help; if it keeps failing, the sheet is laid out in a way the import does not understand.", HttpStatus.BAD_GATEWAY);
+        return new ResponseEntity<>(
+                "Could not read this file. Trying again may help; if it keeps failing, the sheet is laid out in a way the import does not understand.",
+                HttpStatus.BAD_GATEWAY);
     }
 
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException exception,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request
-    ) {
+            MethodArgumentNotValidException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         BindingResult bindingResult = exception.getBindingResult();
         Map<String, List<String>> errors = new HashMap<>();
         bindingResult.getFieldErrors().forEach(fieldError -> {
@@ -214,5 +211,4 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
-
 }

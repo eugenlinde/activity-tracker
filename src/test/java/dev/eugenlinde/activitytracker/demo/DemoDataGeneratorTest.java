@@ -1,5 +1,10 @@
 package dev.eugenlinde.activitytracker.demo;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.activity.model.ActivityType;
 import dev.eugenlinde.activitytracker.activity.model.Exercise;
 import dev.eugenlinde.activitytracker.activity.model.WorkoutSet;
@@ -11,10 +16,6 @@ import dev.eugenlinde.activitytracker.demo.DemoData.WeightPoint;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -25,11 +26,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 class DemoDataGeneratorTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 2);
@@ -53,7 +52,9 @@ class DemoDataGeneratorTest {
     @Test
     void weightAndSteps_haveExactlyOneEntryPerDayOfTheWindow() {
         DemoData data = generator.generate(TODAY);
-        List<LocalDate> expected = IntStream.rangeClosed(0, 89).mapToObj(i -> TODAY.minusDays(89 - i)).toList();
+        List<LocalDate> expected = IntStream.rangeClosed(0, 89)
+                .mapToObj(i -> TODAY.minusDays(89 - i))
+                .toList();
 
         assertEquals(expected, data.weights().stream().map(WeightPoint::date).toList());
         assertEquals(expected, data.steps().stream().map(StepsPoint::date).toList());
@@ -102,7 +103,8 @@ class DemoDataGeneratorTest {
 
         assertEquals(TODAY.minusDays(89), bodyFats.getFirst().date());
         for (int i = 1; i < bodyFats.size(); i++) {
-            long gap = ChronoUnit.DAYS.between(bodyFats.get(i - 1).date(), bodyFats.get(i).date());
+            long gap = ChronoUnit.DAYS.between(
+                    bodyFats.get(i - 1).date(), bodyFats.get(i).date());
             assertTrue(gap == 3 || gap == 4, "gap was " + gap);
         }
         for (BodyFatPoint point : bodyFats) {
@@ -115,8 +117,16 @@ class DemoDataGeneratorTest {
     void steps_areHigherOnWeekdaysThanWeekends_andWithinLimits() {
         List<StepsPoint> steps = generator.generate(TODAY).steps();
 
-        double weekday = steps.stream().filter(p -> !isWeekend(p.date())).mapToInt(StepsPoint::steps).average().orElseThrow();
-        double weekend = steps.stream().filter(p -> isWeekend(p.date())).mapToInt(StepsPoint::steps).average().orElseThrow();
+        double weekday = steps.stream()
+                .filter(p -> !isWeekend(p.date()))
+                .mapToInt(StepsPoint::steps)
+                .average()
+                .orElseThrow();
+        double weekend = steps.stream()
+                .filter(p -> isWeekend(p.date()))
+                .mapToInt(StepsPoint::steps)
+                .average()
+                .orElseThrow();
 
         assertTrue(weekday > weekend, weekday + " vs " + weekend);
         assertTrue(steps.stream().allMatch(p -> p.steps() >= 1 && p.steps() <= 100000));
@@ -206,7 +216,9 @@ class DemoDataGeneratorTest {
     }
 
     private List<ActivityPoint> strength(DemoData data) {
-        return data.activities().stream().filter(a -> a.activityType() == ActivityType.WEIGHTS).toList();
+        return data.activities().stream()
+                .filter(a -> a.activityType() == ActivityType.WEIGHTS)
+                .toList();
     }
 
     private LocalDate dateOf(ActivityPoint activity) {
@@ -218,7 +230,8 @@ class DemoDataGeneratorTest {
     }
 
     private void assertWithin(BigDecimal value, String min, String max) {
-        assertTrue(value.compareTo(new BigDecimal(min)) >= 0 && value.compareTo(new BigDecimal(max)) <= 0,
+        assertTrue(
+                value.compareTo(new BigDecimal(min)) >= 0 && value.compareTo(new BigDecimal(max)) <= 0,
                 value + " not within " + min + " to " + max);
     }
 }

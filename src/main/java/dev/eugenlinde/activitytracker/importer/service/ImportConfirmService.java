@@ -27,8 +27,7 @@ public class ImportConfirmService {
             ActivityRepository activityRepository,
             UserRepository userRepository,
             WeightService weightService,
-            StepsService stepsService
-    ) {
+            StepsService stepsService) {
         this.activityRepository = activityRepository;
         this.userRepository = userRepository;
         this.weightService = weightService;
@@ -53,6 +52,9 @@ public class ImportConfirmService {
         for (StepsImport steps : request.steps()) {
             stepsService.upsert(userId, steps.date(), steps.steps());
         }
-        return new ImportConfirmResponse(request.workouts().size(), request.weights().size(), request.steps().size());
+        return new ImportConfirmResponse(
+                request.workouts().size(),
+                request.weights().size(),
+                request.steps().size());
     }
 }

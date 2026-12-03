@@ -1,20 +1,5 @@
 package dev.eugenlinde.activitytracker.garmin.service;
 
-import dev.eugenlinde.activitytracker.common.exception.GarminKeyExistsException;
-import dev.eugenlinde.activitytracker.common.exception.GarminKeyNotFoundException;
-import dev.eugenlinde.activitytracker.garmin.GarminConnectionRepository;
-import dev.eugenlinde.activitytracker.garmin.dto.GarminStatusResponse;
-import dev.eugenlinde.activitytracker.garmin.model.GarminConnection;
-import dev.eugenlinde.activitytracker.garmin.model.GarminSyncStatus;
-import dev.eugenlinde.activitytracker.user.UserRepository;
-import dev.eugenlinde.activitytracker.user.model.User;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.time.Instant;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -26,6 +11,20 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.common.exception.GarminKeyExistsException;
+import dev.eugenlinde.activitytracker.common.exception.GarminKeyNotFoundException;
+import dev.eugenlinde.activitytracker.garmin.GarminConnectionRepository;
+import dev.eugenlinde.activitytracker.garmin.dto.GarminStatusResponse;
+import dev.eugenlinde.activitytracker.garmin.model.GarminConnection;
+import dev.eugenlinde.activitytracker.garmin.model.GarminSyncStatus;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Instant;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class GarminConnectionServiceTest {
     private final Long userId = 7L;

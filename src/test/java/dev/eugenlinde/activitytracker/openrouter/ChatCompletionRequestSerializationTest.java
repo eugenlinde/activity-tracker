@@ -1,20 +1,19 @@
 package dev.eugenlinde.activitytracker.openrouter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionRequest.JsonSchema;
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionRequest.Message;
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionRequest.ResponseFormat;
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionRequest.Role;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChatCompletionRequestSerializationTest {
 
@@ -45,11 +44,13 @@ class ChatCompletionRequestSerializationTest {
 
     @Test
     void schema_isEmbeddedAsJsonObjectNotString() {
-        JsonNode schema = serialize(request()).path("response_format").path("json_schema").path("schema");
+        JsonNode schema =
+                serialize(request()).path("response_format").path("json_schema").path("schema");
 
         assertTrue(schema.isObject());
         assertEquals("object", schema.path("type").asString());
-        assertEquals("string", schema.path("properties").path("version").path("type").asString());
+        assertEquals(
+                "string", schema.path("properties").path("version").path("type").asString());
     }
 
     @Test
@@ -84,8 +85,7 @@ class ChatCompletionRequestSerializationTest {
                 List.of(new Message(Role.SYSTEM, "You map CSV files."), new Message(Role.USER, "a;b\n1;2")),
                 new ResponseFormat("json_schema", new JsonSchema("activity_import", true, schema)),
                 0.2,
-                8000
-        );
+                8000);
     }
 
     private JsonNode serialize(ChatCompletionRequest request) {

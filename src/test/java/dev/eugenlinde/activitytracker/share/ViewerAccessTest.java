@@ -1,11 +1,17 @@
 package dev.eugenlinde.activitytracker.share;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.demo.DemoTestCleanup;
 import dev.eugenlinde.activitytracker.demo.service.DemoDataService;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,13 +28,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-
-import javax.sql.DataSource;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -47,19 +46,24 @@ class ViewerAccessTest {
     private static final String CLIENT_ERROR =
             "{\"name\":\"TypeError\",\"frames\":[\"assets/index.js:1:1\"],\"route\":\"/shares\"}";
     private static final String[] EMAILS = {
-            OWNER_ONE, OWNER_TWO, OTHER_OWNER, FULL_ACCOUNT, VIEWER, DemoDataService.DEMO_EMAIL
+        OWNER_ONE, OWNER_TWO, OTHER_OWNER, FULL_ACCOUNT, VIEWER, DemoDataService.DEMO_EMAIL
     };
 
     @Autowired
     private MockMvc mockMvc;
+
     @Autowired
     private ObjectMapper objectMapper;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
+
     @Autowired
     private DataSource dataSource;
+
     @Autowired
     private DemoDataService demoDataService;
 
@@ -83,15 +87,20 @@ class ViewerAccessTest {
         ownerTwoToken = logIn(OWNER_TWO, OWNER_PASSWORD).get("token").asText();
         otherOwnerToken = logIn(OTHER_OWNER, OWNER_PASSWORD).get("token").asText();
 
-        String created = mockMvc.perform(json(post("/api/activities"), ACTIVITY_JSON.formatted("shared run"), ownerOneToken))
+        String created = mockMvc.perform(
+                        json(post("/api/activities"), ACTIVITY_JSON.formatted("shared run"), ownerOneToken))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         activityId = objectMapper.readTree(created).get("id").asLong();
         String media = mockMvc.perform(multipart("/api/activities/" + activityId + "/media")
-                        .file(new MockMultipartFile("file", "a.jpg", "image/jpeg", new byte[]{1, 2, 3}))
+                        .file(new MockMultipartFile("file", "a.jpg", "image/jpeg", new byte[] {1, 2, 3}))
                         .header("Authorization", bearer(ownerOneToken)))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         mediaId = objectMapper.readTree(media).get("id").asLong();
     }
 
@@ -182,7 +191,8 @@ class ViewerAccessTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].ownerId").value(ownerOne.getId()))
                 .andExpect(jsonPath("$[0].name").value((Object) null));
-        mockMvc.perform(get("/api/activities").param("ownerId", String.valueOf(ownerOne.getId()))
+        mockMvc.perform(get("/api/activities")
+                        .param("ownerId", String.valueOf(ownerOne.getId()))
                         .header("Authorization", bearer(token)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(activityId));
@@ -190,13 +200,13 @@ class ViewerAccessTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/media/" + mediaId).header("Authorization", bearer(token)))
                 .andExpect(status().isOk());
-        mockMvc.perform(json(post("/api/client-errors"), CLIENT_ERROR, token))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(json(post("/api/client-errors"), CLIENT_ERROR, token)).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/activities").header("Authorization", bearer(token)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
 
-        mockMvc.perform(get("/api/activities").param("ownerId", String.valueOf(otherOwner.getId()))
+        mockMvc.perform(get("/api/activities")
+                        .param("ownerId", String.valueOf(otherOwner.getId()))
                         .header("Authorization", bearer(token)))
                 .andExpect(status().isForbidden());
     }
@@ -223,7 +233,8 @@ class ViewerAccessTest {
         assertForbidden(json(put("/api/steps/" + DAY), "{\"steps\":1000}", token));
         assertForbidden(delete("/api/steps/" + DAY).header("Authorization", bearer(token)));
 
-        assertForbidden(get("/api/body-fat").param("from", DAY).param("to", DAY).header("Authorization", bearer(token)));
+        assertForbidden(
+                get("/api/body-fat").param("from", DAY).param("to", DAY).header("Authorization", bearer(token)));
         assertForbidden(json(put("/api/body-fat/" + DAY), "{\"percent\":20.0}", token));
         assertForbidden(delete("/api/body-fat/" + DAY).header("Authorization", bearer(token)));
 
@@ -232,7 +243,7 @@ class ViewerAccessTest {
         assertForbidden(delete("/api/diet/" + DAY).header("Authorization", bearer(token)));
 
         assertForbidden(multipart("/api/activities/" + activityId + "/media")
-                .file(new MockMultipartFile("file", "a.jpg", "image/jpeg", new byte[]{1, 2, 3}))
+                .file(new MockMultipartFile("file", "a.jpg", "image/jpeg", new byte[] {1, 2, 3}))
                 .header("Authorization", bearer(token)));
         assertForbidden(delete("/api/media/" + mediaId).header("Authorization", bearer(token)));
 
@@ -261,12 +272,21 @@ class ViewerAccessTest {
                 .andExpect(status().isBadRequest());
         String body = mockMvc.perform(json(post("/api/shares"), shareBody(FULL_ACCOUNT, null), ownerOneToken))
                 .andExpect(status().isBadRequest())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
         assertEquals("This address belongs to an account that cannot be a viewer", body);
         assertEquals(0, countShares());
-        assertEquals(Role.USER, userRepository.findByEmail(FULL_ACCOUNT).orElseThrow().getRole());
-        assertEquals(Role.DEMO, userRepository.findByEmail(DemoDataService.DEMO_EMAIL).orElseThrow().getRole());
+        assertEquals(
+                Role.USER,
+                userRepository.findByEmail(FULL_ACCOUNT).orElseThrow().getRole());
+        assertEquals(
+                Role.DEMO,
+                userRepository
+                        .findByEmail(DemoDataService.DEMO_EMAIL)
+                        .orElseThrow()
+                        .getRole());
     }
 
     @Test
@@ -275,23 +295,27 @@ class ViewerAccessTest {
         share(ownerTwoToken, VIEWER, null);
         String oldToken = logIn(VIEWER, password).get("token").asText();
 
-        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerOneToken)).header("Authorization", bearer(ownerOneToken)))
+        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerOneToken))
+                        .header("Authorization", bearer(ownerOneToken)))
                 .andExpect(status().isNoContent());
         assertEquals(1, countUsers(VIEWER));
         logIn(VIEWER, password);
 
-        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerTwoToken)).header("Authorization", bearer(ownerTwoToken)))
+        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerTwoToken))
+                        .header("Authorization", bearer(ownerTwoToken)))
                 .andExpect(status().isNoContent());
 
         assertEquals(0, countUsers(VIEWER));
         assertEquals(0, countSharesOfViewer(VIEWER));
-        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + VIEWER + "\",\"password\":\"" + password + "\"}"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/shares/received").header("Authorization", bearer(oldToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
-        mockMvc.perform(get("/api/activities").param("ownerId", String.valueOf(ownerOne.getId()))
+        mockMvc.perform(get("/api/activities")
+                        .param("ownerId", String.valueOf(ownerOne.getId()))
                         .header("Authorization", bearer(oldToken)))
                 .andExpect(status().isForbidden());
     }
@@ -299,7 +323,8 @@ class ViewerAccessTest {
     @Test
     void sharingAgainAfterTheViewerWasDeleted_createsANewAccountWithANewPassword() throws Exception {
         String first = share(ownerOneToken, VIEWER, null).get("password").asText();
-        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerOneToken)).header("Authorization", bearer(ownerOneToken)))
+        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerOneToken))
+                        .header("Authorization", bearer(ownerOneToken)))
                 .andExpect(status().isNoContent());
 
         String second = share(ownerOneToken, VIEWER, null).get("password").asText();
@@ -312,10 +337,14 @@ class ViewerAccessTest {
     @Test
     void revokingAShareWithAFullAccount_neverDeletesThatAccount() throws Exception {
         User full = userRepository.findByEmail(FULL_ACCOUNT).orElseThrow();
-        new JdbcTemplate(dataSource).update(
-                "insert into shares (owner_id, viewer_id, created_at) values (?, ?, now())", ownerOne.getId(), full.getId());
+        new JdbcTemplate(dataSource)
+                .update(
+                        "insert into shares (owner_id, viewer_id, created_at) values (?, ?, now())",
+                        ownerOne.getId(),
+                        full.getId());
 
-        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerOneToken)).header("Authorization", bearer(ownerOneToken)))
+        mockMvc.perform(delete("/api/shares/" + ownerShareId(ownerOneToken))
+                        .header("Authorization", bearer(ownerOneToken)))
                 .andExpect(status().isNoContent());
 
         assertEquals(1, countUsers(FULL_ACCOUNT));
@@ -326,18 +355,23 @@ class ViewerAccessTest {
         demoDataService.reset();
         String body = mockMvc.perform(post("/api/auth/demo"))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         JsonNode login = objectMapper.readTree(body);
         assertEquals("DEMO", login.get("role").asText());
 
-        assertForbidden(json(post("/api/shares"), shareBody(VIEWER, null), login.get("token").asText()));
+        assertForbidden(json(
+                post("/api/shares"), shareBody(VIEWER, null), login.get("token").asText()));
         assertEquals(0, countUsers(VIEWER));
     }
 
     private JsonNode share(String token, String email, String name) throws Exception {
         String body = mockMvc.perform(json(post("/api/shares"), shareBody(email, name), token))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return objectMapper.readTree(body);
     }
 
@@ -354,7 +388,9 @@ class ViewerAccessTest {
     private long ownerShareId(String ownerToken) throws Exception {
         String body = mockMvc.perform(get("/api/shares").header("Authorization", bearer(ownerToken)))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return objectMapper.readTree(body).get(0).get("id").asLong();
     }
 
@@ -363,23 +399,31 @@ class ViewerAccessTest {
     }
 
     private int countUsers(String email) {
-        return new JdbcTemplate(dataSource).queryForObject("select count(*) from users where email = ?", Integer.class, email);
+        return new JdbcTemplate(dataSource)
+                .queryForObject("select count(*) from users where email = ?", Integer.class, email);
     }
 
     private int countUsersIgnoringCase(String email) {
-        return new JdbcTemplate(dataSource).queryForObject(
-                "select count(*) from users where lower(email) = lower(?)", Integer.class, email);
+        return new JdbcTemplate(dataSource)
+                .queryForObject("select count(*) from users where lower(email) = lower(?)", Integer.class, email);
     }
 
     private int countShares() {
-        return new JdbcTemplate(dataSource).queryForObject(
-                "select count(*) from shares where owner_id in (?, ?, ?)", Integer.class,
-                ownerOne.getId(), ownerTwo.getId(), otherOwner.getId());
+        return new JdbcTemplate(dataSource)
+                .queryForObject(
+                        "select count(*) from shares where owner_id in (?, ?, ?)",
+                        Integer.class,
+                        ownerOne.getId(),
+                        ownerTwo.getId(),
+                        otherOwner.getId());
     }
 
     private int countSharesOfViewer(String email) {
-        return new JdbcTemplate(dataSource).queryForObject(
-                "select count(*) from shares where viewer_id in (select id from users where email = ?)", Integer.class, email);
+        return new JdbcTemplate(dataSource)
+                .queryForObject(
+                        "select count(*) from shares where viewer_id in (select id from users where email = ?)",
+                        Integer.class,
+                        email);
     }
 
     private User saveUser(String email, Role role) {
@@ -394,10 +438,13 @@ class ViewerAccessTest {
     }
 
     private JsonNode logIn(String email, String password) throws Exception {
-        String body = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+        String body = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return objectMapper.readTree(body);
     }
 

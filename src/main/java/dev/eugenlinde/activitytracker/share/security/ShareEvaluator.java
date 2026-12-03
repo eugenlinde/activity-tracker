@@ -5,36 +5,34 @@ import dev.eugenlinde.activitytracker.activity.model.Activity;
 import dev.eugenlinde.activitytracker.media.MediaRepository;
 import dev.eugenlinde.activitytracker.media.model.Media;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
+import java.io.Serializable;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.PermissionEvaluator;
 import org.springframework.security.core.Authentication;
 
-import java.io.Serializable;
-import java.util.List;
-
 public class ShareEvaluator implements PermissionEvaluator {
-    private final static List<String> ALLOWED_PERMISSIONS = List.of("READ", "DELETE");
+    private static final List<String> ALLOWED_PERMISSIONS = List.of("READ", "DELETE");
     private final ShareRepository shareRepository;
     private final MediaRepository mediaRepository;
     private final ActivityRepository activityRepository;
 
     public ShareEvaluator(
-            ShareRepository shareRepository,
-            MediaRepository mediaRepository,
-            ActivityRepository activityRepository
-    ) {
+            ShareRepository shareRepository, MediaRepository mediaRepository, ActivityRepository activityRepository) {
         this.shareRepository = shareRepository;
         this.mediaRepository = mediaRepository;
         this.activityRepository = activityRepository;
     }
 
     @Override
-    public boolean hasPermission(Authentication authentication, @Nullable Object targetDomainObject, Object permission) {
+    public boolean hasPermission(
+            Authentication authentication, @Nullable Object targetDomainObject, Object permission) {
         return false;
     }
 
     @Override
-    public boolean hasPermission(Authentication authentication, Serializable targetId, String targetType, Object permission) {
+    public boolean hasPermission(
+            Authentication authentication, Serializable targetId, String targetType, Object permission) {
         if (!(permission instanceof String) || !ALLOWED_PERMISSIONS.contains(permission)) {
             return false;
         }

@@ -8,9 +8,6 @@ import dev.eugenlinde.activitytracker.applehealth.model.AppleHealthConnection;
 import dev.eugenlinde.activitytracker.common.exception.InvalidSyncTokenException;
 import dev.eugenlinde.activitytracker.common.exception.SyncTokenNotFoundException;
 import dev.eugenlinde.activitytracker.user.UserRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -19,6 +16,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -32,10 +31,7 @@ public class AppleHealthTokenService {
     private final SecureRandom secureRandom = new SecureRandom();
 
     public AppleHealthTokenService(
-            AppleHealthConnectionRepository connectionRepository,
-            UserRepository userRepository,
-            Clock clock
-    ) {
+            AppleHealthConnectionRepository connectionRepository, UserRepository userRepository, Clock clock) {
         this.connectionRepository = connectionRepository;
         this.userRepository = userRepository;
         this.clock = clock;
@@ -53,9 +49,8 @@ public class AppleHealthTokenService {
         byte[] bytes = new byte[TOKEN_BYTES];
         secureRandom.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        AppleHealthConnection connection = connectionRepository
-                .findByUserId(userId)
-                .orElseGet(() -> newConnection(userId));
+        AppleHealthConnection connection =
+                connectionRepository.findByUserId(userId).orElseGet(() -> newConnection(userId));
         connection.setTokenHash(hash(token));
         connection.setTokenCreatedAt(Instant.now(clock));
         AppleHealthConnection saved = connectionRepository.saveAndFlush(connection);
@@ -63,9 +58,8 @@ public class AppleHealthTokenService {
     }
 
     public void remove(Long userId) {
-        AppleHealthConnection connection = connectionRepository
-                .findByUserId(userId)
-                .orElseThrow(SyncTokenNotFoundException::new);
+        AppleHealthConnection connection =
+                connectionRepository.findByUserId(userId).orElseThrow(SyncTokenNotFoundException::new);
         connectionRepository.delete(connection);
     }
 

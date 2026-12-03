@@ -1,21 +1,5 @@
 package dev.eugenlinde.activitytracker.applehealth;
 
-import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
-import dev.eugenlinde.activitytracker.user.UserRepository;
-import dev.eugenlinde.activitytracker.user.model.User;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.ObjectMapper;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -23,6 +7,22 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -40,10 +40,13 @@ class AppleHealthSyncFlowTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @Autowired
     private ObjectMapper objectMapper;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -55,17 +58,22 @@ class AppleHealthSyncFlowTest {
         user.setLastName("Lee");
         user.setEnabled(true);
         userRepository.save(user);
-        String body = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+        String body = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return objectMapper.readTree(body).get("token").asText();
     }
 
     private String createSyncToken(String loginToken) throws Exception {
         String body = mockMvc.perform(post("/api/apple-health/token").header("Authorization", "Bearer " + loginToken))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return objectMapper.readTree(body).get("token").asText();
     }
 
@@ -177,7 +185,9 @@ class AppleHealthSyncFlowTest {
 
     @Test
     void sync_withoutAHeader_returns401() throws Exception {
-        mockMvc.perform(post("/api/apple-health/sync").contentType(MediaType.APPLICATION_JSON).content(BODY))
+        mockMvc.perform(post("/api/apple-health/sync")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().string("Unauthorized"));
     }
@@ -205,9 +215,11 @@ class AppleHealthSyncFlowTest {
         }
         many.append("]}");
 
-        sync(syncToken, "not json").andExpect(status().isBadRequest())
+        sync(syncToken, "not json")
+                .andExpect(status().isBadRequest())
                 .andExpect(content().string("Sync body is not readable"));
-        sync(syncToken, many.toString()).andExpect(status().isBadRequest())
+        sync(syncToken, many.toString())
+                .andExpect(status().isBadRequest())
                 .andExpect(content().string("A sync carries at most 1000 entries"));
 
         getAs(login, "/api/weights" + RANGE).andExpect(jsonPath("$.length()").value(0));

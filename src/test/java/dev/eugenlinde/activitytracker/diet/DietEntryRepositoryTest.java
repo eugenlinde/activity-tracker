@@ -1,9 +1,17 @@
 package dev.eugenlinde.activitytracker.diet;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.diet.model.DietEntry;
 import dev.eugenlinde.activitytracker.diet.model.DietStatus;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.LocalDate;
+import java.util.List;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,21 +21,13 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class DietEntryRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private DietEntryRepository dietEntryRepository;
 
@@ -70,7 +70,9 @@ class DietEntryRepositoryTest {
     void findByUserIdAndEntryDate_whenEntryBelongsToAnotherUser_returnsEmpty() {
         persistEntry(stranger, "2026-11-05", DietStatus.MORE, "Cake");
 
-        assertTrue(dietEntryRepository.findByUserIdAndEntryDate(owner.getId(), LocalDate.parse("2026-11-05")).isEmpty());
+        assertTrue(dietEntryRepository
+                .findByUserIdAndEntryDate(owner.getId(), LocalDate.parse("2026-11-05"))
+                .isEmpty());
     }
 
     @Test
@@ -78,8 +80,7 @@ class DietEntryRepositoryTest {
         persistEntry(owner, "2026-11-05", DietStatus.MORE, null);
 
         assertThrows(
-                ConstraintViolationException.class,
-                () -> persistEntry(owner, "2026-11-05", DietStatus.LESS, null));
+                ConstraintViolationException.class, () -> persistEntry(owner, "2026-11-05", DietStatus.LESS, null));
     }
 
     @Test
@@ -87,7 +88,9 @@ class DietEntryRepositoryTest {
         persistEntry(owner, "2026-11-05", DietStatus.MORE, null);
         persistEntry(stranger, "2026-11-05", DietStatus.MORE, null);
 
-        assertTrue(dietEntryRepository.findByUserIdAndEntryDate(stranger.getId(), LocalDate.parse("2026-11-05")).isPresent());
+        assertTrue(dietEntryRepository
+                .findByUserIdAndEntryDate(stranger.getId(), LocalDate.parse("2026-11-05"))
+                .isPresent());
     }
 
     @Test

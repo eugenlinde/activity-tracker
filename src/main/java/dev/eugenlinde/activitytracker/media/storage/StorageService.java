@@ -1,8 +1,7 @@
 package dev.eugenlinde.activitytracker.media.storage;
 
-import org.springframework.core.io.Resource;
-
 import java.io.InputStream;
+import org.springframework.core.io.Resource;
 
 public interface StorageService {
 

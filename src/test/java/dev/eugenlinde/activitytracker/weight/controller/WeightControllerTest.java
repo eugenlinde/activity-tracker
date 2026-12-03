@@ -1,5 +1,16 @@
 package dev.eugenlinde.activitytracker.weight.controller;
 
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
 import dev.eugenlinde.activitytracker.common.exception.WeightEntryNotFoundException;
@@ -8,6 +19,9 @@ import dev.eugenlinde.activitytracker.media.MediaRepository;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
 import dev.eugenlinde.activitytracker.weight.dto.WeightResponse;
 import dev.eugenlinde.activitytracker.weight.service.WeightService;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -21,21 +35,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @WebMvcTest(WeightController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -44,20 +43,23 @@ class WeightControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private WeightService weightService;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
 
     private final Long userId = 7L;
 
     private static JwtRequestPostProcessor authenticatedAs(Long userId) {
-        return jwt()
-                .jwt(builder -> builder.subject(String.valueOf(userId)))
+        return jwt().jwt(builder -> builder.subject(String.valueOf(userId)))
                 .authorities(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
@@ -132,15 +134,16 @@ class WeightControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "{}",
-            "{\"weightKg\": null}",
-            "{\"weightKg\": 19.9}",
-            "{\"weightKg\": 400.1}",
-            "{\"weightKg\": 81.25}",
-            "{\"weightKg\": -5}",
-            "{\"weightKg\": \"heavy\"}"
-    })
+    @ValueSource(
+            strings = {
+                "{}",
+                "{\"weightKg\": null}",
+                "{\"weightKg\": 19.9}",
+                "{\"weightKg\": 400.1}",
+                "{\"weightKg\": 81.25}",
+                "{\"weightKg\": -5}",
+                "{\"weightKg\": \"heavy\"}"
+            })
     void putWeight_withInvalidBody_returns400AndSavesNothing(String body) throws Exception {
         mockMvc.perform(put("/api/weights/2026-11-13")
                         .with(authenticatedAs(userId))
@@ -220,7 +223,7 @@ class WeightControllerTest {
     }
 
     @Test
-    void deleteWeight_whenEntryExists_returns204()throws Exception {
+    void deleteWeight_whenEntryExists_returns204() throws Exception {
         mockMvc.perform(delete("/api/weights/2026-11-13").with(authenticatedAs(userId)))
                 .andExpect(status().isNoContent());
 

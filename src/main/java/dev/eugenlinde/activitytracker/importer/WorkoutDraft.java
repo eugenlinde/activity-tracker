@@ -11,7 +11,5 @@ public record WorkoutDraft(String label, List<DraftExercise> exercises) {
             String repsInReserve,
             List<Integer> reps,
             String comment,
-            String videoUrl
-    ) {
-    }
+            String videoUrl) {}
 }

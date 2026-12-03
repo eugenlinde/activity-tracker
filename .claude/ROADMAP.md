@@ -200,7 +200,8 @@ developer's call; this is the suggested one.
       `docs/factory-audit.md`): `oxlint --deny-warnings` and TypeScript
       `strict` (issue 163, 2026-12-03, by hand); pin the Testcontainers
       image to `postgres:17-alpine` (issue 162, factory, spec ready);
-      backend formatter and linter (audit F-03, next).
+      backend Spotless light rules and Error Prone (issue 165,
+      2026-12-03, by hand).
 - [x] CSV import: workouts, weight and steps — issue #18 (2026-11-17
       built; 2026-11-18 measured on the developer's real files and
       reworked so the model only names the layout and code reads the

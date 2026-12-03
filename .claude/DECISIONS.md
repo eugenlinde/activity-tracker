@@ -1933,3 +1933,19 @@ developer says when to merge.
   required check, so a pull request that breaks the factory's own scripts
   can no longer be merged green. Set by the builder through the GitHub
   API.
+
+## 2026-12-03 — Backend: Spotless light rules and Error Prone (issue 165, audit gap F-03)
+
+- Developer's decision: plan A — new build plugins `com.diffplug.spotless`
+  8.11.0, `net.ltgt.errorprone` 5.2.0 with `error_prone_core` 2.53.0.
+  Spotless checks only what an agent can follow without running a tool
+  (unused imports, trailing spaces, tabs, final newline); full
+  palantir-java-format formatting (plan B) waits until the writing agents
+  may run the formatter (audit F-13), because otherwise every factory pull
+  request would need to match the formatter by eye and burn fix rounds.
+- Builder's calls: versions at least two weeks old (Spotless 8.12.0 was
+  12 days old); Error Prone with its defaults (ERROR-level patterns fail,
+  about 20 warnings today stay warnings — mostly
+  `UnnecessaryParentheses`; the `ReferenceEquality` in `ErrorReporter`
+  is a deliberate cycle check); the implementation and fix prompts name
+  the new rules.

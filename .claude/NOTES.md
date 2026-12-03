@@ -1082,3 +1082,9 @@ maps onto this project. Nothing decided yet. Proposals given:
 - Issue 163 (F-04) built by hand: TypeScript `strict` (0 new errors),
   `oxlint --deny-warnings`, three React rules off (plan A, developer's
   choice). `yarn lint`, `yarn test` (339), `yarn build` pass locally.
+- `infra` added to the required checks on `main` (F-08, developer's ok).
+- Issue 165 (F-03) built by hand: Spotless 8.11.0 with light rules, Error
+  Prone 2.53.0; six files fixed; prompts name the rules. `./gradlew
+  build`: 841 tests, 0 failures; planted unused import fails
+  `spotlessCheck`; factory script tests pass. Audit: D2 1→2, level L3,
+  capped by D4 = 1. Stacked on PR 164 — merge 164 first.

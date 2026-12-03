@@ -60,11 +60,16 @@ more is there.)
 
 1. A change is made on a branch, never on `main`.
 2. The branch is pushed and a pull request (PR) is opened against `main`.
-3. GitHub starts two checks on fresh machines of its own:
+3. GitHub starts three checks on fresh machines of its own:
    - **`backend`** installs Java 26, runs `./gradlew build`: compiles the
-     app and runs the whole test suite. Database tests start a real
-     Postgres in Docker on that machine (Testcontainers), which is why the
-     runner needs Docker. Takes about two minutes.
+     app with Error Prone (a bug-pattern checker inside the compiler:
+     an ERROR-level finding fails the build, warnings only show in the
+     log), checks the Java files with Spotless (no unused imports, no
+     trailing spaces, no tabs, a newline at the end; fix locally with
+     `./gradlew spotlessApply`) and runs the whole test suite. Database
+     tests start a real Postgres in Docker on that machine
+     (Testcontainers), which is why the runner needs Docker. Takes about
+     two minutes.
    - **`frontend`** installs Node 22, runs `yarn install`, `yarn lint`,
      `yarn test` (Vitest: tests of the plain functions under
      `frontend/src/lib/`, in `*.test.ts` files beside them; no browser

@@ -985,3 +985,87 @@ maps onto this project. Nothing decided yet. Proposals given:
   again. Frontend lint, types and 192 tests pass. Not run on a phone:
   the link after an awaited request in Safari, the input reaching the
   header. Not committed.
+
+## 2026-12-01 — Languages: Estonian by default, English by switch
+
+- The developer asked for Estonian as the default language with a switch
+  to English, texts in JSON files in the code, and told the builder to
+  act as project lead: split into issues, read the specs, let the
+  factory build, review, merge to prod.
+- Four issues, all through the factory, all merged and deployed:
+  144 → PR 145 (foundation: `lib/i18n.ts`, `LanguageContext`, ET / EN
+  switch, dates and numbers by language, Ant Design texts, menu and
+  login), 146 → PR 149 (dashboard), 147 → PR 150 (workouts, aerobic,
+  diet), 148 → PR 151 (import, shares, Garmin, Apple Health, shared
+  log). How to add texts: `docs/i18n.md`.
+- 146–148 were opened only after 145 was merged, because the spec agent
+  reads `main`. Each has its own area files, so the three did not
+  conflict.
+- Issue 148 got one comment before approval: body fat is
+  "Rasvaprotsent" everywhere, not "Keharasv". Run 2 changed only that.
+- PR 149 stopped with `needs-human`: the `images` job failed on a
+  network error pushing to ghcr.io (`EOF`), the fix agent rightly
+  committed nothing. By hand: label removed from the PR and the issue,
+  failed job run again; the review then ran and passed.
+- PRs 149 and 151 were behind `main` after a sibling merged; brought up
+  to date with `gh pr update-branch`, CI green again, then merged.
+- Checked in a browser: staging (PR 145) and production login page open
+  in Estonian with `lang="et"`, the switch changes the texts at once and
+  the choice survives a reload; production's script contains the
+  Estonian texts of all four issues.
+- Not verified: the signed-in screens were not looked at in a browser in
+  either language (no test account in the session). They rest on CI,
+  the review agent and the builder reading the diffs.
+- Open: server error texts are English (would need error codes);
+  `frontend/index.html` still says `lang="en"` until the script runs;
+  English keeps "1 steps" / "aerobic 1 minutes" as before.
+
+## 2026-12-02 — Accounts and GDPR (issues 152–154)
+
+- The developer asked whether collecting weight, body fat and steps
+  through Garmin and Apple Health is fine for a hobby project. Answer:
+  for the owner's own data, yes (household exemption); friends' data
+  makes the developer a controller. Decision: only the owner, a public
+  demo and read-only viewers (DECISIONS, 2026-12-02). The builder acted
+  as project lead: issues, specs, factory builds, review, merge.
+- 152 is the tracking issue (opens with `**Decision needed:**` so the
+  spec agent skips it); 153 and 154 are linked as GitHub sub-issues.
+- 153 → PR 155, merged and deployed 16:22 UTC. The agent cannot delete
+  files, so it emptied seven files; the builder deleted them in a
+  commit on the branch. The `images` job failed on ghcr.io (`EOF`)
+  again; the review loop ran on the red CI, the fix agent rightly
+  committed nothing → `needs-human`. By hand: job re-run, label
+  removed, review started by hand: no findings.
+- 154: first spec used signup; after 155 was merged the builder
+  commented, run 2 rewrote it. PR 156: one test sent the password
+  "demo", under the 8-character login minimum → 400 instead of 401.
+  The builder fixed the test (`650cfaa`); locally 796 tests, 0
+  failures.
+- From 17:05 UTC GitHub Actions had a major outage (githubstatus.com):
+  the review did not start after the red CI and the push `650cfaa`
+  started no CI at all. Merging was not possible (required checks) and
+  would not deploy (the deploy runs in Actions). Branch protection was
+  left alone.
+- Actions came back 19:13 UTC; the lost push needed an empty commit to
+  start CI. Review round 1 then found no test for the reset's failure
+  paths; the gate skipped the fix agent (last commit was the builder's),
+  so the builder wrote both tests and checked each fails when the
+  try/catch or `@Transactional` is removed. Round 2 asked for the
+  spec's "demo" password again; dismissed with a reason on the PR (any
+  password under 8 characters is 400 for every user). Merged and
+  deployed.
+- 157 → PR 158 (public demo `/demo`, `POST /api/auth/demo`, role `DEMO`
+  shut out of import, Garmin, Apple Health, shares, media upload).
+  Review round 1: no test of the token choice in `client.ts`; the fix
+  agent added it, round 2 passed. Checked on staging in the browser:
+  dashboard, workouts, 403 on the closed APIs, owner paths still go to
+  login, "Proovi demot" link, no register link. In production
+  `/demo/diet` shows the demo data.
+- 159 → PR 160 (viewer accounts). CI red on a compile error in a test;
+  the fix agent fixed it (round 2), review then asked for a `roleStore`
+  test (round 3), passed. Not tried in a browser: needs the owner's
+  login on staging. Rests on `ViewerAccessTest` and the builder's
+  reading of `SecurityConfig` and `ShareService`.
+- Open: e-mail comparison is case-sensitive when sharing (typing
+  `Demo@demo.invalid` creates a viewer with that address; no data
+  leak); `SIGNUP_ALLOWED_EMAILS` still in the `infra/` scripts (unused).

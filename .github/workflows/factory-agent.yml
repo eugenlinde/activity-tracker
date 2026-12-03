@@ -146,6 +146,16 @@ jobs:
             --permission-mode dontAsk
             --max-budget-usd 10
 
+      - name: Screenshots of the agent's browser check, kept with this run for 7 days
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-browser-check
+          path: frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: The run's numbers
         id: numbers
         if: ${{ !cancelled() }}

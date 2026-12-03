@@ -186,6 +186,12 @@ by the developer, outside the repo.
           a spec; the backend stopped on purpose → `prod-down` (needs
           the developer's ok: about a minute of downtime)
     - [ ] Measure how late GitHub starts the uptime check
+- [x] **Audit day, 2026-12-03** — factory audit (`docs/factory-audit.md`)
+      from L2 to L5 by the rubric's rules: guardrails (strict TypeScript,
+      lint, Spotless, Error Prone), `infra` and `e2e` required checks,
+      `make dev`, the agents' own check (`factory-check`), the
+      `protected-area` label, weekly numbers, lessons log, golden tasks,
+      the `factory-lead` skill. Open: audit gaps F-15 to F-20.
 - [ ] **F6 — PoC acceptance**
     - [ ] One real bug or feature goes phone → triage → spec → code → tests
           → staging → "ok" → prod → monitoring, with no code from the developer

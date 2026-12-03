@@ -3,8 +3,6 @@ name: Queue
 on:
   push:
     branches: [main]
-  pull_request_target:
-    types: [closed]
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:

@@ -38,6 +38,13 @@ class ViewerAccountServiceTest {
     }
 
     @Test
+    void createViewer_storesTrimmedLowerCaseAddress() {
+        User user = service.createViewer(" New.Viewer@Example.com ", null).user();
+
+        assertEquals("new.viewer@example.com", user.getEmail());
+    }
+
+    @Test
     void createViewer_passwordIsTwentyLettersAndDigits() {
         String password = service.createViewer("a@example.com", null).password();
 

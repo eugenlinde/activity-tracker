@@ -585,11 +585,11 @@ check_branch() {
 }
 
 begin "a change inside the allowed places is ok"
-compare "src/main/java/A.java" "src/test/java/ATest.java" "frontend/src/App.tsx" "http/steps.http" "docs/a/b.md"
+compare "src/main/java/A.java" "src/test/java/ATest.java" "frontend/src/App.tsx" "frontend/e2e/a.spec.ts" "http/steps.http" "docs/a/b.md"
 check_branch
 expect_status 0
 expect_output "result=ok"
-expect_output "files=5"
+expect_output "files=6"
 expect_log "api repos/owner/repo/compare/main...factory/issue-7"
 end
 

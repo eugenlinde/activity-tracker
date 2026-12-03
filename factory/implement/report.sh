@@ -145,7 +145,7 @@ case $what in
     if [ "$total" -gt 30 ]; then
       more=$'\n'"- and $((total - 30)) more"
     fi
-    try on_pr "**$who:** this change touches files outside the places the factory may write (\`src/\`, \`frontend/src/\`, \`http/\`, \`docs/\`):"$'\n\n'"$list$more"$'\n\n'"The pull request is left as it is for the developer to look at. Do not merge it without reading those files."
+    try on_pr "**$who:** this change touches files outside the places the factory may write (\`src/\`, \`frontend/src/\`, \`frontend/e2e/\`, \`http/\`, \`docs/\`):"$'\n\n'"$list$more"$'\n\n'"The pull request is left as it is for the developer to look at. Do not merge it without reading those files."
     try on_issue "**$who:** pull request #$pr was written, but it touches files outside the places the factory may write. It is marked \`needs-human\`."
     try gh pr edit "$pr" --repo "$repo" --add-label needs-human
     gh pr edit "$pr" --repo "$repo" --remove-label building > /dev/null 2>&1 || true

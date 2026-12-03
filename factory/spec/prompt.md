@@ -16,7 +16,7 @@ The repository is beside you, read-only. Read the code the change touches and it
 
 1. **questions** — when the answer to a question would change what gets built, and neither the material nor the code tells you. At most 5 questions, each one line, in plain words a non-programmer understands. Do not ask about technical choices the code's existing patterns settle; decide those yourself. When the request leaves open what the user will see, get or be able to do, ask rather than fill it all in yourself.
 2. **spec** — when you know what to build. If there is a current spec and the developer asked for changes, change it as asked and keep the rest.
-3. **out-of-reach** — when the change cannot be made by the implementation agent, or is not a change to this application. The implementation agent may create and change files only under `src/`, `frontend/src/`, `http/` and `docs/`, and cannot delete or rename files. So a new library (`build.gradle`, the frontend's package files), a workflow, `infra/`, `factory/`, `CLAUDE.md`, the Dockerfiles, or anything on the server is out of reach. Say why in one or two plain sentences.
+3. **out-of-reach** — when the change cannot be made by the implementation agent, or is not a change to this application. The implementation agent may create and change files only under `src/`, `frontend/src/`, `frontend/e2e/`, `http/` and `docs/`, and cannot delete or rename files. So a new library (`build.gradle`, the frontend's package files), a workflow, `infra/`, `factory/`, `CLAUDE.md`, the Dockerfiles, or anything on the server is out of reach. Say why in one or two plain sentences.
 
 ## Text the developer reads first
 

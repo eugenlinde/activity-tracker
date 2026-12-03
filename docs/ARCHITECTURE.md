@@ -1256,6 +1256,17 @@ check cannot run (no Docker, a broken install), the agent commits anyway
 and CI decides as before. To switch it off: remove the two `Bash(...)`
 entries from `factory-agent.yml`.
 
+**A look at the running app (2026-12-03, audit gap F-14).** A third
+command, `factory-check e2e`, starts the database, the backend and the
+frontend on the agent's machine and runs the browser tests in
+`frontend/e2e/` (the same ones CI job `e2e` runs). The agents may also
+write under `frontend/e2e/`, so a change a visitor of the demo can see
+can come with its own read-only browser test. The evidence is on the
+pull request: the agent's comment lists the tools it called, and CI's
+`e2e` job runs the same tests again. If the browser cannot be installed
+on the agent's machine the step is skipped and the command fails; the
+agent is told to commit anyway.
+
 **How a build runs.** The workflow "Implement"
 (`.github/workflows/implement.yml`) has three jobs, each on a fresh
 machine; jobs 2 and 3 live in the shared workflow

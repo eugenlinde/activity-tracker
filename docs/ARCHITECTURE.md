@@ -2190,11 +2190,26 @@ sees only the "Logs shared with you" panel, and any other address redirects to
 one.
 
 
+## GitHub blocks `pull_request_target` (found 2026-12-03)
+
+Since 2026-12-02 GitHub no longer starts workflows triggered by
+`pull_request_target` in public repositories unless the repository sets
+an Actions policy allowing it; such runs end as "startup failure" with
+no jobs and no log. Here that silently broke one trigger of "Queue"
+(a factory pull request closed without merging) from the morning of
+2026-12-03. Decision (project lead): do not add the policy; stop using
+the trigger. "Queue" keeps its other triggers — a push to `main`, the
+hourly run, a manual start — so after a factory pull request is closed
+without merging, the next one in the line starts within the hour instead
+of at once. Workflows that need a pull request's number without running
+its code use `workflow_run` after CI, like "Staging", "Review" and
+"Protected areas".
+
 ## Protected areas and factory numbers (2026-12-03; audit gaps F-09, F-10)
 
 **The label `protected-area`.** The workflow "Protected areas"
-(`.github/workflows/protected.yml`) looks at the list of files of every
-pull request and adds the label when it touches the database changelog
+(`.github/workflows/protected.yml`) runs after every CI run of a pull
+request, looks at the pull request's list of files and adds the label when it touches the database changelog
 (`src/main/resources/db/changelog/`), the authentication package or
 `SecurityConfig`, `build.gradle` or the frontend's package files (a new
 dependency), a workflow, `infra/` or `factory/`. It removes the label

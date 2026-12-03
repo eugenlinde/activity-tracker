@@ -1093,3 +1093,21 @@ maps onto this project. Nothing decided yet. Proposals given:
   by the project lead → PR 169. Issues 167 (lessons log) and 168 (golden
   tasks) opened for the factory. By hand: protected-area label workflow,
   `factory/stats.sh` + weekly workflow, README status, CLAUDE.md commands.
+- Afternoon, developer away, project lead driving. Merged and deployed:
+  170 (protected-area label, numbers, docs), 173 (agents run
+  `factory-check`), 174 (`make dev`), 176 (browser test, CI job `e2e`,
+  now required), 178 (agents' browser check). Factory built 169
+  (Postgres 17 for tests), 171 (golden tasks), 172 (lessons log), all
+  round 1.
+- Issue 175 (real bug: e-mail case when sharing and logging in) → PR
+  177: the first build with the agent's own check — 5 Bash calls, CI
+  green on the first attempt, review passed in round 1.
+- Found: GitHub blocks `pull_request_target` in public repositories
+  since 2026-12-02. It had silently broken one trigger of "Queue" since
+  the morning; trigger removed, "Protected areas" moved to run after CI.
+  See `docs/ARCHITECTURE.md`.
+- Closing audit: L5 by the cap rules, with the caveats in its verdict.
+  Open: F-15 (full formatting), F-16 (contract test), F-17 (replay
+  golden tasks), F-18 (agent's browser check on a real issue), F-19
+  (which merges stay with the developer), F-20 (monthly look at the
+  numbers).

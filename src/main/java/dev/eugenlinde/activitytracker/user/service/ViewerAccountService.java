@@ -1,5 +1,6 @@
 package dev.eugenlinde.activitytracker.user.service;
 
+import dev.eugenlinde.activitytracker.user.EmailAddress;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
@@ -30,7 +31,7 @@ public class ViewerAccountService {
     public CreatedViewer createViewer(String email, String name) {
         String rawPassword = generatePassword();
         User viewer = new User();
-        viewer.setEmail(email);
+        viewer.setEmail(EmailAddress.normalize(email));
         viewer.setFirstName(name == null ? "" : name.trim());
         viewer.setLastName("");
         viewer.setPassword(passwordEncoder.encode(rawPassword));

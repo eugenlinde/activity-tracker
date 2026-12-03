@@ -90,6 +90,19 @@ class ShareControllerTest {
     }
 
     @Test
+    void createShare_whenAddressHasCapitalsAndSpaces_passesNormalisedAddress() throws Exception {
+        when(shareService.create(userId, "viewer@example.com", null))
+                .thenReturn(new ShareCreatedResponse(10L, "viewer@example.com", null, "pw"));
+
+        mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\" Viewer@Example.com \"}"))
+                .andExpect(status().isCreated());
+
+        verify(shareService).create(userId, "viewer@example.com", null);
+    }
+
+    @Test
     void createShare_whenEmailInvalid_returns400AndSkipsService() throws Exception {
         mockMvc.perform(post("/api/shares").with(authenticatedAs(userId))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"not-an-email\"}"))

@@ -2140,7 +2140,9 @@ the password once in the response. The page shows it once with a copy button;
 it is kept only in the page's state and cannot be shown again. An existing
 `VIEWER` only gets the new share, without a password. The owner's own address,
 `demo@demo.invalid` and any account that is not a `VIEWER` are refused with
-400. Only `USER` can create or revoke shares.
+400. Only `USER` can create or revoke shares. Addresses are trimmed and
+lower-cased on the way in and matched ignoring capitals, for sharing and for
+login; existing rows were left as they were.
 
 **When one is deleted.** Revoking the last active share of a `VIEWER` deletes
 the account for good, including its already-revoked share rows. Sharing again

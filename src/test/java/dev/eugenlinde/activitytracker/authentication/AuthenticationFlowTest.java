@@ -60,6 +60,43 @@ class AuthenticationFlowTest {
     }
 
     @Test
+    void login_withOtherCapitalsAndSurroundingSpaces_returnsTokenThatAuthenticatesApiRequests() throws Exception {
+        createUser();
+
+        String token = logIn("AUTH-FLOW@Example.com", PASSWORD);
+        String spaced = logIn("  auth-flow@example.com ", PASSWORD);
+
+        mockMvc.perform(get("/api/activities").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/activities").header("Authorization", "Bearer " + spaced))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void login_whenAddressStoredWithCapitals_worksWithLowerCase() throws Exception {
+        User user = new User();
+        user.setEmail("Stored-Caps@Example.com");
+        user.setPassword(passwordEncoder.encode(PASSWORD));
+        user.setFirstName("Ann");
+        user.setLastName("Lee");
+        user.setEnabled(true);
+        userRepository.save(user);
+
+        logIn("stored-caps@example.com", PASSWORD);
+    }
+
+    @Test
+    void login_withOtherCapitalsAndWrongPassword_returnsSame401() throws Exception {
+        createUser();
+        String wrongPasswordBody = mockMvc.perform(loginRequest(EMAIL, "wrong-password"))
+                .andReturn().getResponse().getContentAsString();
+
+        mockMvc.perform(loginRequest("AUTH-FLOW@Example.com", "wrong-password"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string(wrongPasswordBody));
+    }
+
+    @Test
     void login_response_carriesTheRoleOfTheUser() throws Exception {
         createUser();
 

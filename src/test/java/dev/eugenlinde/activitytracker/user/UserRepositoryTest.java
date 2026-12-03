@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
@@ -18,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class UserRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
+    @Autowired
+    private UserRepository userRepository;
 
     @Test
     void stepsGoal_whenNeverTouched_readsBackAsTheDefault() {
@@ -73,6 +76,32 @@ class UserRepositoryTest {
         entityManager.clear();
 
         assertEquals(Role.DEMO, entityManager.find(User.class, user.getId()).getRole());
+    }
+
+    @Test
+    void findFirstByEmailIgnoreCase_findsRowStoredWithCapitals() {
+        User user = persistUser("Mixed.Case@Example.com");
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(user.getId(), userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("mixed.case@example.com")
+                .orElseThrow().getId());
+    }
+
+    @Test
+    void findFirstByEmailIgnoreCase_whenUnknown_returnsEmpty() {
+        assertTrue(userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("nobody-here@example.com").isEmpty());
+    }
+
+    @Test
+    void findFirstByEmailIgnoreCase_whenTwoRowsDifferOnlyByCapitals_returnsLowerId() {
+        User older = persistUser("Twin@Example.com");
+        persistUser("twin@example.com");
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(older.getId(), userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("TWIN@example.com")
+                .orElseThrow().getId());
     }
 
     private User persistUser(String email) {

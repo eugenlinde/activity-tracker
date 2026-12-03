@@ -11,6 +11,11 @@ test('a visitor opens the demo, sees the dashboard and the workouts', async ({ p
   await expect(page.getByRole('button', { name: 'Uus trenn' })).toBeVisible()
 })
 
+test('the weight card shows the date of the latest weigh-in', async ({ page }) => {
+  await page.goto('/demo')
+  await expect(page.locator('.stat-date')).toHaveText(/^\d{1,2}\.? \p{L}+\.?$/u)
+})
+
 test('the tab title follows the page and the language', async ({ page }) => {
   await page.goto('/demo')
   await expect(page).toHaveTitle('Töölaud · tracker')

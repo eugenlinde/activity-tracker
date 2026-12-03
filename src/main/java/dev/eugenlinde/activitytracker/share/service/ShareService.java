@@ -14,11 +14,10 @@ import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
 import dev.eugenlinde.activitytracker.user.service.ViewerAccountService;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -28,10 +27,7 @@ public class ShareService {
     private final ViewerAccountService viewerAccountService;
 
     public ShareService(
-            ShareRepository shareRepository,
-            UserRepository userRepository,
-            ViewerAccountService viewerAccountService
-    ) {
+            ShareRepository shareRepository, UserRepository userRepository, ViewerAccountService viewerAccountService) {
         this.shareRepository = shareRepository;
         this.userRepository = userRepository;
         this.viewerAccountService = viewerAccountService;
@@ -75,14 +71,12 @@ public class ShareService {
     public List<ShareResponse> getUserShares(Long ownerId) {
         List<Share> userShares = shareRepository.findAllByOwnerId(ownerId);
 
-        return userShares
-                .stream()
+        return userShares.stream()
                 .map(share -> new ShareResponse(
                         share.getId(),
                         share.getOwner().getId(),
                         share.getViewer().getEmail(),
-                        displayName(share.getViewer())
-                ))
+                        displayName(share.getViewer())))
                 .toList();
     }
 
@@ -90,14 +84,12 @@ public class ShareService {
     public List<ShareResponse> getUserReceivedShares(Long viewerId) {
         List<Share> userShares = shareRepository.findAllByViewerId(viewerId);
 
-        return userShares
-                .stream()
+        return userShares.stream()
                 .map(share -> new ShareResponse(
                         share.getId(),
                         share.getOwner().getId(),
                         share.getOwner().getEmail(),
-                        null
-                ))
+                        null))
                 .toList();
     }
 

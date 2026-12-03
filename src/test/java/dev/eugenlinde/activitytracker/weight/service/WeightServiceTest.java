@@ -1,26 +1,5 @@
 package dev.eugenlinde.activitytracker.weight.service;
 
-import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
-import dev.eugenlinde.activitytracker.common.EntrySource;
-import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
-import dev.eugenlinde.activitytracker.common.exception.WeightEntryNotFoundException;
-import dev.eugenlinde.activitytracker.user.UserRepository;
-import dev.eugenlinde.activitytracker.user.model.User;
-import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
-import dev.eugenlinde.activitytracker.weight.dto.WeightResponse;
-import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -32,6 +11,26 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.common.EntrySource;
+import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
+import dev.eugenlinde.activitytracker.common.exception.WeightEntryNotFoundException;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
+import dev.eugenlinde.activitytracker.weight.dto.WeightResponse;
+import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class WeightServiceTest {
     private static final LocalDate TODAY = LocalDate.parse("2026-11-13");
@@ -103,7 +102,7 @@ class WeightServiceTest {
     @Test
     void findAll_withoutRange_coversTheLastTwelveWeeks() {
         when(weightEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
-                userId, LocalDate.parse("2026-08-21"), LocalDate.parse("2026-11-14")))
+                        userId, LocalDate.parse("2026-08-21"), LocalDate.parse("2026-11-14")))
                 .thenReturn(List.of(entry(LocalDate.parse("2026-11-03"), "82.0"), entry(TODAY, "81.3")));
 
         List<WeightResponse> responses = weightService.findAll(userId, null, null);

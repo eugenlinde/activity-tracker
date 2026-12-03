@@ -10,6 +10,4 @@ public record TableMapping(
         @Min(0) @Max(200) int dateColumn,
         @NotNull DateOrder dateOrder,
         @Min(0) @Max(200) Integer weightColumn,
-        @Min(0) @Max(200) Integer stepsColumn
-) {
-}
+        @Min(0) @Max(200) Integer stepsColumn) {}

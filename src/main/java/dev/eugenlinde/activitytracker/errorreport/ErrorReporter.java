@@ -1,13 +1,6 @@
 package dev.eugenlinde.activitytracker.errorreport;
 
 import jakarta.annotation.PreDestroy;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Clock;
@@ -24,6 +17,12 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 @Slf4j
 @Component
@@ -45,21 +44,20 @@ public class ErrorReporter {
     private final Clock clock;
     private final Deque<Instant> opened = new ArrayDeque<>();
     private final ThreadPoolExecutor executor = new ThreadPoolExecutor(
-            1, 1, 0L, TimeUnit.MILLISECONDS,
+            1,
+            1,
+            0L,
+            TimeUnit.MILLISECONDS,
             new ArrayBlockingQueue<>(QUEUE_SIZE),
             runnable -> {
                 Thread thread = new Thread(runnable, "error-reporter");
                 thread.setDaemon(true);
                 return thread;
             },
-            new ThreadPoolExecutor.AbortPolicy()
-    );
+            new ThreadPoolExecutor.AbortPolicy());
 
     public ErrorReporter(
-            @Qualifier("errorReportRestClient") RestClient restClient,
-            ErrorReportProperties properties,
-            Clock clock
-    ) {
+            @Qualifier("errorReportRestClient") RestClient restClient, ErrorReportProperties properties, Clock clock) {
         this.restClient = restClient;
         this.properties = properties;
         this.clock = clock;
@@ -94,7 +92,8 @@ public class ErrorReporter {
     public void reportNow(Throwable throwable, String httpMethod, String routePattern) {
         openOnce(now -> {
             String fingerprint = fingerprint(throwable);
-            String method = httpMethod != null && HTTP_METHOD.matcher(httpMethod).matches() ? httpMethod : "unknown";
+            String method =
+                    httpMethod != null && HTTP_METHOD.matcher(httpMethod).matches() ? httpMethod : "unknown";
             String route = routePattern != null && !routePattern.isBlank() ? routePattern : "unknown";
             return new IssueDraft(fingerprint, title(throwable), body(throwable, method, route, now, fingerprint));
         });
@@ -103,13 +102,12 @@ public class ErrorReporter {
     public void reportBrowserNow(String name, List<String> frames, String route) {
         openOnce(now -> {
             String fingerprint = browserFingerprint(name, frames, route);
-            return new IssueDraft(fingerprint, browserTitle(name, frames),
-                    browserBody(name, frames, route, now, fingerprint));
+            return new IssueDraft(
+                    fingerprint, browserTitle(name, frames), browserBody(name, frames, route, now, fingerprint));
         });
     }
 
-    private record IssueDraft(String fingerprint, String title, String body) {
-    }
+    private record IssueDraft(String fingerprint, String title, String body) {}
 
     private void openOnce(Function<Instant, IssueDraft> drafter) {
         try {
@@ -135,11 +133,11 @@ public class ErrorReporter {
             Map<String, Object> issue = Map.of(
                     "title", draft.title(),
                     "body", draft.body(),
-                    "labels", List.of(LABEL)
-            );
+                    "labels", List.of(LABEL));
 
             recordOpened(now);
-            restClient.post()
+            restClient
+                    .post()
                     .uri("/repos/{owner}/{repo}/issues", repo.owner(), repo.name())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(issue)
@@ -156,12 +154,14 @@ public class ErrorReporter {
     }
 
     private boolean alreadyOpen(RepoRef repo, String fingerprint) {
-        List<Map<String, Object>> issues = restClient.get()
-                .uri("/repos/{owner}/{repo}/issues?state=open&labels=" + LABEL + "&per_page=100",
-                        repo.owner(), repo.name())
+        List<Map<String, Object>> issues = restClient
+                .get()
+                .uri(
+                        "/repos/{owner}/{repo}/issues?state=open&labels=" + LABEL + "&per_page=100",
+                        repo.owner(),
+                        repo.name())
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
-                });
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
         if (issues == null) {
             return false;
         }
@@ -191,8 +191,7 @@ public class ErrorReporter {
         return new RepoRef(matcher.group(1), matcher.group(2));
     }
 
-    private record RepoRef(String owner, String name) {
-    }
+    private record RepoRef(String owner, String name) {}
 
     static String fingerprint(Throwable throwable) {
         String input = throwable.getClass().getName() + "|" + placeQualified(throwable);
@@ -220,7 +219,8 @@ public class ErrorReporter {
 
     static String browserBody(String name, List<String> frames, String route, Instant now, String fingerprint) {
         StringBuilder text = new StringBuilder();
-        text.append("The browser hit an error nobody caught at ").append(now)
+        text.append("The browser hit an error nobody caught at ")
+                .append(now)
                 .append(". This report came from the frontend, not from the backend.\n\n");
         text.append("Page: ").append(route).append("\n\n");
         text.append("Error: ").append(name).append("\n\n");
@@ -242,7 +242,9 @@ public class ErrorReporter {
 
     static String body(Throwable throwable, String method, String route, Instant now, String fingerprint) {
         StringBuilder text = new StringBuilder();
-        text.append("The backend answered 500 for an unexpected error at ").append(now).append(".\n\n");
+        text.append("The backend answered 500 for an unexpected error at ")
+                .append(now)
+                .append(".\n\n");
         text.append("Request: ").append(method).append(' ').append(route).append("\n\n");
         text.append("Exception: ").append(throwable.getClass().getName()).append('\n');
         Throwable cause = throwable.getCause();
@@ -256,8 +258,12 @@ public class ErrorReporter {
         StackTraceElement[] frames = throwable.getStackTrace();
         for (int i = 0; i < Math.min(frames.length, MAX_FRAMES); i++) {
             StackTraceElement frame = frames[i];
-            text.append(frame.getClassName()).append('.').append(frame.getMethodName())
-                    .append(':').append(frame.getLineNumber()).append('\n');
+            text.append(frame.getClassName())
+                    .append('.')
+                    .append(frame.getMethodName())
+                    .append(':')
+                    .append(frame.getLineNumber())
+                    .append('\n');
         }
         text.append("```\n\n");
         text.append("Fingerprint: ").append(fingerprint).append("\n\n");

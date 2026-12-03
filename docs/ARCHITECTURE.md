@@ -64,9 +64,11 @@ more is there.)
    - **`backend`** installs Java 26, runs `./gradlew build`: compiles the
      app with Error Prone (a bug-pattern checker inside the compiler:
      an ERROR-level finding fails the build, warnings only show in the
-     log), checks the Java files with Spotless (no unused imports, no
-     trailing spaces, no tabs, a newline at the end; fix locally with
-     `./gradlew spotlessApply`) and runs the whole test suite. Database
+     log), checks the Java files with Spotless against one fixed layout
+     (palantir-java-format since 2026-12-03, audit gap F-15; fix locally
+     with `./gradlew spotlessApply` — the factory's agents get the same
+     through `factory-check backend`, and an interactive Claude session
+     through the edit hook in `.claude/settings.json`) and runs the whole test suite. Database
      tests start a real Postgres in Docker on that machine
      (Testcontainers), which is why the runner needs Docker. Takes about
      two minutes.

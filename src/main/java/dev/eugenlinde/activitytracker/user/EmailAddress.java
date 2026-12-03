@@ -3,8 +3,7 @@ package dev.eugenlinde.activitytracker.user;
 import java.util.Locale;
 
 public final class EmailAddress {
-    private EmailAddress() {
-    }
+    private EmailAddress() {}
 
     public static String normalize(String email) {
         if (email == null) {

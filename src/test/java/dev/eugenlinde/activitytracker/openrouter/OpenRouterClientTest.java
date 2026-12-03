@@ -1,7 +1,22 @@
 package dev.eugenlinde.activitytracker.openrouter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionRequest.Message;
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionRequest.Role;
+import java.net.SocketTimeoutException;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,22 +30,6 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-
-import java.net.SocketTimeoutException;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class OpenRouterClientTest {
 
@@ -92,16 +91,18 @@ class OpenRouterClientTest {
 
         ChatCompletionResponse response = client.call(request());
 
-        assertEquals("{\"activities\":[]}", response.choices().getFirst().message().content());
+        assertEquals(
+                "{\"activities\":[]}", response.choices().getFirst().message().content());
         assertEquals("stop", response.choices().getFirst().finishReason());
         assertEquals(15, response.usage().totalTokens());
     }
 
     @Test
     void call_401_throwsWithStatusAndProviderMessage() {
-        server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.UNAUTHORIZED)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"error\":{\"code\":401,\"message\":\"No auth credentials found\"}}"));
+        server.expect(requestTo(URL))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"error\":{\"code\":401,\"message\":\"No auth credentials found\"}}"));
 
         OpenRouterException exception = assertThrows(OpenRouterException.class, () -> client.call(request()));
 
@@ -112,9 +113,10 @@ class OpenRouterClientTest {
 
     @Test
     void call_429_throwsWithStatus() {
-        server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"error\":{\"code\":429,\"message\":\"Rate limit exceeded\"}}"));
+        server.expect(requestTo(URL))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"error\":{\"code\":429,\"message\":\"Rate limit exceeded\"}}"));
 
         OpenRouterException exception = assertThrows(OpenRouterException.class, () -> client.call(request()));
 
@@ -166,7 +168,6 @@ class OpenRouterClientTest {
                 List.of(new Message(Role.SYSTEM, "Map the CSV."), new Message(Role.USER, "a;b")),
                 null,
                 0.0,
-                8000
-        );
+                8000);
     }
 }

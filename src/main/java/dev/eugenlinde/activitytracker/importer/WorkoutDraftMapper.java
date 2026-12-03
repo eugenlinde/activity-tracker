@@ -8,11 +8,12 @@ public final class WorkoutDraftMapper {
 
     private static final String SESSION_VERSION = "1";
 
-    private WorkoutDraftMapper() {
-    }
+    private WorkoutDraftMapper() {}
 
     public static Session toSession(WorkoutDraft draft) {
-        return new Session(SESSION_VERSION, draft.exercises().stream().map(WorkoutDraftMapper::toExercise).toList());
+        return new Session(
+                SESSION_VERSION,
+                draft.exercises().stream().map(WorkoutDraftMapper::toExercise).toList());
     }
 
     private static Exercise toExercise(WorkoutDraft.DraftExercise exercise) {
@@ -23,7 +24,8 @@ public final class WorkoutDraftMapper {
                 null,
                 exercise.comment(),
                 exercise.videoUrl(),
-                exercise.reps().stream().map(reps -> new WorkoutSet(exercise.weight(), reps)).toList()
-        );
+                exercise.reps().stream()
+                        .map(reps -> new WorkoutSet(exercise.weight(), reps))
+                        .toList());
     }
 }

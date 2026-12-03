@@ -1,5 +1,15 @@
 package dev.eugenlinde.activitytracker.common.exception;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.controller.ActivityController;
 import dev.eugenlinde.activitytracker.activity.service.ActivityService;
@@ -18,16 +28,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @WebMvcTest(ActivityController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -35,22 +35,27 @@ class GlobalExceptionHandlerReportTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private ActivityService activityService;
+
     @MockitoBean
     private MediaService mediaService;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
+
     @MockitoBean
     private ErrorReporter errorReporter;
 
     private static JwtRequestPostProcessor authenticatedAs(Long userId) {
-        return jwt()
-                .jwt(builder -> builder.subject(String.valueOf(userId)))
+        return jwt().jwt(builder -> builder.subject(String.valueOf(userId)))
                 .authorities(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
@@ -69,8 +74,7 @@ class GlobalExceptionHandlerReportTest {
     void expectedException_doesNotReport() throws Exception {
         when(activityService.findById(1L, 1L)).thenThrow(new ActivityNotFoundException());
 
-        mockMvc.perform(get("/api/activities/1").with(authenticatedAs(1L)))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/activities/1").with(authenticatedAs(1L))).andExpect(status().isNotFound());
 
         verifyNoInteractions(errorReporter);
     }

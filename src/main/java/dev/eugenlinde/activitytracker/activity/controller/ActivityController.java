@@ -6,14 +6,13 @@ import dev.eugenlinde.activitytracker.activity.service.ActivityService;
 import dev.eugenlinde.activitytracker.media.dto.MediaResponse;
 import dev.eugenlinde.activitytracker.media.service.MediaService;
 import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/activities")
@@ -21,19 +20,14 @@ public class ActivityController {
     private final ActivityService activityService;
     private final MediaService mediaService;
 
-    public ActivityController(
-            ActivityService activityService,
-            MediaService mediaService
-    ) {
+    public ActivityController(ActivityService activityService, MediaService mediaService) {
         this.activityService = activityService;
         this.mediaService = mediaService;
     }
 
     @GetMapping()
     public ResponseEntity<List<ActivityResponse>> getActivities(
-            @AuthenticationPrincipal Jwt jwt,
-            @RequestParam(required = false) Long ownerId
-    ) {
+            @AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) Long ownerId) {
         if (ownerId == null) {
             ownerId = userId(jwt);
         }
@@ -45,9 +39,7 @@ public class ActivityController {
 
     @PostMapping()
     public ResponseEntity<ActivityResponse> createActivity(
-            @RequestBody @Valid ActivityRequest activityRequest,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+            @RequestBody @Valid ActivityRequest activityRequest, @AuthenticationPrincipal Jwt jwt) {
         ActivityResponse activityResponse = activityService.create(activityRequest, userId(jwt));
         URI location = URI.create("/api/activities/" + activityResponse.id());
 
@@ -55,10 +47,7 @@ public class ActivityController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ActivityResponse> getActivity(
-            @PathVariable Long id,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+    public ResponseEntity<ActivityResponse> getActivity(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         ActivityResponse activityResponse = activityService.findById(id, userId(jwt));
 
         return ResponseEntity.ok(activityResponse);
@@ -68,27 +57,21 @@ public class ActivityController {
     public ResponseEntity<ActivityResponse> updateActivity(
             @PathVariable Long id,
             @RequestBody @Valid ActivityRequest activityRequest,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+            @AuthenticationPrincipal Jwt jwt) {
         ActivityResponse activityResponse = activityService.updateById(id, activityRequest, userId(jwt));
 
         return ResponseEntity.ok(activityResponse);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteActivity(
-            @PathVariable Long id,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+    public ResponseEntity<Void> deleteActivity(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         activityService.deleteById(id, userId(jwt));
 
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}/media")
-    public ResponseEntity<List<MediaResponse>> uploadMedia(
-            @PathVariable Long id
-    ) {
+    public ResponseEntity<List<MediaResponse>> uploadMedia(@PathVariable Long id) {
         List<MediaResponse> mediaResponseList = mediaService.findAllByActivityId(id);
 
         return ResponseEntity.ok(mediaResponseList);
@@ -98,8 +81,7 @@ public class ActivityController {
     public ResponseEntity<MediaResponse> uploadMedia(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt,
-            @RequestParam("file") MultipartFile multipartFile
-    ) {
+            @RequestParam("file") MultipartFile multipartFile) {
         MediaResponse mediaResponse = mediaService.uploadMedia(id, multipartFile, userId(jwt));
         URI location = URI.create("/api/media/" + mediaResponse.id());
 

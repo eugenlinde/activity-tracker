@@ -1,26 +1,5 @@
 package dev.eugenlinde.activitytracker.bodyfat.service;
 
-import dev.eugenlinde.activitytracker.bodyfat.BodyFatEntryRepository;
-import dev.eugenlinde.activitytracker.bodyfat.dto.BodyFatResponse;
-import dev.eugenlinde.activitytracker.bodyfat.model.BodyFatEntry;
-import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
-import dev.eugenlinde.activitytracker.common.EntrySource;
-import dev.eugenlinde.activitytracker.common.exception.BodyFatEntryNotFoundException;
-import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
-import dev.eugenlinde.activitytracker.user.UserRepository;
-import dev.eugenlinde.activitytracker.user.model.User;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -32,6 +11,26 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.bodyfat.BodyFatEntryRepository;
+import dev.eugenlinde.activitytracker.bodyfat.dto.BodyFatResponse;
+import dev.eugenlinde.activitytracker.bodyfat.model.BodyFatEntry;
+import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.common.EntrySource;
+import dev.eugenlinde.activitytracker.common.exception.BodyFatEntryNotFoundException;
+import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
+import dev.eugenlinde.activitytracker.user.UserRepository;
+import dev.eugenlinde.activitytracker.user.model.User;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class BodyFatServiceTest {
     private static final LocalDate TODAY = LocalDate.parse("2026-11-30");
@@ -93,7 +92,9 @@ class BodyFatServiceTest {
         LocalDate tomorrow = TODAY.plusDays(1);
         when(bodyFatEntryRepository.findByUserIdAndEntryDate(userId, tomorrow)).thenReturn(Optional.empty());
 
-        assertEquals(tomorrow, bodyFatService.upsert(userId, tomorrow, new BigDecimal("17.9")).date());
+        assertEquals(
+                tomorrow,
+                bodyFatService.upsert(userId, tomorrow, new BigDecimal("17.9")).date());
     }
 
     @Test
@@ -108,7 +109,7 @@ class BodyFatServiceTest {
     @Test
     void findAll_withoutRange_coversTheLastTwelveWeeks() {
         when(bodyFatEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
-                userId, LocalDate.parse("2026-09-07"), LocalDate.parse("2026-12-01")))
+                        userId, LocalDate.parse("2026-09-07"), LocalDate.parse("2026-12-01")))
                 .thenReturn(List.of(entry(LocalDate.parse("2026-11-03"), "18.5"), entry(TODAY, "17.9")));
 
         assertEquals(

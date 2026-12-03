@@ -8,13 +8,13 @@ import java.util.regex.Pattern;
 
 public final class DateReader {
 
-    private static final Pattern THREE_NUMBERS = Pattern.compile("^\\s*(\\d{1,4})[./\\-](\\d{1,2})[./\\-](\\d{1,4})(?:[ T].*)?\\s*$");
+    private static final Pattern THREE_NUMBERS =
+            Pattern.compile("^\\s*(\\d{1,4})[./\\-](\\d{1,2})[./\\-](\\d{1,4})(?:[ T].*)?\\s*$");
 
     private static final int EARLIEST_YEAR = 1990;
     private static final int LATEST_YEAR = 2100;
 
-    private DateReader() {
-    }
+    private DateReader() {}
 
     static boolean looksLikeDate(String cell) {
         return cell != null && THREE_NUMBERS.matcher(cell).matches();

@@ -4,11 +4,10 @@ import dev.eugenlinde.activitytracker.user.EmailAddress;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.security.SecureRandom;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.security.SecureRandom;
 
 @Service
 @Transactional
@@ -25,8 +24,7 @@ public class ViewerAccountService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public record CreatedViewer(User user, String password) {
-    }
+    public record CreatedViewer(User user, String password) {}
 
     public CreatedViewer createViewer(String email, String name) {
         String rawPassword = generatePassword();

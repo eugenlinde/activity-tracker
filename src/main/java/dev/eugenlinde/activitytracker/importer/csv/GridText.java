@@ -8,8 +8,7 @@ public final class GridText {
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
-    private GridText() {
-    }
+    private GridText() {}
 
     public static String indexed(List<List<String>> rows) {
         List<String> lines = new ArrayList<>();

@@ -12,6 +12,4 @@ public record DayGridMapping(
         @NotBlank @Size(max = 100) String dateLabel,
         @Size(max = 100) String weightLabel,
         @Size(max = 100) String stepsLabel,
-        @NotNull DateOrder dateOrder
-) {
-}
+        @NotNull DateOrder dateOrder) {}

@@ -6,6 +6,7 @@ import dev.eugenlinde.activitytracker.importer.dto.ImportPreviewResponse;
 import dev.eugenlinde.activitytracker.importer.service.ImportConfirmService;
 import dev.eugenlinde.activitytracker.importer.service.ImportPreviewService;
 import jakarta.validation.Valid;
+import java.io.IOException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,8 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
 
 @RestController
 @RequestMapping("/api/imports")
@@ -36,17 +35,15 @@ public class ImportController {
     public ResponseEntity<ImportPreviewResponse> preview(
             @RequestPart("file") MultipartFile file,
             @RequestParam(required = false) Integer year,
-            @AuthenticationPrincipal Jwt jwt
-    ) throws IOException {
+            @AuthenticationPrincipal Jwt jwt)
+            throws IOException {
         return ResponseEntity.ok(
                 importPreviewService.preview(userId(jwt), file.getOriginalFilename(), file.getBytes(), year));
     }
 
     @PostMapping("/confirm")
     public ResponseEntity<ImportConfirmResponse> confirm(
-            @RequestBody @Valid ImportConfirmRequest importConfirmRequest,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+            @RequestBody @Valid ImportConfirmRequest importConfirmRequest, @AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(importConfirmService.confirm(userId(jwt), importConfirmRequest));
     }
 

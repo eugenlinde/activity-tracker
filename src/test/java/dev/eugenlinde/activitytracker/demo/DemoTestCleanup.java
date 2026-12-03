@@ -1,18 +1,18 @@
 package dev.eugenlinde.activitytracker.demo;
 
+import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import javax.sql.DataSource;
-
 public final class DemoTestCleanup {
-    private DemoTestCleanup() {
-    }
+    private DemoTestCleanup() {}
 
     public static void deleteUsersWithAllTheirRows(DataSource dataSource, String... emails) {
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
         for (String email : emails) {
             String ids = "(select id from users where email = ?)";
-            jdbc.update("delete from media where activity_id in (select id from activities where user_id in " + ids + ")", email);
+            jdbc.update(
+                    "delete from media where activity_id in (select id from activities where user_id in " + ids + ")",
+                    email);
             jdbc.update("delete from activities where user_id in " + ids, email);
             jdbc.update("delete from weight_entries where user_id in " + ids, email);
             jdbc.update("delete from body_fat_entries where user_id in " + ids, email);

@@ -1,10 +1,20 @@
 package dev.eugenlinde.activitytracker.errorreport.controller;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.config.SecurityConfig;
 import dev.eugenlinde.activitytracker.errorreport.ErrorReporter;
 import dev.eugenlinde.activitytracker.media.MediaRepository;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,17 +31,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @WebMvcTest(ClientErrorController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -42,19 +41,21 @@ class ClientErrorControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private ErrorReporter errorReporter;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
 
     private static JwtRequestPostProcessor user() {
-        return jwt()
-                .jwt(builder -> builder.subject("7"))
-                .authorities(new SimpleGrantedAuthority("ROLE_USER"));
+        return jwt().jwt(builder -> builder.subject("7")).authorities(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
     private static String json(String name, String frames, String route) {
@@ -87,7 +88,10 @@ class ClientErrorControllerTest {
     }
 
     private void expectBadRequest(String body) throws Exception {
-        mockMvc.perform(post(URL).with(user()).contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post(URL)
+                        .with(user())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(errorReporter);
@@ -95,7 +99,9 @@ class ClientErrorControllerTest {
 
     @Test
     void goodReport_returns204AndReachesTheReporterOnce() throws Exception {
-        mockMvc.perform(post(URL).with(user()).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(URL)
+                        .with(user())
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(json(quoted("TypeError"), frameList(FRAME), quoted("/shared/:ownerId"))))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
@@ -111,7 +117,9 @@ class ClientErrorControllerTest {
         String name = "a".repeat(60);
         String route = "/".repeat(100);
 
-        mockMvc.perform(post(URL).with(user()).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(URL)
+                        .with(user())
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(json(quoted(name), frameList(frames), quoted(route))))
                 .andExpect(status().isNoContent());
 
@@ -162,7 +170,14 @@ class ClientErrorControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/assets/a.js", "/assets/a.js:10", "/assets/a b.js:1:2", "/assets/a.js?v=1:1:2", "/assets/a.js:x:2"})
+    @ValueSource(
+            strings = {
+                "/assets/a.js",
+                "/assets/a.js:10",
+                "/assets/a b.js:1:2",
+                "/assets/a.js?v=1:1:2",
+                "/assets/a.js:x:2"
+            })
     void badFrame_returns400(String frame) throws Exception {
         expectBadRequest(json(quoted("Error"), frameList(frame), quoted("/")));
     }
@@ -199,7 +214,8 @@ class ClientErrorControllerTest {
 
     @Test
     void withoutToken_returns401() throws Exception {
-        mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(URL)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(json(quoted("Error"), frameList(FRAME), quoted("/"))))
                 .andExpect(status().isUnauthorized());
 

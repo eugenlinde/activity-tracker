@@ -1,5 +1,17 @@
 package dev.eugenlinde.activitytracker.importer.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.model.Session;
 import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
@@ -12,8 +24,8 @@ import dev.eugenlinde.activitytracker.importer.ImportProperties;
 import dev.eugenlinde.activitytracker.importer.PreviewLimiter;
 import dev.eugenlinde.activitytracker.importer.WorkoutDraft;
 import dev.eugenlinde.activitytracker.importer.WorkoutDraftMapper;
-import dev.eugenlinde.activitytracker.importer.csv.DateOrder;
 import dev.eugenlinde.activitytracker.importer.csv.CsvText;
+import dev.eugenlinde.activitytracker.importer.csv.DateOrder;
 import dev.eugenlinde.activitytracker.importer.dto.ImportPreviewResponse;
 import dev.eugenlinde.activitytracker.importer.dto.SkippedEntryPreview;
 import dev.eugenlinde.activitytracker.importer.dto.StepsPreview;
@@ -28,9 +40,6 @@ import dev.eugenlinde.activitytracker.steps.model.StepEntry;
 import dev.eugenlinde.activitytracker.weight.WeightEntryRepository;
 import dev.eugenlinde.activitytracker.weight.model.WeightEntry;
 import jakarta.validation.Validation;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -39,18 +48,8 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class ImportPreviewServiceTest {
 
@@ -80,8 +79,7 @@ class ImportPreviewServiceTest {
                 new PreviewLimiter(properties, clock),
                 new EntryDatePolicy(clock),
                 properties,
-                Validation.buildDefaultValidatorFactory().getValidator()
-        );
+                Validation.buildDefaultValidatorFactory().getValidator());
         when(activityRepository.countImportFingerprints(USER)).thenReturn(List.of());
         when(weightEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(eq(USER), any(), any()))
                 .thenReturn(List.of());
@@ -95,7 +93,8 @@ class ImportPreviewServiceTest {
 
     private void analysedAsTable() {
         when(mappingService.analyse(anyString()))
-                .thenReturn(new FileAnalysis(FileAnalysis.Kind.TABLE, new TableMapping(1, 0, DateOrder.DMY, 1, 2), null));
+                .thenReturn(
+                        new FileAnalysis(FileAnalysis.Kind.TABLE, new TableMapping(1, 0, DateOrder.DMY, 1, 2), null));
     }
 
     private static WeightEntry storedWeight(String date, String kg) {
@@ -112,7 +111,10 @@ class ImportPreviewServiceTest {
         return entry;
     }
 
-    private static final GridLayout LAYOUT = new GridLayout(1, 0, null,
+    private static final GridLayout LAYOUT = new GridLayout(
+            1,
+            0,
+            null,
             List.of(new GridLayout.Week("Nädal 1", 3, 4, null, null), new GridLayout.Week("Nädal 2", 6, 7, null, null)),
             List.of(new GridLayout.Workout("Treening 1", 4, 5)));
     private static final String GRID_CSV = """
@@ -124,8 +126,8 @@ class ImportPreviewServiceTest {
             """;
 
     private static Session session(double weight, Integer... reps) {
-        return WorkoutDraftMapper.toSession(new WorkoutDraft("x", List.of(
-                new WorkoutDraft.DraftExercise("Kükk", "5-8", weight, null, List.of(reps), null, null))));
+        return WorkoutDraftMapper.toSession(new WorkoutDraft(
+                "x", List.of(new WorkoutDraft.DraftExercise("Kükk", "5-8", weight, null, List.of(reps), null, null))));
     }
 
     private static ActivityRepository.FingerprintCount stored(String fingerprint, long total) {
@@ -149,15 +151,17 @@ class ImportPreviewServiceTest {
         ImportPreviewResponse preview = service.preview(USER, "kaal.csv", bytes(TABLE_CSV), null);
 
         assertEquals("TABLE", preview.kind());
-        assertEquals(List.of(
-                new WeightPreview(LocalDate.parse("2026-11-01"), new BigDecimal("81.3"), null),
-                new WeightPreview(LocalDate.parse("2026-11-02"), new BigDecimal("81.1"), null),
-                new WeightPreview(LocalDate.parse("2026-11-03"), new BigDecimal("80.9"), null)
-        ), preview.weights());
-        assertEquals(List.of(
-                new StepsPreview(LocalDate.parse("2026-11-01"), 10234, null),
-                new StepsPreview(LocalDate.parse("2026-11-02"), 9876, null)
-        ), preview.steps());
+        assertEquals(
+                List.of(
+                        new WeightPreview(LocalDate.parse("2026-11-01"), new BigDecimal("81.3"), null),
+                        new WeightPreview(LocalDate.parse("2026-11-02"), new BigDecimal("81.1"), null),
+                        new WeightPreview(LocalDate.parse("2026-11-03"), new BigDecimal("80.9"), null)),
+                preview.weights());
+        assertEquals(
+                List.of(
+                        new StepsPreview(LocalDate.parse("2026-11-01"), 10234, null),
+                        new StepsPreview(LocalDate.parse("2026-11-02"), 9876, null)),
+                preview.steps());
         assertEquals(0, preview.unchangedWeights());
         assertEquals(0, preview.unchangedSteps());
         assertEquals(0, preview.unreadableRows());
@@ -179,18 +183,20 @@ class ImportPreviewServiceTest {
     void preview_table_leavesOutUnchangedRowsAndShowsTheStoredValueOnChangedOnes() {
         analysedAsTable();
         when(weightEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
-                USER, LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-03")))
+                        USER, LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-03")))
                 .thenReturn(List.of(storedWeight("2026-11-01", "81.3"), storedWeight("2026-11-02", "82.0")));
         when(stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(
-                USER, LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-02")))
+                        USER, LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-02")))
                 .thenReturn(List.of(storedSteps("2026-11-01", 10234), storedSteps("2026-11-02", 9000)));
 
         ImportPreviewResponse preview = service.preview(USER, "kaal.csv", bytes(TABLE_CSV), null);
 
-        assertEquals(List.of(
-                new WeightPreview(LocalDate.parse("2026-11-02"), new BigDecimal("81.1"), new BigDecimal("82.0")),
-                new WeightPreview(LocalDate.parse("2026-11-03"), new BigDecimal("80.9"), null)
-        ), preview.weights());
+        assertEquals(
+                List.of(
+                        new WeightPreview(
+                                LocalDate.parse("2026-11-02"), new BigDecimal("81.1"), new BigDecimal("82.0")),
+                        new WeightPreview(LocalDate.parse("2026-11-03"), new BigDecimal("80.9"), null)),
+                preview.weights());
         assertEquals(List.of(new StepsPreview(LocalDate.parse("2026-11-02"), 9876, 9000)), preview.steps());
         assertEquals(1, preview.unchangedWeights());
         assertEquals(1, preview.unchangedSteps());
@@ -210,7 +216,8 @@ class ImportPreviewServiceTest {
 
     @Test
     void preview_workoutGrid_asksWhereThingsAreAndReadsTheCellsItself() {
-        when(mappingService.analyse(anyString())).thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
+        when(mappingService.analyse(anyString()))
+                .thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
         List<List<String>> parsed = CsvText.parse(GRID_CSV);
         when(mappingService.gridLayout(parsed)).thenReturn(LAYOUT);
 
@@ -218,7 +225,8 @@ class ImportPreviewServiceTest {
 
         assertEquals(5, parsed.size());
         assertEquals("WORKOUT_GRID", preview.kind());
-        assertEquals(List.of("Nädal 1 / Treening 1", "Nädal 2 / Treening 1"),
+        assertEquals(
+                List.of("Nädal 1 / Treening 1", "Nädal 2 / Treening 1"),
                 preview.workouts().stream().map(workout -> workout.label()).toList());
         assertEquals(session(100.0, 8, 7), preview.workouts().getFirst().details());
         assertEquals(false, preview.workouts().getFirst().alreadyImported());
@@ -229,31 +237,42 @@ class ImportPreviewServiceTest {
 
     @Test
     void preview_workoutGrid_moreWorkoutsThanOneConfirmCanTake_isTooLarge() {
-        when(mappingService.analyse(anyString())).thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
+        when(mappingService.analyse(anyString()))
+                .thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
         List<GridLayout.Workout> workouts = new ArrayList<>();
         StringBuilder csv = new StringBuilder();
         for (int i = 1; i <= 201; i++) {
             workouts.add(new GridLayout.Workout("T" + i, i, i));
             csv.append("Kükk,5\n");
         }
-        when(mappingService.gridLayout(any())).thenReturn(new GridLayout(0, null, null,
-                List.of(new GridLayout.Week("N1", null, 1, null, null)), workouts));
+        when(mappingService.gridLayout(any()))
+                .thenReturn(new GridLayout(
+                        0, null, null, List.of(new GridLayout.Week("N1", null, 1, null, null)), workouts));
 
-        assertThrows(ImportTooLargeException.class, () -> service.preview(USER, "plaan.csv", bytes(csv.toString()), null));
+        assertThrows(
+                ImportTooLargeException.class, () -> service.preview(USER, "plaan.csv", bytes(csv.toString()), null));
     }
 
     @Test
     void preview_workoutGrid_marksAlreadyImportedByCount() {
-        when(mappingService.analyse(anyString())).thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
-        when(mappingService.gridLayout(any())).thenReturn(new GridLayout(0, null, null,
-                List.of(new GridLayout.Week("N1", 1, 2, null, null), new GridLayout.Week("N2", 3, 4, null, null),
-                        new GridLayout.Week("N3", 5, 6, null, null), new GridLayout.Week("N4", 7, 8, null, null)),
-                List.of(new GridLayout.Workout("T1", 1, 1))));
+        when(mappingService.analyse(anyString()))
+                .thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
+        when(mappingService.gridLayout(any()))
+                .thenReturn(new GridLayout(
+                        0,
+                        null,
+                        null,
+                        List.of(
+                                new GridLayout.Week("N1", 1, 2, null, null),
+                                        new GridLayout.Week("N2", 3, 4, null, null),
+                                new GridLayout.Week("N3", 5, 6, null, null),
+                                        new GridLayout.Week("N4", 7, 8, null, null)),
+                        List.of(new GridLayout.Workout("T1", 1, 1))));
         when(activityRepository.countImportFingerprints(USER))
                 .thenReturn(List.of(stored(ImportFingerprint.of(session(100.0, 8, 7)), 2), stored("someoneelse", 5)));
 
-        ImportPreviewResponse preview = service.preview(USER, "plaan.csv",
-                bytes("Kükk,100,\"8, 7\",100,\"8, 7\",102.5,\"8, 7\",100,\"8, 7\"\n"), null);
+        ImportPreviewResponse preview = service.preview(
+                USER, "plaan.csv", bytes("Kükk,100,\"8, 7\",100,\"8, 7\",102.5,\"8, 7\",100,\"8, 7\"\n"), null);
 
         List<Boolean> marks = new ArrayList<>();
         preview.workouts().forEach(workout -> marks.add(workout.alreadyImported()));
@@ -262,23 +281,29 @@ class ImportPreviewServiceTest {
 
     @Test
     void preview_workoutGrid_tooManyExercisesForAStoredWorkout_isRefusedWithItsLabel() {
-        when(mappingService.analyse(anyString())).thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
-        when(mappingService.gridLayout(any())).thenReturn(new GridLayout(0, null, null,
-                List.of(new GridLayout.Week("N1", null, 1, null, null)),
-                List.of(new GridLayout.Workout("T1", 1, 13))));
+        when(mappingService.analyse(anyString()))
+                .thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
+        when(mappingService.gridLayout(any()))
+                .thenReturn(new GridLayout(
+                        0,
+                        null,
+                        null,
+                        List.of(new GridLayout.Week("N1", null, 1, null, null)),
+                        List.of(new GridLayout.Workout("T1", 1, 13))));
         StringBuilder csv = new StringBuilder();
         for (int i = 0; i < 13; i++) {
             csv.append("Harjutus ").append(i).append(",5\n");
         }
 
-        ImportTooLargeException refusal = assertThrows(ImportTooLargeException.class,
-                () -> service.preview(USER, "plaan.csv", bytes(csv.toString()), null));
+        ImportTooLargeException refusal = assertThrows(
+                ImportTooLargeException.class, () -> service.preview(USER, "plaan.csv", bytes(csv.toString()), null));
         assertTrue(refusal.getMessage().contains("N1 / T1"), refusal.getMessage());
     }
 
     @Test
     void preview_workoutGrid_sheetWithoutTheGridLayout_returnsNothingToImport() {
-        when(mappingService.analyse(anyString())).thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
+        when(mappingService.analyse(anyString()))
+                .thenReturn(new FileAnalysis(FileAnalysis.Kind.WORKOUT_GRID, null, null));
         when(mappingService.gridLayout(any())).thenReturn(new GridLayout(0, null, null, List.of(), List.of()));
 
         ImportPreviewResponse preview = service.preview(USER, "plaan.csv", bytes(GRID_CSV), null);
@@ -295,8 +320,11 @@ class ImportPreviewServiceTest {
             """;
 
     private void analysedAsDayGrid() {
-        when(mappingService.analyse(anyString())).thenReturn(new FileAnalysis(FileAnalysis.Kind.DAY_GRID, null,
-                new DayGridMapping(0, "Kuupäev", "Kaal", "Sammud", DateOrder.DMY)));
+        when(mappingService.analyse(anyString()))
+                .thenReturn(new FileAnalysis(
+                        FileAnalysis.Kind.DAY_GRID,
+                        null,
+                        new DayGridMapping(0, "Kuupäev", "Kaal", "Sammud", DateOrder.DMY)));
     }
 
     @Test
@@ -307,14 +335,16 @@ class ImportPreviewServiceTest {
 
         assertEquals("TABLE", preview.kind());
         assertEquals(2026, preview.assumedYear());
-        assertEquals(List.of(
-                new WeightPreview(LocalDate.parse("2026-01-05"), new BigDecimal("81.3"), null),
-                new WeightPreview(LocalDate.parse("2026-01-07"), new BigDecimal("80.9"), null)
-        ), preview.weights());
-        assertEquals(List.of(
-                new StepsPreview(LocalDate.parse("2026-01-05"), 10234, null),
-                new StepsPreview(LocalDate.parse("2026-01-06"), 9876, null)
-        ), preview.steps());
+        assertEquals(
+                List.of(
+                        new WeightPreview(LocalDate.parse("2026-01-05"), new BigDecimal("81.3"), null),
+                        new WeightPreview(LocalDate.parse("2026-01-07"), new BigDecimal("80.9"), null)),
+                preview.weights());
+        assertEquals(
+                List.of(
+                        new StepsPreview(LocalDate.parse("2026-01-05"), 10234, null),
+                        new StepsPreview(LocalDate.parse("2026-01-06"), 9876, null)),
+                preview.steps());
         assertEquals(0, preview.unreadableRows());
         verify(mappingService, never()).gridLayout(any());
     }
@@ -333,14 +363,20 @@ class ImportPreviewServiceTest {
     void preview_dayGrid_yearInTheFileNameThatWouldPutTheDataInTheFuture_isNotUsed() {
         analysedAsDayGrid();
 
-        assertEquals(2026, service.preview(USER, "plaan 2027.csv", bytes(DAY_GRID_CSV), null).assumedYear());
+        assertEquals(
+                2026,
+                service.preview(USER, "plaan 2027.csv", bytes(DAY_GRID_CSV), null)
+                        .assumedYear());
     }
 
     @Test
     void preview_dayGrid_twoDifferentYearsInTheFileName_areNotUsed() {
         analysedAsDayGrid();
 
-        assertEquals(2026, service.preview(USER, "2024-2025 kokku.csv", bytes(DAY_GRID_CSV), null).assumedYear());
+        assertEquals(
+                2026,
+                service.preview(USER, "2024-2025 kokku.csv", bytes(DAY_GRID_CSV), null)
+                        .assumedYear());
     }
 
     @Test
@@ -375,7 +411,8 @@ class ImportPreviewServiceTest {
     void preview_table_hasNoAssumedYear() {
         analysedAsTable();
 
-        assertEquals(null, service.preview(USER, "kaal.csv", bytes(TABLE_CSV), 2020).assumedYear());
+        assertEquals(
+                null, service.preview(USER, "kaal.csv", bytes(TABLE_CSV), 2020).assumedYear());
     }
 
     @Test
@@ -385,12 +422,15 @@ class ImportPreviewServiceTest {
         ImportPreviewResponse preview = service.preview(USER, "x.csv", bytes("tere,maailm\n"), null);
 
         assertEquals("UNKNOWN", preview.kind());
-        assertTrue(preview.workouts().isEmpty() && preview.weights().isEmpty() && preview.steps().isEmpty());
+        assertTrue(preview.workouts().isEmpty()
+                && preview.weights().isEmpty()
+                && preview.steps().isEmpty());
     }
 
     @Test
     void preview_notACsvName_isRefusedBeforeTheModelIsAsked() {
-        assertThrows(UnsupportedMediaTypeException.class, () -> service.preview(USER, "plaan.xlsx", bytes("a,b\n"), null));
+        assertThrows(
+                UnsupportedMediaTypeException.class, () -> service.preview(USER, "plaan.xlsx", bytes("a,b\n"), null));
         assertThrows(UnsupportedMediaTypeException.class, () -> service.preview(USER, null, bytes("a,b\n"), null));
         verifyNoInteractions(mappingService);
     }
@@ -424,7 +464,8 @@ class ImportPreviewServiceTest {
         analysedAsTable();
         service.preview(USER, "kaal.csv", bytes(TABLE_CSV), null);
 
-        assertThrows(ImportLimitExceededException.class, () -> service.preview(USER, "kaal.csv", bytes(TABLE_CSV), null));
+        assertThrows(
+                ImportLimitExceededException.class, () -> service.preview(USER, "kaal.csv", bytes(TABLE_CSV), null));
         verify(mappingService).analyse(anyString());
     }
 
@@ -432,10 +473,13 @@ class ImportPreviewServiceTest {
     void preview_refusedFiles_doNotUseUpTheDailyLimit() {
         properties.setDailyPreviewLimit(1);
         analysedAsTable();
-        assertThrows(UnsupportedMediaTypeException.class, () -> service.preview(USER, "plaan.xlsx", bytes("a,b\n"), null));
+        assertThrows(
+                UnsupportedMediaTypeException.class, () -> service.preview(USER, "plaan.xlsx", bytes("a,b\n"), null));
         assertThrows(EmptyImportFileException.class, () -> service.preview(USER, "x.csv", new byte[0], null));
 
-        assertEquals("TABLE", service.preview(USER, "kaal.csv", bytes(TABLE_CSV), null).kind());
+        assertEquals(
+                "TABLE",
+                service.preview(USER, "kaal.csv", bytes(TABLE_CSV), null).kind());
     }
 
     @Test
@@ -450,10 +494,14 @@ class ImportPreviewServiceTest {
 
     @Test
     void preview_doesNotHoldADatabaseTransactionWhileTheModelIsAsked() throws NoSuchMethodException {
-        assertEquals(null, ImportPreviewService.class
-                .getMethod("preview", Long.class, String.class, byte[].class, Integer.class)
-                .getAnnotation(org.springframework.transaction.annotation.Transactional.class));
-        assertEquals(null, ImportPreviewService.class
-                .getAnnotation(org.springframework.transaction.annotation.Transactional.class));
+        assertEquals(
+                null,
+                ImportPreviewService.class
+                        .getMethod("preview", Long.class, String.class, byte[].class, Integer.class)
+                        .getAnnotation(org.springframework.transaction.annotation.Transactional.class));
+        assertEquals(
+                null,
+                ImportPreviewService.class.getAnnotation(
+                        org.springframework.transaction.annotation.Transactional.class));
     }
 }

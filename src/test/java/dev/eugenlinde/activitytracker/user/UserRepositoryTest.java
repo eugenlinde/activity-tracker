@@ -1,5 +1,8 @@
 package dev.eugenlinde.activitytracker.user;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
@@ -10,15 +13,13 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class UserRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private UserRepository userRepository;
 
@@ -84,13 +85,19 @@ class UserRepositoryTest {
         entityManager.flush();
         entityManager.clear();
 
-        assertEquals(user.getId(), userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("mixed.case@example.com")
-                .orElseThrow().getId());
+        assertEquals(
+                user.getId(),
+                userRepository
+                        .findFirstByEmailIgnoreCaseOrderByIdAsc("mixed.case@example.com")
+                        .orElseThrow()
+                        .getId());
     }
 
     @Test
     void findFirstByEmailIgnoreCase_whenUnknown_returnsEmpty() {
-        assertTrue(userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("nobody-here@example.com").isEmpty());
+        assertTrue(userRepository
+                .findFirstByEmailIgnoreCaseOrderByIdAsc("nobody-here@example.com")
+                .isEmpty());
     }
 
     @Test
@@ -100,8 +107,12 @@ class UserRepositoryTest {
         entityManager.flush();
         entityManager.clear();
 
-        assertEquals(older.getId(), userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("TWIN@example.com")
-                .orElseThrow().getId());
+        assertEquals(
+                older.getId(),
+                userRepository
+                        .findFirstByEmailIgnoreCaseOrderByIdAsc("TWIN@example.com")
+                        .orElseThrow()
+                        .getId());
     }
 
     private User persistUser(String email) {

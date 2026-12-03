@@ -12,6 +12,12 @@ import dev.eugenlinde.activitytracker.openrouter.OpenRouterException;
 import dev.eugenlinde.activitytracker.openrouter.OpenRouterProperties;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -19,13 +25,6 @@ import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
 
 @Slf4j
 @Service
@@ -49,8 +48,7 @@ public class ImportMappingService {
             OpenRouterClient openRouterClient,
             OpenRouterProperties openRouterProperties,
             JsonMapper jsonMapper,
-            Validator validator
-    ) {
+            Validator validator) {
         this.openRouterClient = openRouterClient;
         this.openRouterProperties = openRouterProperties;
         this.jsonMapper = jsonMapper;
@@ -62,13 +60,25 @@ public class ImportMappingService {
     }
 
     public FileAnalysis analyse(String fileHead) {
-        return ask(analysisPrompt, "file_analysis", analysisSchema, fileHead, ANALYSIS_MAX_TOKENS,
-                FileAnalysis.class, ImportMappingService::analysisProblems);
+        return ask(
+                analysisPrompt,
+                "file_analysis",
+                analysisSchema,
+                fileHead,
+                ANALYSIS_MAX_TOKENS,
+                FileAnalysis.class,
+                ImportMappingService::analysisProblems);
     }
 
     public GridLayout gridLayout(List<List<String>> rows) {
-        return ask(gridPrompt, "grid_layout", gridSchema, GridText.indexed(rows), GRID_MAX_TOKENS,
-                GridLayout.class, layout -> GridLayoutChecks.problems(rows, layout));
+        return ask(
+                gridPrompt,
+                "grid_layout",
+                gridSchema,
+                GridText.indexed(rows),
+                GRID_MAX_TOKENS,
+                GridLayout.class,
+                layout -> GridLayoutChecks.problems(rows, layout));
     }
 
     JsonNode analysisSchema() {
@@ -85,11 +95,14 @@ public class ImportMappingService {
                 return List.of("dayGrid: must be given when kind is DAY_GRID");
             }
             if (analysis.dayGrid().weightLabel() == null && analysis.dayGrid().stepsLabel() == null) {
-                return List.of("dayGrid: weightLabel and stepsLabel are both null; a DAY_GRID needs at least one of them");
+                return List.of(
+                        "dayGrid: weightLabel and stepsLabel are both null; a DAY_GRID needs at least one of them");
             }
             String dateLabel = analysis.dayGrid().dateLabel().strip();
-            if (dateLabel.equalsIgnoreCase(String.valueOf(analysis.dayGrid().weightLabel()).strip())
-                    || dateLabel.equalsIgnoreCase(String.valueOf(analysis.dayGrid().stepsLabel()).strip())) {
+            if (dateLabel.equalsIgnoreCase(
+                            String.valueOf(analysis.dayGrid().weightLabel()).strip())
+                    || dateLabel.equalsIgnoreCase(
+                            String.valueOf(analysis.dayGrid().stepsLabel()).strip())) {
                 return List.of("dayGrid: dateLabel is the same as weightLabel or stepsLabel; they are different rows");
             }
             return List.of();
@@ -113,8 +126,7 @@ public class ImportMappingService {
             String userContent,
             int maxTokens,
             Class<T> type,
-            Function<T, List<String>> extraChecks
-    ) {
+            Function<T, List<String>> extraChecks) {
         List<Message> messages = new ArrayList<>();
         messages.add(new Message(Role.SYSTEM, systemPrompt));
         messages.add(new Message(Role.USER, userContent));
@@ -142,7 +154,8 @@ public class ImportMappingService {
             }
             log.warn("Import mapping {} attempt {} rejected: {}", schemaName, attempt, problems);
             messages.add(new Message(Role.ASSISTANT, content));
-            messages.add(new Message(Role.USER,
+            messages.add(new Message(
+                    Role.USER,
                     "That answer was rejected. Fix these problems and answer again with the complete JSON:\n"
                             + String.join("\n", problems)));
         }
@@ -155,27 +168,28 @@ public class ImportMappingService {
                 openRouterProperties.getModel(),
                 List.copyOf(messages),
                 new ChatCompletionRequest.ResponseFormat(
-                        "json_schema",
-                        new ChatCompletionRequest.JsonSchema(schemaName, true, schema)
-                ),
+                        "json_schema", new ChatCompletionRequest.JsonSchema(schemaName, true, schema)),
                 0.0,
-                maxTokens
-        );
+                maxTokens);
         ChatCompletionResponse response;
         try {
             response = openRouterClient.call(request);
         } catch (OpenRouterException upstream) {
             throw new ImportMappingException("The model could not be reached (" + reason(upstream) + ")");
         }
-        if (response.choices() == null || response.choices().isEmpty()
+        if (response.choices() == null
+                || response.choices().isEmpty()
                 || response.choices().getFirst().message() == null
                 || response.choices().getFirst().message().content() == null) {
             throw new ImportMappingException("The model returned no answer");
         }
         ChatCompletionResponse.Choice choice = response.choices().getFirst();
         ChatCompletionResponse.Usage usage = response.usage();
-        log.info("Import mapping {} attempt {}: model {}, tokens in {} out {}",
-                schemaName, attempt, openRouterProperties.getModel(),
+        log.info(
+                "Import mapping {} attempt {}: model {}, tokens in {} out {}",
+                schemaName,
+                attempt,
+                openRouterProperties.getModel(),
                 usage == null ? null : usage.promptTokens(),
                 usage == null ? null : usage.completionTokens());
         if (FINISH_CUT_OFF.equals(choice.finishReason())) {

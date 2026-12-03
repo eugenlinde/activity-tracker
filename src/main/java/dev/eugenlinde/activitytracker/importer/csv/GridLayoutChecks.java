@@ -1,7 +1,6 @@
 package dev.eugenlinde.activitytracker.importer.csv;
 
 import dev.eugenlinde.activitytracker.importer.llm.GridLayout;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,8 +13,7 @@ public final class GridLayoutChecks {
     private static final int MAX_PROBLEMS = 10;
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
-    private GridLayoutChecks() {
-    }
+    private GridLayoutChecks() {}
 
     public static List<String> problems(List<List<String>> rows, GridLayout layout) {
         List<String> problems = new ArrayList<>();
@@ -60,7 +58,8 @@ public final class GridLayoutChecks {
         for (int i = 1; i < layout.weeks().size(); i++) {
             GridLayout.Week week = layout.weeks().get(i);
             boolean alike = Objects.equals(offset(first.weightColumn(), first), offset(week.weightColumn(), week))
-                    && Objects.equals(offset(first.repsInReserveColumn(), first), offset(week.repsInReserveColumn(), week))
+                    && Objects.equals(
+                            offset(first.repsInReserveColumn(), first), offset(week.repsInReserveColumn(), week))
                     && Objects.equals(offset(first.commentColumn(), first), offset(week.commentColumn(), week));
             if (!alike) {
                 problems.add("weeks[" + i + "]: its columns are not in the same order and spacing as in weeks[0]");
@@ -77,7 +76,10 @@ public final class GridLayoutChecks {
     }
 
     private static void weekLabelsFromTheSheet(List<List<String>> rows, GridLayout layout, List<String> problems) {
-        int firstWorkoutRow = layout.workouts().stream().mapToInt(GridLayout.Workout::firstRow).min().orElse(1);
+        int firstWorkoutRow = layout.workouts().stream()
+                .mapToInt(GridLayout.Workout::firstRow)
+                .min()
+                .orElse(1);
         for (int i = 0; i < layout.weeks().size(); i++) {
             GridLayout.Week week = layout.weeks().get(i);
             int afterColumn = i == 0 ? -1 : layout.weeks().get(i - 1).repsColumn();
@@ -109,7 +111,8 @@ public final class GridLayoutChecks {
             int previousLastRow = layout.workouts().stream()
                     .mapToInt(GridLayout.Workout::lastRow)
                     .filter(lastRow -> lastRow < workout.firstRow())
-                    .max().orElse(0);
+                    .max()
+                    .orElse(0);
             if (!hasCell(rows, workout.label(), previousLastRow + 1, workout.firstRow(), 0, Integer.MAX_VALUE)) {
                 problems.add("workouts[" + i + "].label is not the text of a cell between the workout before "
                         + "and this workout's first row");
@@ -136,8 +139,7 @@ public final class GridLayoutChecks {
     }
 
     private static boolean hasCell(
-            List<List<String>> rows, String text, int firstRow, int lastRow, int firstColumn, int lastColumn
-    ) {
+            List<List<String>> rows, String text, int firstRow, int lastRow, int firstColumn, int lastColumn) {
         String wanted = normalise(text);
         for (int number = Math.max(firstRow, 1); number <= Math.min(lastRow, rows.size()); number++) {
             List<String> row = rows.get(number - 1);
@@ -151,6 +153,8 @@ public final class GridLayoutChecks {
     }
 
     static String normalise(String text) {
-        return WHITESPACE.matcher(text.replace(' ', ' ').replace(' ', ' ').strip()).replaceAll(" ");
+        return WHITESPACE
+                .matcher(text.replace(' ', ' ').replace(' ', ' ').strip())
+                .replaceAll(" ");
     }
 }

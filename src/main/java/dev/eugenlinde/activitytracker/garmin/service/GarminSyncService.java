@@ -7,14 +7,13 @@ import dev.eugenlinde.activitytracker.garmin.GarminException;
 import dev.eugenlinde.activitytracker.garmin.model.GarminConnection;
 import dev.eugenlinde.activitytracker.garmin.model.GarminSyncStatus;
 import dev.eugenlinde.activitytracker.steps.service.StepsService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
@@ -34,8 +33,7 @@ public class GarminSyncService {
             StepsService stepsService,
             GarminConnectionService garminConnectionService,
             EntryDatePolicy entryDatePolicy,
-            Clock clock
-    ) {
+            Clock clock) {
         this.garminConnectionRepository = garminConnectionRepository;
         this.garminClient = garminClient;
         this.stepsService = stepsService;
@@ -64,13 +62,19 @@ public class GarminSyncService {
             log.warn("Garmin sync failed for user {}: {}", userId, failure.getMessage());
             status = GarminSyncStatus.FAILED;
         } catch (Exception failure) {
-            log.warn("Garmin sync failed for user {}: {}", userId, failure.getClass().getSimpleName());
+            log.warn(
+                    "Garmin sync failed for user {}: {}",
+                    userId,
+                    failure.getClass().getSimpleName());
             status = GarminSyncStatus.FAILED;
         }
         try {
             garminConnectionService.recordSync(userId, status, clock.instant());
         } catch (Exception failure) {
-            log.warn("Garmin sync result not recorded for user {}: {}", userId, failure.getClass().getSimpleName());
+            log.warn(
+                    "Garmin sync result not recorded for user {}: {}",
+                    userId,
+                    failure.getClass().getSimpleName());
         }
     }
 
@@ -86,7 +90,8 @@ public class GarminSyncService {
 
     private List<LocalDate> datesToFetch(GarminConnection connection) {
         LocalDate today = entryDatePolicy.today();
-        LocalDate firstAllowed = connection.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate();
+        LocalDate firstAllowed =
+                connection.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate();
         return List.of(today.minusDays(1), today).stream()
                 .filter(date -> !date.isBefore(firstAllowed))
                 .toList();

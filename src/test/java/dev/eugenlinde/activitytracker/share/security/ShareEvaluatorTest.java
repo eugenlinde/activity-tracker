@@ -1,21 +1,20 @@
 package dev.eugenlinde.activitytracker.share.security;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.model.Activity;
 import dev.eugenlinde.activitytracker.media.MediaRepository;
 import dev.eugenlinde.activitytracker.media.model.Media;
 import dev.eugenlinde.activitytracker.share.ShareRepository;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class ShareEvaluatorTest {
     private final Long ownerId = 1L;
@@ -44,7 +43,8 @@ class ShareEvaluatorTest {
         ReflectionTestUtils.setField(media, "id", mediaId);
         media.setActivity(activity);
 
-        when(mockedShareRepository.existsByOwnerIdAndViewerId(ownerId, viewerId)).thenReturn(true);
+        when(mockedShareRepository.existsByOwnerIdAndViewerId(ownerId, viewerId))
+                .thenReturn(true);
     }
 
     @Test

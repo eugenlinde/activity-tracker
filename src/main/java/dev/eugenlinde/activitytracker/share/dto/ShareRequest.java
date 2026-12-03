@@ -8,8 +8,7 @@ import jakarta.validation.constraints.Size;
 
 public record ShareRequest(
         @Email @NotNull @NotBlank String email,
-        @Size(max = 100) String name
-) {
+        @Size(max = 100) String name) {
     public ShareRequest {
         email = EmailAddress.normalize(email);
     }

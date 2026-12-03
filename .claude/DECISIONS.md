@@ -1979,3 +1979,20 @@ developer says when to merge.
   change handed over as a patch, or a second user account on the runner.
   Residual risk and the off switch are in `docs/ARCHITECTURE.md`,
   "Factory: implementation agent".
+
+## 2026-12-03 — Full Java formatting; the rest of the audit closed at the lead's discretion
+
+- Developer's word: "finish it yourself as you see fit". Project lead's
+  calls:
+  - Audit F-15: palantir-java-format 2.103.0 through Spotless, the whole
+    codebase reformatted once (215 files, no behaviour change, 861 tests
+    pass). Possible now because the agents run `factory-check backend`,
+    which formats before it builds. An edit hook in
+    `.claude/settings.json` does the same in interactive sessions; delete
+    that file if the pause after a Java edit annoys.
+  - Audit F-19: the delegation of approvals holds only in a session
+    where the developer says so; otherwise `protected-area` pull requests
+    wait for the developer (`CLAUDE.md`, "Hard rules").
+  - Audit F-18, F-20: the run summary names which check the agent ran;
+    browser screenshots are kept with the agent's run; two more rows in
+    the numbers.

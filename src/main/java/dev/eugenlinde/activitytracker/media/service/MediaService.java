@@ -11,6 +11,10 @@ import dev.eugenlinde.activitytracker.media.dto.MediaDownload;
 import dev.eugenlinde.activitytracker.media.dto.MediaResponse;
 import dev.eugenlinde.activitytracker.media.model.Media;
 import dev.eugenlinde.activitytracker.media.storage.StorageService;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
@@ -21,11 +25,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.List;
-import java.util.stream.Collectors;
-
 @Slf4j
 @Service
 public class MediaService {
@@ -34,10 +33,7 @@ public class MediaService {
     private final StorageService storageService;
 
     public MediaService(
-            MediaRepository mediaRepository,
-            ActivityRepository activityRepository,
-            StorageService storageService
-    ) {
+            MediaRepository mediaRepository, ActivityRepository activityRepository, StorageService storageService) {
         this.mediaRepository = mediaRepository;
         this.activityRepository = activityRepository;
         this.storageService = storageService;
@@ -45,7 +41,8 @@ public class MediaService {
 
     @Transactional()
     public MediaResponse uploadMedia(Long id, MultipartFile multipartFile, Long userId) {
-        Activity activity = activityRepository.findByIdAndUserId(id, userId).orElseThrow(ActivityNotFoundException::new);
+        Activity activity =
+                activityRepository.findByIdAndUserId(id, userId).orElseThrow(ActivityNotFoundException::new);
 
         try {
             String contentType = multipartFile.getContentType();

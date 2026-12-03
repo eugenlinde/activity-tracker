@@ -1,11 +1,18 @@
 package dev.eugenlinde.activitytracker.repository;
 
+import static dev.eugenlinde.activitytracker.activity.ActivityDetailsFixtures.session;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.model.Activity;
 import dev.eugenlinde.activitytracker.activity.model.ActivityType;
 import dev.eugenlinde.activitytracker.activity.model.Session;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Duration;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,20 +21,13 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.Duration;
-import java.time.Instant;
-
-import static dev.eugenlinde.activitytracker.activity.ActivityDetailsFixtures.session;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class ActivityDetailsPersistenceTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private ActivityRepository activityRepository;
 
@@ -61,7 +61,8 @@ class ActivityDetailsPersistenceTest {
         Long id = persistActivity(session()).getId();
         entityManager.flush();
 
-        Object type = entityManager.getEntityManager()
+        Object type = entityManager
+                .getEntityManager()
                 .createNativeQuery("select jsonb_typeof(details) from activities where id = :id")
                 .setParameter("id", id)
                 .getSingleResult();
@@ -74,7 +75,8 @@ class ActivityDetailsPersistenceTest {
         Long id = persistActivity(null).getId();
         entityManager.flush();
 
-        Object isSqlNull = entityManager.getEntityManager()
+        Object isSqlNull = entityManager
+                .getEntityManager()
                 .createNativeQuery("select details is null from activities where id = :id")
                 .setParameter("id", id)
                 .getSingleResult();

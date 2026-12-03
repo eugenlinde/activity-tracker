@@ -2,13 +2,12 @@ package dev.eugenlinde.activitytracker.share.model;
 
 import dev.eugenlinde.activitytracker.user.model.User;
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SoftDelete;
 import org.hibernate.annotations.SoftDeleteType;
-
-import java.time.Instant;
 
 @Entity
 @Table(name = "shares")
@@ -18,20 +17,22 @@ public class Share {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Getter
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
     @Getter
     @Setter
     private User owner;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "viewer_id", nullable = false)
     @Getter
     @Setter
     private User viewer;
+
     @CreationTimestamp
     @Getter
     private Instant createdAt;
 
-    public Share() {
-    }
+    public Share() {}
 }

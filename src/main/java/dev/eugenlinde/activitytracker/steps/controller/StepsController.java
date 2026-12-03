@@ -7,6 +7,8 @@ import dev.eugenlinde.activitytracker.steps.dto.StepsResponse;
 import dev.eugenlinde.activitytracker.steps.dto.StepsSummaryResponse;
 import dev.eugenlinde.activitytracker.steps.service.StepsService;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,9 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/steps")
@@ -36,8 +35,7 @@ public class StepsController {
     public ResponseEntity<List<StepsResponse>> getSteps(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
-    ) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return ResponseEntity.ok(stepsService.findAll(userId(jwt), from, to));
     }
 
@@ -45,8 +43,7 @@ public class StepsController {
     public ResponseEntity<StepsSummaryResponse> getSummary(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
-    ) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return ResponseEntity.ok(stepsService.summarize(userId(jwt), from, to));
     }
 
@@ -57,26 +54,24 @@ public class StepsController {
 
     @PutMapping("/goal")
     public ResponseEntity<StepsGoalResponse> putGoal(
-            @RequestBody @Valid StepsGoalRequest request,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
-        return ResponseEntity.ok(stepsService.updateGoal(userId(jwt), request.goal().intValueExact()));
+            @RequestBody @Valid StepsGoalRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(
+                stepsService.updateGoal(userId(jwt), request.goal().intValueExact()));
     }
 
     @PutMapping("/{date}")
     public ResponseEntity<StepsResponse> putSteps(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestBody @Valid StepsRequest stepsRequest,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
-        return ResponseEntity.ok(stepsService.upsert(userId(jwt), date, stepsRequest.steps().intValueExact()));
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(
+                stepsService.upsert(userId(jwt), date, stepsRequest.steps().intValueExact()));
     }
 
     @DeleteMapping("/{date}")
     public ResponseEntity<Void> deleteSteps(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+            @AuthenticationPrincipal Jwt jwt) {
         stepsService.delete(userId(jwt), date);
         return ResponseEntity.noContent().build();
     }

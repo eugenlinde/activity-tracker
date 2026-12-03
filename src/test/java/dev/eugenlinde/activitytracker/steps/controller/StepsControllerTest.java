@@ -1,33 +1,5 @@
 package dev.eugenlinde.activitytracker.steps.controller;
 
-import dev.eugenlinde.activitytracker.activity.ActivityRepository;
-import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
-import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
-import dev.eugenlinde.activitytracker.common.exception.StepEntryNotFoundException;
-import dev.eugenlinde.activitytracker.config.SecurityConfig;
-import dev.eugenlinde.activitytracker.media.MediaRepository;
-import dev.eugenlinde.activitytracker.share.ShareRepository;
-import dev.eugenlinde.activitytracker.common.exception.UserNotFoundException;
-import dev.eugenlinde.activitytracker.steps.dto.StepsGoalResponse;
-import dev.eugenlinde.activitytracker.steps.dto.StepsResponse;
-import dev.eugenlinde.activitytracker.steps.dto.StepsSummaryResponse;
-import dev.eugenlinde.activitytracker.steps.service.StepsService;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDate;
-import java.util.List;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doThrow;
@@ -42,6 +14,33 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import dev.eugenlinde.activitytracker.activity.ActivityRepository;
+import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
+import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
+import dev.eugenlinde.activitytracker.common.exception.StepEntryNotFoundException;
+import dev.eugenlinde.activitytracker.common.exception.UserNotFoundException;
+import dev.eugenlinde.activitytracker.config.SecurityConfig;
+import dev.eugenlinde.activitytracker.media.MediaRepository;
+import dev.eugenlinde.activitytracker.share.ShareRepository;
+import dev.eugenlinde.activitytracker.steps.dto.StepsGoalResponse;
+import dev.eugenlinde.activitytracker.steps.dto.StepsResponse;
+import dev.eugenlinde.activitytracker.steps.dto.StepsSummaryResponse;
+import dev.eugenlinde.activitytracker.steps.service.StepsService;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
 @WebMvcTest(StepsController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -50,20 +49,23 @@ class StepsControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private StepsService stepsService;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
 
     private final Long userId = 7L;
 
     private static JwtRequestPostProcessor authenticatedAs(Long userId) {
-        return jwt()
-                .jwt(builder -> builder.subject(String.valueOf(userId)))
+        return jwt().jwt(builder -> builder.subject(String.valueOf(userId)))
                 .authorities(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
@@ -136,14 +138,15 @@ class StepsControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "{}",
-            "{\"steps\": null}",
-            "{\"steps\": -1}",
-            "{\"steps\": 100001}",
-            "{\"steps\": 9870.5}",
-            "{\"steps\": \"many\"}"
-    })
+    @ValueSource(
+            strings = {
+                "{}",
+                "{\"steps\": null}",
+                "{\"steps\": -1}",
+                "{\"steps\": 100001}",
+                "{\"steps\": 9870.5}",
+                "{\"steps\": \"many\"}"
+            })
     void putSteps_withInvalidBody_returns400AndSavesNothing(String body) throws Exception {
         mockMvc.perform(put("/api/steps/2026-11-13")
                         .with(authenticatedAs(userId))
@@ -198,8 +201,7 @@ class StepsControllerTest {
 
     @Test
     void getSummary_withoutToken_returns401() throws Exception {
-        mockMvc.perform(get("/api/steps/summary?from=2026-10-01&to=2026-11-13"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/steps/summary?from=2026-10-01&to=2026-11-13")).andExpect(status().isUnauthorized());
 
         verifyNoInteractions(stepsService);
     }
@@ -207,8 +209,8 @@ class StepsControllerTest {
     @Test
     void getSummary_withRange_returnsTheSummaryForTheCaller() throws Exception {
         LocalDate from = LocalDate.parse("2026-10-01");
-        when(stepsService.summarize(userId, from, DATE)).thenReturn(
-                new StepsSummaryResponse(from, DATE, 2, 17870, 8935, new StepsResponse(DATE, 9870)));
+        when(stepsService.summarize(userId, from, DATE))
+                .thenReturn(new StepsSummaryResponse(from, DATE, 2, 17870, 8935, new StepsResponse(DATE, 9870)));
 
         mockMvc.perform(get("/api/steps/summary?from=2026-10-01&to=2026-11-13").with(authenticatedAs(userId)))
                 .andExpect(status().isOk())
@@ -307,15 +309,16 @@ class StepsControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "{}",
-            "{\"goal\": null}",
-            "{\"goal\": 0}",
-            "{\"goal\": -1}",
-            "{\"goal\": 100001}",
-            "{\"goal\": 9000.5}",
-            "{\"goal\": \"many\"}"
-    })
+    @ValueSource(
+            strings = {
+                "{}",
+                "{\"goal\": null}",
+                "{\"goal\": 0}",
+                "{\"goal\": -1}",
+                "{\"goal\": 100001}",
+                "{\"goal\": 9000.5}",
+                "{\"goal\": \"many\"}"
+            })
     void putGoal_withInvalidBody_returns400AndSavesNothing(String body) throws Exception {
         mockMvc.perform(put("/api/steps/goal")
                         .with(authenticatedAs(userId))
@@ -343,8 +346,7 @@ class StepsControllerTest {
     void getGoal_whenUserIsGone_returns404() throws Exception {
         when(stepsService.findGoal(userId)).thenThrow(new UserNotFoundException());
 
-        mockMvc.perform(get("/api/steps/goal").with(authenticatedAs(userId)))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/steps/goal").with(authenticatedAs(userId))).andExpect(status().isNotFound());
     }
 
     @Test

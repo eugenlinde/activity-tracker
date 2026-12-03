@@ -1,5 +1,9 @@
 package dev.eugenlinde.activitytracker.share.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import dev.eugenlinde.activitytracker.common.exception.SelfShareException;
 import dev.eugenlinde.activitytracker.common.exception.ShareExistsException;
 import dev.eugenlinde.activitytracker.common.exception.ShareNotFoundException;
@@ -13,17 +17,12 @@ import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
 import dev.eugenlinde.activitytracker.user.service.ViewerAccountService;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 class ShareServiceTest {
     private final Long ownerId = 1L;
@@ -55,7 +54,8 @@ class ShareServiceTest {
 
     @Test
     void create_whenAddressUnknown_createsViewerSavesShareAndReturnsPassword() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail)).thenReturn(Optional.empty());
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail))
+                .thenReturn(Optional.empty());
         viewer.setFirstName("Coach Mari");
         when(mockedViewerAccountService.createViewer(viewerEmail, "Coach Mari"))
                 .thenReturn(new ViewerAccountService.CreatedViewer(viewer, "secret-password"));
@@ -71,7 +71,8 @@ class ShareServiceTest {
 
     @Test
     void create_whenAddressUnknownAndNoName_returnsNullName() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail)).thenReturn(Optional.empty());
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail))
+                .thenReturn(Optional.empty());
         viewer.setFirstName("");
         when(mockedViewerAccountService.createViewer(viewerEmail, null))
                 .thenReturn(new ViewerAccountService.CreatedViewer(viewer, "pw"));
@@ -84,7 +85,8 @@ class ShareServiceTest {
 
     @Test
     void create_whenViewerExists_savesShareWithoutCreatingAccountOrPassword() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail)).thenReturn(Optional.of(viewer));
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail))
+                .thenReturn(Optional.of(viewer));
         viewer.setFirstName("Stored");
 
         ShareCreatedResponse response = shareService.create(ownerId, viewerEmail, "Ignored");
@@ -96,7 +98,8 @@ class ShareServiceTest {
 
     @Test
     void create_whenAddressIsOwner_throwsSelfShareAndSavesNothing() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(ownerEmail)).thenReturn(Optional.of(owner));
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(ownerEmail))
+                .thenReturn(Optional.of(owner));
 
         assertThrows(SelfShareException.class, () -> shareService.create(ownerId, ownerEmail, null));
         verify(mockedShareRepository, never()).save(any());
@@ -105,10 +108,11 @@ class ShareServiceTest {
 
     @Test
     void create_whenDemoAddressAndNoDemoUser_throwsViewerNotAllowed() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(DemoDataService.DEMO_EMAIL)).thenReturn(Optional.empty());
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(DemoDataService.DEMO_EMAIL))
+                .thenReturn(Optional.empty());
 
-        assertThrows(ViewerNotAllowedException.class,
-                () -> shareService.create(ownerId, DemoDataService.DEMO_EMAIL, null));
+        assertThrows(
+                ViewerNotAllowedException.class, () -> shareService.create(ownerId, DemoDataService.DEMO_EMAIL, null));
         verify(mockedShareRepository, never()).save(any());
         verifyNoInteractions(mockedViewerAccountService);
     }
@@ -116,17 +120,19 @@ class ShareServiceTest {
     @Test
     void create_whenDemoAddressAndDemoUserExists_throwsViewerNotAllowed() {
         User demo = user(99L, DemoDataService.DEMO_EMAIL, Role.DEMO);
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(DemoDataService.DEMO_EMAIL)).thenReturn(Optional.of(demo));
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(DemoDataService.DEMO_EMAIL))
+                .thenReturn(Optional.of(demo));
 
-        assertThrows(ViewerNotAllowedException.class,
-                () -> shareService.create(ownerId, DemoDataService.DEMO_EMAIL, null));
+        assertThrows(
+                ViewerNotAllowedException.class, () -> shareService.create(ownerId, DemoDataService.DEMO_EMAIL, null));
         verify(mockedShareRepository, never()).save(any());
     }
 
     @Test
     void create_whenAddressBelongsToUser_throwsViewerNotAllowedAndSavesNothing() {
         User other = user(5L, "other@example.com", Role.USER);
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("other@example.com")).thenReturn(Optional.of(other));
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc("other@example.com"))
+                .thenReturn(Optional.of(other));
 
         assertThrows(ViewerNotAllowedException.class, () -> shareService.create(ownerId, "other@example.com", null));
         verify(mockedShareRepository, never()).save(any());
@@ -135,8 +141,10 @@ class ShareServiceTest {
 
     @Test
     void create_whenShareAlreadyActive_throwsShareExistsAndSavesNothing() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail)).thenReturn(Optional.of(viewer));
-        when(mockedShareRepository.existsByOwnerIdAndViewerId(ownerId, viewerId)).thenReturn(true);
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail))
+                .thenReturn(Optional.of(viewer));
+        when(mockedShareRepository.existsByOwnerIdAndViewerId(ownerId, viewerId))
+                .thenReturn(true);
 
         assertThrows(ShareExistsException.class, () -> shareService.create(ownerId, viewerEmail, null));
         verify(mockedShareRepository, never()).save(any());
@@ -144,7 +152,8 @@ class ShareServiceTest {
 
     @Test
     void create_whenAddressHasCapitalsAndSpaces_createsViewerWithNormalisedAddress() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail)).thenReturn(Optional.empty());
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail))
+                .thenReturn(Optional.empty());
         when(mockedViewerAccountService.createViewer(viewerEmail, null))
                 .thenReturn(new ViewerAccountService.CreatedViewer(viewer, "pw"));
 
@@ -156,7 +165,8 @@ class ShareServiceTest {
 
     @Test
     void create_whenExistingViewerTypedWithOtherCapitals_savesShareWithoutTouchingAccounts() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail)).thenReturn(Optional.of(viewer));
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail))
+                .thenReturn(Optional.of(viewer));
 
         shareService.create(ownerId, "VIEWER@example.com", null);
 
@@ -166,7 +176,8 @@ class ShareServiceTest {
 
     @Test
     void create_whenOwnerAddressTypedWithOtherCapitals_throwsSelfShare() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(ownerEmail)).thenReturn(Optional.of(owner));
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(ownerEmail))
+                .thenReturn(Optional.of(owner));
 
         assertThrows(SelfShareException.class, () -> shareService.create(ownerId, "Owner@Example.com", null));
         verify(mockedShareRepository, never()).save(any());
@@ -181,8 +192,10 @@ class ShareServiceTest {
 
     @Test
     void create_whenSharedViewerTypedWithOtherCapitals_throwsShareExists() {
-        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail)).thenReturn(Optional.of(viewer));
-        when(mockedShareRepository.existsByOwnerIdAndViewerId(ownerId, viewerId)).thenReturn(true);
+        when(mockedUserRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail))
+                .thenReturn(Optional.of(viewer));
+        when(mockedShareRepository.existsByOwnerIdAndViewerId(ownerId, viewerId))
+                .thenReturn(true);
 
         assertThrows(ShareExistsException.class, () -> shareService.create(ownerId, "ViEwEr@example.com", null));
         verify(mockedShareRepository, never()).save(any());
@@ -193,7 +206,9 @@ class ShareServiceTest {
         viewer.setFirstName("Coach Mari");
         when(mockedShareRepository.findAllByOwnerId(ownerId)).thenReturn(List.of(share));
 
-        assertEquals(List.of(new ShareResponse(shareId, ownerId, viewerEmail, "Coach Mari")), shareService.getUserShares(ownerId));
+        assertEquals(
+                List.of(new ShareResponse(shareId, ownerId, viewerEmail, "Coach Mari")),
+                shareService.getUserShares(ownerId));
     }
 
     @Test
@@ -201,7 +216,8 @@ class ShareServiceTest {
         viewer.setFirstName("  ");
         when(mockedShareRepository.findAllByOwnerId(ownerId)).thenReturn(List.of(share));
 
-        assertEquals(List.of(new ShareResponse(shareId, ownerId, viewerEmail, null)), shareService.getUserShares(ownerId));
+        assertEquals(
+                List.of(new ShareResponse(shareId, ownerId, viewerEmail, null)), shareService.getUserShares(ownerId));
     }
 
     @Test
@@ -209,7 +225,9 @@ class ShareServiceTest {
         owner.setFirstName("Owner Name");
         when(mockedShareRepository.findAllByViewerId(viewerId)).thenReturn(List.of(share));
 
-        assertEquals(List.of(new ShareResponse(shareId, ownerId, ownerEmail, null)), shareService.getUserReceivedShares(viewerId));
+        assertEquals(
+                List.of(new ShareResponse(shareId, ownerId, ownerEmail, null)),
+                shareService.getUserReceivedShares(viewerId));
     }
 
     @Test

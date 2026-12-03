@@ -1,7 +1,6 @@
 package dev.eugenlinde.activitytracker.bodyfat.dto;
 
 import dev.eugenlinde.activitytracker.bodyfat.model.BodyFatEntry;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

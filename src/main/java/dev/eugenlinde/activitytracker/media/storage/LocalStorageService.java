@@ -2,15 +2,14 @@ package dev.eugenlinde.activitytracker.media.storage;
 
 import dev.eugenlinde.activitytracker.common.exception.StorageException;
 import dev.eugenlinde.activitytracker.config.StorageProperties;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Service;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
 
 @Service
 public class LocalStorageService implements StorageService {

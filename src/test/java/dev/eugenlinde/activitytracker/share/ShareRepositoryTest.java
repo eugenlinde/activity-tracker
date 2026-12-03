@@ -1,5 +1,7 @@
 package dev.eugenlinde.activitytracker.share;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.share.model.Share;
 import dev.eugenlinde.activitytracker.user.model.Role;
@@ -12,16 +14,16 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class ShareRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private ShareRepository shareRepository;
+
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
@@ -70,8 +72,8 @@ class ShareRepositoryTest {
 
         shareRepository.deleteAllRowsByViewerId(viewerId);
 
-        Integer remaining = jdbcTemplate.queryForObject(
-                "select count(*) from shares where viewer_id = ?", Integer.class, viewerId);
+        Integer remaining =
+                jdbcTemplate.queryForObject("select count(*) from shares where viewer_id = ?", Integer.class, viewerId);
         assertEquals(0, remaining);
         shareRepository.flush();
         entityManager.remove(entityManager.find(User.class, viewerId));

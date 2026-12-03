@@ -16,7 +16,6 @@ public class ActivityMapper {
                 activity.getDetails(),
                 activity.getNotes(),
                 activity.getCreatedAt(),
-                activity.getUpdatedAt()
-        );
+                activity.getUpdatedAt());
     }
 }

@@ -7,10 +7,9 @@ import dev.eugenlinde.activitytracker.garmin.dto.GarminStatusResponse;
 import dev.eugenlinde.activitytracker.garmin.model.GarminConnection;
 import dev.eugenlinde.activitytracker.garmin.model.GarminSyncStatus;
 import dev.eugenlinde.activitytracker.user.UserRepository;
+import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
 
 @Service
 @Transactional
@@ -19,9 +18,7 @@ public class GarminConnectionService {
     private final UserRepository userRepository;
 
     public GarminConnectionService(
-            GarminConnectionRepository garminConnectionRepository,
-            UserRepository userRepository
-    ) {
+            GarminConnectionRepository garminConnectionRepository, UserRepository userRepository) {
         this.garminConnectionRepository = garminConnectionRepository;
         this.userRepository = userRepository;
     }
@@ -45,9 +42,8 @@ public class GarminConnectionService {
     }
 
     public void remove(Long userId) {
-        GarminConnection connection = garminConnectionRepository
-                .findByUserId(userId)
-                .orElseThrow(GarminKeyNotFoundException::new);
+        GarminConnection connection =
+                garminConnectionRepository.findByUserId(userId).orElseThrow(GarminKeyNotFoundException::new);
         garminConnectionRepository.delete(connection);
     }
 

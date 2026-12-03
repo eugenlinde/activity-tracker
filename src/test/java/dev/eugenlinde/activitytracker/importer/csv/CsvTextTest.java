@@ -1,12 +1,11 @@
 package dev.eugenlinde.activitytracker.importer.csv;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class CsvTextTest {
 
@@ -23,8 +22,7 @@ class CsvTextTest {
 
         assertEquals(
                 List.of(List.of("Kuupäev", "Kaal"), List.of("01.11.2026", "81,3"), List.of("02.11.2026", "81,1")),
-                CsvText.read(bytes)
-        );
+                CsvText.read(bytes));
     }
 
     @Test
@@ -36,12 +34,12 @@ class CsvTextTest {
 
     @Test
     void read_quotedCellWithDelimiterQuoteAndNewline_staysOneCell() {
-        byte[] bytes = "name,comment\n\"Kükk, kangiga\",\"ütles \"\"hea\"\"\nteine rida\"\n".getBytes(StandardCharsets.UTF_8);
+        byte[] bytes =
+                "name,comment\n\"Kükk, kangiga\",\"ütles \"\"hea\"\"\nteine rida\"\n".getBytes(StandardCharsets.UTF_8);
 
         assertEquals(
                 List.of(List.of("name", "comment"), List.of("Kükk, kangiga", "ütles \"hea\"\nteine rida")),
-                CsvText.read(bytes)
-        );
+                CsvText.read(bytes));
     }
 
     @Test
@@ -81,8 +79,7 @@ class CsvTextTest {
 
         assertEquals(
                 List.of(List.of("Kuupäev", "Kaal, kg"), List.of("01.11.2026", "81,3"), List.of("02.11.2026", "81,1")),
-                CsvText.read(bytes)
-        );
+                CsvText.read(bytes));
     }
 
     @Test
@@ -91,8 +88,7 @@ class CsvTextTest {
 
         assertEquals(
                 List.of(List.of("03.11.2026 07:15", "81,35"), List.of("04.11.2026 07:20", "80,95")),
-                CsvText.read(bytes)
-        );
+                CsvText.read(bytes));
     }
 
     @Test
@@ -104,12 +100,14 @@ class CsvTextTest {
 
     @Test
     void read_quoteInTheMiddleOfACell_isAnOrdinaryCharacter() {
-        byte[] bytes = "01.11.2026;81,3;5\" ketas\n02.11.2026;81,1;x\n03.11.2026;80,9;y\n".getBytes(StandardCharsets.UTF_8);
+        byte[] bytes =
+                "01.11.2026;81,3;5\" ketas\n02.11.2026;81,1;x\n03.11.2026;80,9;y\n".getBytes(StandardCharsets.UTF_8);
 
-        assertEquals(List.of(
-                List.of("01.11.2026", "81,3", "5\" ketas"),
-                List.of("02.11.2026", "81,1", "x"),
-                List.of("03.11.2026", "80,9", "y")
-        ), CsvText.read(bytes));
+        assertEquals(
+                List.of(
+                        List.of("01.11.2026", "81,3", "5\" ketas"),
+                        List.of("02.11.2026", "81,1", "x"),
+                        List.of("03.11.2026", "80,9", "y")),
+                CsvText.read(bytes));
     }
 }

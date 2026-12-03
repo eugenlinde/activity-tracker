@@ -23,17 +23,15 @@ public class AuthenticationService {
     private final UserRepository userRepository;
 
     public AuthenticationService(
-            AuthenticationManager authenticationManager,
-            TokenService tokenService,
-            UserRepository userRepository
-    ) {
+            AuthenticationManager authenticationManager, TokenService tokenService, UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.tokenService = tokenService;
         this.userRepository = userRepository;
     }
 
     public LoginResponse demoLogIn() {
-        User demo = userRepository.findByEmail(DemoDataService.DEMO_EMAIL)
+        User demo = userRepository
+                .findByEmail(DemoDataService.DEMO_EMAIL)
                 .filter(user -> user.getRole() == Role.DEMO && user.isEnabled())
                 .orElseThrow(DemoNotAvailableException::new);
 
@@ -42,11 +40,7 @@ public class AuthenticationService {
 
     public LoginResponse logIn(LoginRequest loginRequest) {
         UsernamePasswordAuthenticationToken authenticationToken =
-                UsernamePasswordAuthenticationToken
-                        .unauthenticated(
-                                loginRequest.email(),
-                                loginRequest.password()
-                        );
+                UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.email(), loginRequest.password());
 
         Authentication authentication = authenticationManager.authenticate(authenticationToken);
 

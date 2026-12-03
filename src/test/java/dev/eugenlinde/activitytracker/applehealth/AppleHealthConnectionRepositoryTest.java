@@ -1,8 +1,14 @@
 package dev.eugenlinde.activitytracker.applehealth;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.applehealth.model.AppleHealthConnection;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Instant;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,13 +18,6 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.Instant;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
@@ -27,6 +26,7 @@ class AppleHealthConnectionRepositoryTest {
 
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private AppleHealthConnectionRepository connectionRepository;
 
@@ -44,7 +44,8 @@ class AppleHealthConnectionRepositoryTest {
         persistConnection(owner, "hash-1");
         entityManager.clear();
 
-        AppleHealthConnection found = connectionRepository.findByUserId(owner.getId()).orElseThrow();
+        AppleHealthConnection found =
+                connectionRepository.findByUserId(owner.getId()).orElseThrow();
 
         assertEquals("hash-1", found.getTokenHash());
         assertEquals(CREATED, found.getTokenCreatedAt());
@@ -66,7 +67,13 @@ class AppleHealthConnectionRepositoryTest {
         persistConnection(stranger, "hash-2");
         entityManager.clear();
 
-        assertEquals(stranger.getId(), connectionRepository.findByTokenHash("hash-2").orElseThrow().getUser().getId());
+        assertEquals(
+                stranger.getId(),
+                connectionRepository
+                        .findByTokenHash("hash-2")
+                        .orElseThrow()
+                        .getUser()
+                        .getId());
         assertTrue(connectionRepository.findByTokenHash("hash-3").isEmpty());
     }
 
@@ -84,7 +91,8 @@ class AppleHealthConnectionRepositoryTest {
         entityManager.flush();
         entityManager.clear();
 
-        AppleHealthConnection found = connectionRepository.findByUserId(owner.getId()).orElseThrow();
+        AppleHealthConnection found =
+                connectionRepository.findByUserId(owner.getId()).orElseThrow();
 
         assertEquals(at, found.getLastSyncAt());
         assertEquals(1, found.getLastWeightsSaved());

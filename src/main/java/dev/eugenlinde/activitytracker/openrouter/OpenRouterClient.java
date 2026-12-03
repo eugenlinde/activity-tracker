@@ -32,13 +32,10 @@ public class OpenRouterClient {
                             + restClientResponseException.getStatusCode()
                             + ": "
                             + restClientResponseException.getResponseBodyAsString(),
-                    restClientResponseException
-            );
+                    restClientResponseException);
         } catch (RestClientException restClientException) {
             throw new OpenRouterException(
-                    "OpenRouter POST request failed: " + restClientException.getMessage(),
-                    restClientException
-            );
+                    "OpenRouter POST request failed: " + restClientException.getMessage(), restClientException);
         }
 
         if (chatCompletionResponse == null) {

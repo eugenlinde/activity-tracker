@@ -1,14 +1,14 @@
 package dev.eugenlinde.activitytracker.openrouter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionRequest.Role;
 import dev.eugenlinde.activitytracker.openrouter.ChatCompletionResponse.Choice;
 import org.junit.jupiter.api.Test;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ChatCompletionResponseDeserializationTest {
 
@@ -54,27 +54,46 @@ class ChatCompletionResponseDeserializationTest {
 
     @Test
     void content_staysRawJsonString() {
-        Choice choice = mapper.readValue(SUCCESS, ChatCompletionResponse.class).choices().getFirst();
+        Choice choice = mapper.readValue(SUCCESS, ChatCompletionResponse.class)
+                .choices()
+                .getFirst();
 
         assertEquals("{\"activities\":[{\"name\":\"Kükk\"}]}", choice.message().content());
     }
 
     @Test
     void message_roleMapsToAssistant() {
-        Choice choice = mapper.readValue(SUCCESS, ChatCompletionResponse.class).choices().getFirst();
+        Choice choice = mapper.readValue(SUCCESS, ChatCompletionResponse.class)
+                .choices()
+                .getFirst();
 
         assertEquals(Role.ASSISTANT, choice.message().role());
     }
 
     @Test
     void finishReason_mapsFromSnakeCase() {
-        assertEquals("stop", mapper.readValue(SUCCESS, ChatCompletionResponse.class).choices().getFirst().finishReason());
-        assertEquals("length", parse(choiceJson("length", "\"{\\\"activities\\\":[\"")).choices().getFirst().finishReason());
+        assertEquals(
+                "stop",
+                mapper.readValue(SUCCESS, ChatCompletionResponse.class)
+                        .choices()
+                        .getFirst()
+                        .finishReason());
+        assertEquals(
+                "length",
+                parse(choiceJson("length", "\"{\\\"activities\\\":[\""))
+                        .choices()
+                        .getFirst()
+                        .finishReason());
     }
 
     @Test
     void finishReason_unknownValue_isKeptAsString() {
-        assertEquals("provider_specific", parse(choiceJson("provider_specific", "\"{}\"")).choices().getFirst().finishReason());
+        assertEquals(
+                "provider_specific",
+                parse(choiceJson("provider_specific", "\"{}\""))
+                        .choices()
+                        .getFirst()
+                        .finishReason());
     }
 
     @Test
@@ -87,7 +106,8 @@ class ChatCompletionResponseDeserializationTest {
 
     @Test
     void usage_mapsFromSnakeCase() {
-        ChatCompletionResponse.Usage usage = mapper.readValue(SUCCESS, ChatCompletionResponse.class).usage();
+        ChatCompletionResponse.Usage usage =
+                mapper.readValue(SUCCESS, ChatCompletionResponse.class).usage();
 
         assertEquals(1200, usage.promptTokens());
         assertEquals(900, usage.completionTokens());

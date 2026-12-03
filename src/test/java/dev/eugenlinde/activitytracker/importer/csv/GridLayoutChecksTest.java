@@ -1,15 +1,14 @@
 package dev.eugenlinde.activitytracker.importer.csv;
 
-import dev.eugenlinde.activitytracker.importer.llm.GridLayout;
-import dev.eugenlinde.activitytracker.importer.llm.GridLayout.Week;
-import dev.eugenlinde.activitytracker.importer.llm.GridLayout.Workout;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.eugenlinde.activitytracker.importer.llm.GridLayout;
+import dev.eugenlinde.activitytracker.importer.llm.GridLayout.Week;
+import dev.eugenlinde.activitytracker.importer.llm.GridLayout.Workout;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class GridLayoutChecksTest {
 
@@ -42,7 +41,9 @@ class GridLayoutChecksTest {
         List<String> problems = problems(layout);
         assertFalse(problems.isEmpty(), "expected a problem");
         for (String fragment : fragments) {
-            assertTrue(problems.stream().anyMatch(problem -> problem.contains(fragment)), fragment + " not in " + problems);
+            assertTrue(
+                    problems.stream().anyMatch(problem -> problem.contains(fragment)),
+                    fragment + " not in " + problems);
         }
     }
 
@@ -58,97 +59,118 @@ class GridLayoutChecksTest {
 
     @Test
     void problems_repetitionsInTheNameColumn() {
-        assertOneProblemAbout(layout(List.of(new Week("Nädal 1", 3, 1, 4, 6)), List.of(WORKOUT_1, WORKOUT_2)),
-                "nameColumn", "weeks[0].repsColumn");
+        assertOneProblemAbout(
+                layout(List.of(new Week("Nädal 1", 3, 1, 4, 6)), List.of(WORKOUT_1, WORKOUT_2)),
+                "nameColumn",
+                "weeks[0].repsColumn");
     }
 
     @Test
     void problems_twoWeeksReadingTheSameWeightColumn() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, new Week("Nädal 2", 3, 10, 9, 11)), List.of(WORKOUT_1, WORKOUT_2)),
-                "weeks[0].weightColumn", "weeks[1].weightColumn");
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, new Week("Nädal 2", 3, 10, 9, 11)), List.of(WORKOUT_1, WORKOUT_2)),
+                "weeks[0].weightColumn",
+                "weeks[1].weightColumn");
     }
 
     @Test
     void problems_weightAndRepetitionsInTheSameColumn() {
-        assertOneProblemAbout(layout(List.of(new Week("Nädal 1", 5, 5, 4, 6)), List.of(WORKOUT_1, WORKOUT_2)),
-                "weeks[0].weightColumn", "weeks[0].repsColumn");
+        assertOneProblemAbout(
+                layout(List.of(new Week("Nädal 1", 5, 5, 4, 6)), List.of(WORKOUT_1, WORKOUT_2)),
+                "weeks[0].weightColumn",
+                "weeks[0].repsColumn");
     }
 
     @Test
     void problems_oneColumnOfAWeekSlipped() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, new Week("Nädal 2", 8, 10, 7, 11)), List.of(WORKOUT_1, WORKOUT_2)),
-                "weeks[1]", "same order");
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, new Week("Nädal 2", 8, 10, 7, 11)), List.of(WORKOUT_1, WORKOUT_2)),
+                "weeks[1]",
+                "same order");
     }
 
     @Test
     void problems_weekBlockWithAColumnTheFirstOneLacks() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, new Week("Nädal 2", 8, 10, 9, null)), List.of(WORKOUT_1, WORKOUT_2)),
-                "weeks[1]", "same order");
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, new Week("Nädal 2", 8, 10, 9, null)), List.of(WORKOUT_1, WORKOUT_2)),
+                "weeks[1]",
+                "same order");
     }
 
     @Test
     void problems_weeksNotFromLeftToRight() {
-        assertOneProblemAbout(layout(List.of(WEEK_2, WEEK_1), List.of(WORKOUT_1, WORKOUT_2)),
-                "weeks[1]", "left to right");
+        assertOneProblemAbout(
+                layout(List.of(WEEK_2, WEEK_1), List.of(WORKOUT_1, WORKOUT_2)), "weeks[1]", "left to right");
     }
 
     @Test
     void problems_weekLabelsSwapped() {
-        assertOneProblemAbout(layout(
+        assertOneProblemAbout(
+                layout(
                         List.of(new Week("Nädal 2", 3, 5, 4, 6), new Week("Nädal 1", 8, 10, 9, 11)),
                         List.of(WORKOUT_1, WORKOUT_2)),
-                "weeks[0].label", "weeks[1].label");
+                "weeks[0].label",
+                "weeks[1].label");
     }
 
     @Test
     void problems_weekLabelThatIsNotInTheSheet() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, new Week("Week 2", 8, 10, 9, 11)), List.of(WORKOUT_1, WORKOUT_2)),
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, new Week("Week 2", 8, 10, 9, 11)), List.of(WORKOUT_1, WORKOUT_2)),
                 "weeks[1].label");
     }
 
     @Test
     void problems_weekLabelFoundOnlyBelowTheFirstWorkout_doesNotCount() {
-        assertOneProblemAbout(layout(List.of(new Week("Kükk", 3, 5, 4, 6)), List.of(WORKOUT_1, WORKOUT_2)),
-                "weeks[0].label");
+        assertOneProblemAbout(
+                layout(List.of(new Week("Kükk", 3, 5, 4, 6)), List.of(WORKOUT_1, WORKOUT_2)), "weeks[0].label");
     }
 
     @Test
     void problems_workoutLabelOfAnotherWorkout() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, WEEK_2), List.of(WORKOUT_1, new Workout("Treening 1", 8, 8))),
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, WEEK_2), List.of(WORKOUT_1, new Workout("Treening 1", 8, 8))),
                 "workouts[1].label");
     }
 
     @Test
     void problems_workoutLabelThatIsNotInTheSheet() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, WEEK_2), List.of(new Workout("Workout A", 4, 5), WORKOUT_2)),
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, WEEK_2), List.of(new Workout("Workout A", 4, 5), WORKOUT_2)),
                 "workouts[0].label");
     }
 
     @Test
     void problems_workoutRowsBackwards() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, WEEK_2), List.of(new Workout("Treening 1", 5, 4), WORKOUT_2)),
-                "workouts[0]", "firstRow is after lastRow");
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, WEEK_2), List.of(new Workout("Treening 1", 5, 4), WORKOUT_2)),
+                "workouts[0]",
+                "firstRow is after lastRow");
     }
 
     @Test
     void problems_workoutsSharingRows() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, WEEK_2), List.of(WORKOUT_1, new Workout("Treening 2", 5, 8))),
-                "workouts[1]", "overlap");
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, WEEK_2), List.of(WORKOUT_1, new Workout("Treening 2", 5, 8))),
+                "workouts[1]",
+                "overlap");
     }
 
     @Test
     void problems_exerciseRowLeftOutsideEveryWorkout() {
-        assertOneProblemAbout(layout(List.of(WEEK_1, WEEK_2), List.of(new Workout("Treening 1", 4, 4), WORKOUT_2)),
-                "row 5", "no workout");
+        assertOneProblemAbout(
+                layout(List.of(WEEK_1, WEEK_2), List.of(new Workout("Treening 1", 4, 4), WORKOUT_2)),
+                "row 5",
+                "no workout");
     }
 
     @Test
     void problems_neverQuoteTheSheet() {
         List<GridLayout> wrong = List.of(
-                layout(List.of(new Week("Nädal 2", 3, 5, 4, 6), new Week("Nädal 1", 8, 10, 7, null)),
+                layout(
+                        List.of(new Week("Nädal 2", 3, 5, 4, 6), new Week("Nädal 1", 8, 10, 7, null)),
                         List.of(new Workout("Treening 2", 4, 4), new Workout("Salajane", 5, 8))),
-                layout(List.of(WEEK_2, WEEK_1), List.of(WORKOUT_2, WORKOUT_1))
-        );
+                layout(List.of(WEEK_2, WEEK_1), List.of(WORKOUT_2, WORKOUT_1)));
 
         for (GridLayout layout : wrong) {
             for (String problem : problems(layout)) {
@@ -166,8 +188,13 @@ class GridLayoutChecksTest {
             sheet.append("x,Harjutus ").append(i).append(",8\n");
         }
 
-        List<String> problems = GridLayoutChecks.problems(CsvText.parse(sheet.toString()),
-                new GridLayout(1, null, null, List.of(new Week("N1", null, 2, null, null)),
+        List<String> problems = GridLayoutChecks.problems(
+                CsvText.parse(sheet.toString()),
+                new GridLayout(
+                        1,
+                        null,
+                        null,
+                        List.of(new Week("N1", null, 2, null, null)),
                         List.of(new Workout("Treening 1", 2, 2))));
 
         assertTrue(problems.size() <= 10, "problems: " + problems.size());

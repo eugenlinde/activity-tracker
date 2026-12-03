@@ -1,28 +1,5 @@
 package dev.eugenlinde.activitytracker.applehealth.controller;
 
-import dev.eugenlinde.activitytracker.activity.ActivityRepository;
-import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthLastSync;
-import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthStatusResponse;
-import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthTokenResponse;
-import dev.eugenlinde.activitytracker.applehealth.dto.SyncCounts;
-import dev.eugenlinde.activitytracker.applehealth.service.AppleHealthTokenService;
-import dev.eugenlinde.activitytracker.common.exception.SyncTokenNotFoundException;
-import dev.eugenlinde.activitytracker.config.SecurityConfig;
-import dev.eugenlinde.activitytracker.media.MediaRepository;
-import dev.eugenlinde.activitytracker.share.ShareRepository;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-
-import java.time.Instant;
-
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.doThrow;
@@ -37,6 +14,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import dev.eugenlinde.activitytracker.activity.ActivityRepository;
+import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthLastSync;
+import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthStatusResponse;
+import dev.eugenlinde.activitytracker.applehealth.dto.AppleHealthTokenResponse;
+import dev.eugenlinde.activitytracker.applehealth.dto.SyncCounts;
+import dev.eugenlinde.activitytracker.applehealth.service.AppleHealthTokenService;
+import dev.eugenlinde.activitytracker.common.exception.SyncTokenNotFoundException;
+import dev.eugenlinde.activitytracker.config.SecurityConfig;
+import dev.eugenlinde.activitytracker.media.MediaRepository;
+import dev.eugenlinde.activitytracker.share.ShareRepository;
+import java.time.Instant;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
 @WebMvcTest(AppleHealthController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
@@ -47,18 +46,21 @@ class AppleHealthControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private AppleHealthTokenService tokenService;
+
     @MockitoBean
     private ShareRepository shareRepository;
+
     @MockitoBean
     private MediaRepository mediaRepository;
+
     @MockitoBean
     private ActivityRepository activityRepository;
 
     private static JwtRequestPostProcessor authenticatedAs(Long userId) {
-        return jwt()
-                .jwt(builder -> builder.subject(String.valueOf(userId)))
+        return jwt().jwt(builder -> builder.subject(String.valueOf(userId)))
                 .authorities(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
@@ -123,7 +125,8 @@ class AppleHealthControllerTest {
                 .andExpect(jsonPath("$.status.tokenCreatedAt").value("2026-11-30T09:30:00Z"))
                 .andReturn();
 
-        org.junit.jupiter.api.Assertions.assertFalse(result.getResponse().getContentAsString().contains("tokenHash"));
+        org.junit.jupiter.api.Assertions.assertFalse(
+                result.getResponse().getContentAsString().contains("tokenHash"));
     }
 
     @Test

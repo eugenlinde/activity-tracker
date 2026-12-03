@@ -1,23 +1,5 @@
 package dev.eugenlinde.activitytracker.garmin.service;
 
-import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
-import dev.eugenlinde.activitytracker.garmin.GarminClient;
-import dev.eugenlinde.activitytracker.garmin.GarminConnectionRepository;
-import dev.eugenlinde.activitytracker.garmin.GarminException;
-import dev.eugenlinde.activitytracker.garmin.model.GarminConnection;
-import dev.eugenlinde.activitytracker.garmin.model.GarminSyncStatus;
-import dev.eugenlinde.activitytracker.steps.service.StepsService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -27,6 +9,23 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
+import dev.eugenlinde.activitytracker.garmin.GarminClient;
+import dev.eugenlinde.activitytracker.garmin.GarminConnectionRepository;
+import dev.eugenlinde.activitytracker.garmin.GarminException;
+import dev.eugenlinde.activitytracker.garmin.model.GarminConnection;
+import dev.eugenlinde.activitytracker.garmin.model.GarminSyncStatus;
+import dev.eugenlinde.activitytracker.steps.service.StepsService;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class GarminSyncServiceTest {
     private static final Instant NOW = Instant.parse("2026-11-28T10:00:00Z");
@@ -149,7 +148,8 @@ class GarminSyncServiceTest {
         givenConnection(1L, "key-1", ADDED_EARLIER);
         when(garminClient.fetchAccessToken("key-1")).thenReturn("token-1");
         when(garminClient.fetchDailySteps("token-1", YESTERDAY)).thenReturn(Optional.of(9000));
-        when(garminClient.fetchDailySteps("token-1", TODAY)).thenThrow(new GarminException("Garmin response status: 500"));
+        when(garminClient.fetchDailySteps("token-1", TODAY))
+                .thenThrow(new GarminException("Garmin response status: 500"));
 
         service.syncUser(1L);
 

@@ -1,7 +1,6 @@
 package dev.eugenlinde.activitytracker.importer.csv;
 
 import dev.eugenlinde.activitytracker.importer.llm.DayGridMapping;
-
 import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -27,13 +26,12 @@ public final class DayGridReader {
     private static final int LEAP_YEAR = 2024;
     private static final int DAYS_IN_LEAP_YEAR = 366;
 
-    private DayGridReader() {
-    }
+    private DayGridReader() {}
 
     public static DayGridRows read(
-            List<List<String>> rows, DayGridMapping mapping, Integer year, Integer yearHint, LocalDate today
-    ) {
-        Set<DateOrder> orders = new LinkedHashSet<>(List.of(mapping.dateOrder(), DateOrder.DMY, DateOrder.MDY, DateOrder.YMD));
+            List<List<String>> rows, DayGridMapping mapping, Integer year, Integer yearHint, LocalDate today) {
+        Set<DateOrder> orders =
+                new LinkedHashSet<>(List.of(mapping.dateOrder(), DateOrder.DMY, DateOrder.MDY, DateOrder.YMD));
         Attempt best = null;
         for (DateOrder order : orders) {
             Attempt attempt = attempt(weeks(rows, mapping, order), year, yearHint, today);
@@ -71,7 +69,8 @@ public final class DayGridReader {
     }
 
     private static Attempt attempt(List<Week> weeks, Integer year, Integer yearHint, LocalDate today) {
-        List<Week> withoutYear = weeks.stream().filter(week -> week.wellFormed && !week.hasYears).toList();
+        List<Week> withoutYear =
+                weeks.stream().filter(week -> week.wellFormed && !week.hasYears).toList();
         List<Week> inOrder = newestFirst(withoutYear) ? withoutYear.reversed() : withoutYear;
 
         List<Week> placed = new ArrayList<>();
@@ -134,21 +133,25 @@ public final class DayGridReader {
             if (week.wellFormed) {
                 daysInWellFormedWeeks += week.days.size();
             }
-            boolean readable = week.wellFormed && (week.hasYears || week.placed)
+            boolean readable = week.wellFormed
+                    && (week.hasYears || week.placed)
                     && followEachOther(week.days, day -> date(day.year, day));
             if (!readable) {
-                unreadable += week.valuesUnder(week.dateShapedColumns.isEmpty() ? week.otherColumns : week.dateShapedColumns);
+                unreadable +=
+                        week.valuesUnder(week.dateShapedColumns.isEmpty() ? week.otherColumns : week.dateShapedColumns);
                 continue;
             }
             int firstColumn = week.days.getFirst().column;
             int lastColumn = week.days.getLast().column;
             unreadable += week.valuesUnder(week.otherColumns.stream()
-                    .filter(column -> column > firstColumn && column < lastColumn).toList());
+                    .filter(column -> column > firstColumn && column < lastColumn)
+                    .toList());
             for (Day day : week.days) {
                 LocalDate when = date(day.year, day);
                 if (filled(week.weightRow, day.column)) {
                     yearWasNeeded |= !week.hasYears;
-                    Optional<BigDecimal> weight = TableReader.weight(week.weightRow.get(day.column).strip());
+                    Optional<BigDecimal> weight =
+                            TableReader.weight(week.weightRow.get(day.column).strip());
                     if (weight.isPresent()) {
                         weights.remove(when);
                         weights.put(when, weight.get());
@@ -158,7 +161,8 @@ public final class DayGridReader {
                 }
                 if (filled(week.stepsRow, day.column)) {
                     yearWasNeeded |= !week.hasYears;
-                    Optional<Integer> count = TableReader.steps(week.stepsRow.get(day.column).strip());
+                    Optional<Integer> count =
+                            TableReader.steps(week.stepsRow.get(day.column).strip());
                     if (count.isPresent()) {
                         steps.remove(when);
                         steps.put(when, count.get());
@@ -169,10 +173,13 @@ public final class DayGridReader {
             }
         }
         TableRows table = new TableRows(
-                weights.entrySet().stream().map(entry -> new WeightRow(entry.getKey(), entry.getValue())).toList(),
-                steps.entrySet().stream().map(entry -> new StepsRow(entry.getKey(), entry.getValue())).toList(),
-                unreadable
-        );
+                weights.entrySet().stream()
+                        .map(entry -> new WeightRow(entry.getKey(), entry.getValue()))
+                        .toList(),
+                steps.entrySet().stream()
+                        .map(entry -> new StepsRow(entry.getKey(), entry.getValue()))
+                        .toList(),
+                unreadable);
         return new Attempt(new DayGridRows(table, yearWasNeeded ? assumedYear : null), daysInWellFormedWeeks);
     }
 
@@ -181,7 +188,9 @@ public final class DayGridReader {
         int later = 0;
         for (int i = 1; i < weeks.size(); i++) {
             int step = Math.floorMod(
-                    dayOfYear(weeks.get(i).days.getFirst()) - dayOfYear(weeks.get(i - 1).days.getFirst()), DAYS_IN_LEAP_YEAR);
+                    dayOfYear(weeks.get(i).days.getFirst())
+                            - dayOfYear(weeks.get(i - 1).days.getFirst()),
+                    DAYS_IN_LEAP_YEAR);
             if (step > 0 && step <= DAYS_IN_LEAP_YEAR / 2) {
                 later++;
             } else {
@@ -214,9 +223,12 @@ public final class DayGridReader {
         for (Week week : placed) {
             for (Day day : week.days) {
                 boolean weight = filled(week.weightRow, day.column)
-                        && TableReader.weight(week.weightRow.get(day.column).strip()).isPresent();
+                        && TableReader.weight(week.weightRow.get(day.column).strip())
+                                .isPresent();
                 boolean steps = filled(week.stepsRow, day.column)
-                        && TableReader.steps(week.stepsRow.get(day.column).strip()).filter(count -> count > 0).isPresent();
+                        && TableReader.steps(week.stepsRow.get(day.column).strip())
+                                .filter(count -> count > 0)
+                                .isPresent();
                 if ((weight || steps) && (last == null || isLater(day, last))) {
                     last = day;
                 }
@@ -269,8 +281,7 @@ public final class DayGridReader {
         return row != null && column < row.size() && !row.get(column).isBlank();
     }
 
-    private record Attempt(DayGridRows rows, int daysInWellFormedWeeks) {
-    }
+    private record Attempt(DayGridRows rows, int daysInWellFormedWeeks) {}
 
     private static final class Week {
         private final List<Day> days = new ArrayList<>();
@@ -292,7 +303,8 @@ public final class DayGridReader {
                 Optional<LocalDate> full = DateReader.read(cell, order);
                 Matcher dayAndMonth = DAY_AND_MONTH.matcher(cell);
                 if (full.isPresent()) {
-                    Day day = new Day(column, full.get().getDayOfMonth(), full.get().getMonthValue());
+                    Day day = new Day(
+                            column, full.get().getDayOfMonth(), full.get().getMonthValue());
                     day.year = full.get().getYear();
                     days.add(day);
                     dateShapedColumns.add(column);

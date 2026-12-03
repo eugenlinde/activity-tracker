@@ -11,6 +11,4 @@ public record ImportPreviewResponse(
         int unchangedSteps,
         int unreadableRows,
         List<SkippedEntryPreview> skippedEntries,
-        Integer assumedYear
-) {
-}
+        Integer assumedYear) {}

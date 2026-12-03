@@ -1,16 +1,15 @@
 package dev.eugenlinde.activitytracker.importer;
 
-import dev.eugenlinde.activitytracker.common.exception.ImportLimitExceededException;
-import org.junit.jupiter.api.Test;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import dev.eugenlinde.activitytracker.common.exception.ImportLimitExceededException;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
 
 class PreviewLimiterTest {
 

@@ -1,16 +1,15 @@
 package dev.eugenlinde.activitytracker.common;
 
-import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import dev.eugenlinde.activitytracker.common.exception.InvalidEntryDateException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
 
 class EntryDatePolicyTest {
     private final EntryDatePolicy policy =
@@ -35,8 +34,6 @@ class EntryDatePolicyTest {
 
     @Test
     void requireNotInFuture_rejectsTheDayAfterTomorrow() {
-        assertThrows(
-                InvalidEntryDateException.class,
-                () -> policy.requireNotInFuture(LocalDate.parse("2026-11-15")));
+        assertThrows(InvalidEntryDateException.class, () -> policy.requireNotInFuture(LocalDate.parse("2026-11-15")));
     }
 }

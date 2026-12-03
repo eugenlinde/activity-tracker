@@ -1,5 +1,9 @@
 package dev.eugenlinde.activitytracker.activity.service;
 
+import static dev.eugenlinde.activitytracker.activity.ActivityDetailsFixtures.session;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import dev.eugenlinde.activitytracker.activity.ActivityRepository;
 import dev.eugenlinde.activitytracker.activity.dto.ActivityRequest;
 import dev.eugenlinde.activitytracker.activity.dto.ActivityResponse;
@@ -10,6 +14,9 @@ import dev.eugenlinde.activitytracker.common.exception.ActivityNotFoundException
 import dev.eugenlinde.activitytracker.media.service.MediaService;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,20 +25,14 @@ import org.mockito.Captor;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Optional;
-
-import static dev.eugenlinde.activitytracker.activity.ActivityDetailsFixtures.session;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class ActivityServiceTest {
     private final Long userId = 1L;
     private final ActivityMapper activityMapper = new ActivityMapper();
+
     @Captor
     ArgumentCaptor<Activity> activityArgumentCaptor;
+
     private Long id = 1L;
     private ActivityService activityService;
     private ActivityRepository mockedActivityRepository = mock(ActivityRepository.class);
@@ -43,12 +44,8 @@ class ActivityServiceTest {
 
     @BeforeEach
     void setUp() {
-        activityService = new ActivityService(
-                mockedActivityRepository,
-                activityMapper,
-                mockedUserRepository,
-                mockedMediaService
-        );
+        activityService =
+                new ActivityService(mockedActivityRepository, activityMapper, mockedUserRepository, mockedMediaService);
         ReflectionTestUtils.setField(savedUser, "id", userId);
         savedActivity.setUser(savedUser);
         savedActivity.setActivityType(ActivityType.AEROBIC);
@@ -60,8 +57,7 @@ class ActivityServiceTest {
                 Instant.ofEpochSecond(123),
                 Duration.ofSeconds(123),
                 session(),
-                "ActivityServiceTest"
-        );
+                "ActivityServiceTest");
     }
 
     @Test
@@ -102,17 +98,10 @@ class ActivityServiceTest {
 
     @Test
     void updateById_whenActivityExists_updatesAndReturnsActivity() {
-        ActivityRequest updateRequest = new ActivityRequest(
-                ActivityType.WEIGHTS,
-                Instant.ofEpochSecond(456),
-                null,
-                session(),
-                "update"
-        );
-        when(mockedActivityRepository.findByIdAndUserId(id, userId))
-                .thenReturn(Optional.of(savedActivity));
-        when(mockedActivityRepository.saveAndFlush(any(Activity.class)))
-                .thenReturn(savedActivity);
+        ActivityRequest updateRequest =
+                new ActivityRequest(ActivityType.WEIGHTS, Instant.ofEpochSecond(456), null, session(), "update");
+        when(mockedActivityRepository.findByIdAndUserId(id, userId)).thenReturn(Optional.of(savedActivity));
+        when(mockedActivityRepository.saveAndFlush(any(Activity.class))).thenReturn(savedActivity);
 
         ActivityResponse actualActivity = activityService.updateById(id, updateRequest, userId);
 

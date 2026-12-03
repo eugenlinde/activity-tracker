@@ -1,6 +1,9 @@
 package dev.eugenlinde.activitytracker.authentication.service;
 
 import dev.eugenlinde.activitytracker.user.model.SecurityUser;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -8,10 +11,6 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
-
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
 
 @Service
 public class TokenService {
@@ -22,8 +21,7 @@ public class TokenService {
     public TokenService(
             JwtEncoder jwtEncoder,
             @Value("${jwt.expiration}") Duration expiration,
-            @Value("${demo.token-expiration}") Duration demoExpiration
-    ) {
+            @Value("${demo.token-expiration}") Duration demoExpiration) {
         this.jwtEncoder = jwtEncoder;
         this.expiration = expiration;
         this.demoExpiration = demoExpiration;
@@ -41,9 +39,7 @@ public class TokenService {
     private String generate(SecurityUser user, Duration lifetime) {
         Instant now = Instant.now();
         String userId = user.getId().toString();
-        List<String> authorities = user
-                .getAuthorities()
-                .stream()
+        List<String> authorities = user.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
         JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
@@ -53,8 +49,6 @@ public class TokenService {
                 .claim("authorities", authorities)
                 .build();
 
-        return jwtEncoder
-                .encode(JwtEncoderParameters.from(jwtClaimsSet))
-                .getTokenValue();
+        return jwtEncoder.encode(JwtEncoderParameters.from(jwtClaimsSet)).getTokenValue();
     }
 }

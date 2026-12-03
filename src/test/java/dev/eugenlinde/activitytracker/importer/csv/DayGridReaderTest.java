@@ -1,15 +1,14 @@
 package dev.eugenlinde.activitytracker.importer.csv;
 
-import dev.eugenlinde.activitytracker.importer.llm.DayGridMapping;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.eugenlinde.activitytracker.importer.llm.DayGridMapping;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class DayGridReaderTest {
 
@@ -43,14 +42,20 @@ class DayGridReaderTest {
     void read_takesEachValueFromTheDayColumnOfItsOwnWeek() {
         DayGridRows grid = read(SHEET, MAPPING, 2026, TODAY);
 
-        assertEquals(List.of(
-                weight("2026-01-05", "81.3"), weight("2026-01-06", "81.1"), weight("2026-01-08", "80.9"),
-                weight("2026-01-12", "80.7")
-        ), grid.table().weights());
-        assertEquals(List.of(
-                steps("2026-01-05", 10234), steps("2026-01-06", 9876), steps("2026-01-09", 12001),
-                steps("2026-01-13", 8120)
-        ), grid.table().steps());
+        assertEquals(
+                List.of(
+                        weight("2026-01-05", "81.3"),
+                        weight("2026-01-06", "81.1"),
+                        weight("2026-01-08", "80.9"),
+                        weight("2026-01-12", "80.7")),
+                grid.table().weights());
+        assertEquals(
+                List.of(
+                        steps("2026-01-05", 10234),
+                        steps("2026-01-06", 9876),
+                        steps("2026-01-09", 12001),
+                        steps("2026-01-13", 8120)),
+                grid.table().steps());
     }
 
     @Test
@@ -65,22 +70,29 @@ class DayGridReaderTest {
     void read_datesWithoutAYear_reportTheYearThatWasUsed() {
         assertEquals(2026, read(SHEET, MAPPING, 2026, TODAY).assumedYear());
         assertEquals(2024, read(SHEET, MAPPING, 2024, TODAY).assumedYear());
-        assertEquals(LocalDate.parse("2024-01-05"), read(SHEET, MAPPING, 2024, TODAY).table().weights().getFirst().date());
+        assertEquals(
+                LocalDate.parse("2024-01-05"),
+                read(SHEET, MAPPING, 2024, TODAY).table().weights().getFirst().date());
     }
 
     @Test
     void read_noYearGiven_usesTheLatestYearInWhichTheLastFilledDayIsNotInTheFuture() {
-        assertEquals(2026, read(SHEET, MAPPING, null, LocalDate.parse("2026-11-18")).assumedYear());
-        assertEquals(2026, read(SHEET, MAPPING, null, LocalDate.parse("2026-01-13")).assumedYear());
-        assertEquals(2025, read(SHEET, MAPPING, null, LocalDate.parse("2026-01-12")).assumedYear());
-        assertEquals(2027, read(SHEET, MAPPING, null, LocalDate.parse("2027-03-01")).assumedYear());
+        assertEquals(
+                2026, read(SHEET, MAPPING, null, LocalDate.parse("2026-11-18")).assumedYear());
+        assertEquals(
+                2026, read(SHEET, MAPPING, null, LocalDate.parse("2026-01-13")).assumedYear());
+        assertEquals(
+                2025, read(SHEET, MAPPING, null, LocalDate.parse("2026-01-12")).assumedYear());
+        assertEquals(
+                2027, read(SHEET, MAPPING, null, LocalDate.parse("2027-03-01")).assumedYear());
     }
 
     @Test
     void read_emptyDaysAfterTheLastFilledOne_doNotPushTheYearBack() {
         String sheet = SHEET + "Kuupäev,21.12,22.12,23.12,24.12,25.12,26.12,27.12,Keskmine,\nKaal,,,,,,,,,\n";
 
-        assertEquals(2026, read(sheet, MAPPING, null, LocalDate.parse("2026-11-18")).assumedYear());
+        assertEquals(
+                2026, read(sheet, MAPPING, null, LocalDate.parse("2026-11-18")).assumedYear());
     }
 
     @Test
@@ -95,8 +107,13 @@ class DayGridReaderTest {
         DayGridRows given = read(sheet, MAPPING, 2027, LocalDate.parse("2027-06-01"));
         DayGridRows guessed = read(sheet, MAPPING, null, LocalDate.parse("2027-01-05"));
 
-        assertEquals(List.of(weight("2026-12-28", "80.1"), weight("2026-12-31", "80.4"), weight("2027-01-01", "80.5"),
-                weight("2027-01-04", "80.6")), given.table().weights());
+        assertEquals(
+                List.of(
+                        weight("2026-12-28", "80.1"),
+                        weight("2026-12-31", "80.4"),
+                        weight("2027-01-01", "80.5"),
+                        weight("2027-01-04", "80.6")),
+                given.table().weights());
         assertEquals(2027, guessed.assumedYear());
         assertEquals(given.table().weights(), guessed.table().weights());
     }
@@ -114,11 +131,19 @@ class DayGridReaderTest {
         DayGridRows guessed = read(sheet, MAPPING, null, LocalDate.parse("2026-11-17"));
 
         assertEquals(2025, given.assumedYear());
-        assertEquals(List.of(weight("2024-12-30", "80.0"), weight("2025-01-01", "81.3"), weight("2025-01-02", "81.2"),
-                weight("2025-01-05", "81.0"), weight("2025-01-06", "80.9"), weight("2025-01-12", "80.5")),
+        assertEquals(
+                List.of(
+                        weight("2024-12-30", "80.0"),
+                        weight("2025-01-01", "81.3"),
+                        weight("2025-01-02", "81.2"),
+                        weight("2025-01-05", "81.0"),
+                        weight("2025-01-06", "80.9"),
+                        weight("2025-01-12", "80.5")),
                 given.table().weights());
         assertEquals(2026, guessed.assumedYear());
-        assertEquals(LocalDate.parse("2026-01-12"), guessed.table().weights().getLast().date());
+        assertEquals(
+                LocalDate.parse("2026-01-12"),
+                guessed.table().weights().getLast().date());
     }
 
     @Test
@@ -132,8 +157,13 @@ class DayGridReaderTest {
                 Kaal,80.4,,,,,,
                 """;
 
-        assertEquals(List.of(weight("2025-12-25", "80.0"), weight("2025-12-31", "80.2"), weight("2026-01-01", "80.3"),
-                weight("2026-01-08", "80.4")), read(sheet, MAPPING, 2026, TODAY).table().weights());
+        assertEquals(
+                List.of(
+                        weight("2025-12-25", "80.0"),
+                        weight("2025-12-31", "80.2"),
+                        weight("2026-01-01", "80.3"),
+                        weight("2026-01-08", "80.4")),
+                read(sheet, MAPPING, 2026, TODAY).table().weights());
     }
 
     @Test
@@ -152,8 +182,13 @@ class DayGridReaderTest {
         DayGridRows given = read(sheet, MAPPING, 2025, LocalDate.parse("2026-11-17"));
         DayGridRows guessed = read(sheet, MAPPING, null, LocalDate.parse("2026-01-20"));
 
-        assertEquals(List.of(weight("2026-01-12", "80.4"), weight("2026-01-05", "80.3"), weight("2025-12-29", "80.2"),
-                weight("2025-12-22", "80.1")), given.table().weights());
+        assertEquals(
+                List.of(
+                        weight("2026-01-12", "80.4"),
+                        weight("2026-01-05", "80.3"),
+                        weight("2025-12-29", "80.2"),
+                        weight("2025-12-22", "80.1")),
+                given.table().weights());
         assertEquals(given.table().weights(), guessed.table().weights());
         assertEquals(0, given.table().unreadable());
     }
@@ -173,7 +208,8 @@ class DayGridReaderTest {
 
         DayGridRows grid = read(sheet, MAPPING, 2026, TODAY);
 
-        assertEquals(List.of(weight("2026-01-05", "81.3"), weight("2026-01-06", "81.2"), weight("2026-01-08", "81.0")),
+        assertEquals(
+                List.of(weight("2026-01-05", "81.3"), weight("2026-01-06", "81.2"), weight("2026-01-08", "81.0")),
                 grid.table().weights());
         assertEquals(3, grid.table().unreadable());
     }
@@ -195,7 +231,9 @@ class DayGridReaderTest {
 
         DayGridRows grid = read(sheet, MAPPING, 2025, LocalDate.parse("2026-06-01"));
 
-        assertEquals(List.of(weight("2025-09-21", "80.0"), weight("2025-11-02", "80.6")), grid.table().weights());
+        assertEquals(
+                List.of(weight("2025-09-21", "80.0"), weight("2025-11-02", "80.6")),
+                grid.table().weights());
         assertEquals(5, grid.table().unreadable());
     }
 
@@ -213,7 +251,10 @@ class DayGridReaderTest {
         for (String sheet : List.of(everyOtherDay, oneTypo, weekly)) {
             DayGridRows grid = read(sheet, MAPPING, 2026, TODAY);
             assertTrue(grid.table().weights().isEmpty(), sheet);
-            assertEquals(sheet.equals(everyOtherDay) ? 3 : sheet.equals(oneTypo) ? 4 : 8, grid.table().unreadable(), sheet);
+            assertEquals(
+                    sheet.equals(everyOtherDay) ? 3 : sheet.equals(oneTypo) ? 4 : 8,
+                    grid.table().unreadable(),
+                    sheet);
         }
     }
 
@@ -267,9 +308,18 @@ class DayGridReaderTest {
         String sheet = "Kuupäev,1.12,2.12,3.12\nKaal,81.3,,\n";
         LocalDate today = LocalDate.parse("2026-11-17");
 
-        assertEquals(2024, DayGridReader.read(CsvText.parse(sheet), MAPPING, null, 2024, today).assumedYear());
-        assertEquals(2025, DayGridReader.read(CsvText.parse(sheet), MAPPING, null, 2026, today).assumedYear());
-        assertEquals(2026, DayGridReader.read(CsvText.parse(sheet), MAPPING, 2026, 2024, today).assumedYear());
+        assertEquals(
+                2024,
+                DayGridReader.read(CsvText.parse(sheet), MAPPING, null, 2024, today)
+                        .assumedYear());
+        assertEquals(
+                2025,
+                DayGridReader.read(CsvText.parse(sheet), MAPPING, null, 2026, today)
+                        .assumedYear());
+        assertEquals(
+                2026,
+                DayGridReader.read(CsvText.parse(sheet), MAPPING, 2026, 2024, today)
+                        .assumedYear());
     }
 
     @Test
@@ -312,7 +362,9 @@ class DayGridReaderTest {
         DayGridRows grid = read(sheet, MAPPING, 2026, TODAY);
 
         assertNull(grid.assumedYear());
-        assertEquals(List.of(weight("2025-01-05", "81.3"), weight("2025-01-07", "81.0")), grid.table().weights());
+        assertEquals(
+                List.of(weight("2025-01-05", "81.3"), weight("2025-01-07", "81.0")),
+                grid.table().weights());
     }
 
     @Test
@@ -342,7 +394,8 @@ class DayGridReaderTest {
 
         DayGridRows grid = read(sheet, saysDayFirst, 2026, TODAY);
 
-        assertEquals(List.of(weight("2026-01-05", "81.3"), weight("2026-01-06", "81.2"), weight("2026-01-08", "81.0")),
+        assertEquals(
+                List.of(weight("2026-01-05", "81.3"), weight("2026-01-06", "81.2"), weight("2026-01-08", "81.0")),
                 grid.table().weights());
     }
 
@@ -354,7 +407,12 @@ class DayGridReaderTest {
                 """;
 
         assertEquals(2, read(sheet, MAPPING, 2026, TODAY).table().unreadable());
-        assertEquals(2, read(sheet, MAPPING, 2028, LocalDate.parse("2028-06-01")).table().weights().size());
+        assertEquals(
+                2,
+                read(sheet, MAPPING, 2028, LocalDate.parse("2028-06-01"))
+                        .table()
+                        .weights()
+                        .size());
     }
 
     @Test
@@ -379,7 +437,9 @@ class DayGridReaderTest {
 
         DayGridRows grid = read(sheet, mapping, 2026, TODAY);
 
-        assertEquals(List.of(steps("2026-01-05", 5000), steps("2026-01-06", 6000)), grid.table().steps());
+        assertEquals(
+                List.of(steps("2026-01-05", 5000), steps("2026-01-06", 6000)),
+                grid.table().steps());
         assertTrue(grid.table().weights().isEmpty());
     }
 
@@ -405,7 +465,8 @@ class DayGridReaderTest {
     void read_weightKeepsOneDecimal_likeAManualEntry() {
         String sheet = "Kuupäev,5.01,6.01\nKaal,74.45,75.25\n";
 
-        assertEquals(List.of(weight("2026-01-05", "74.5"), weight("2026-01-06", "75.3")),
+        assertEquals(
+                List.of(weight("2026-01-05", "74.5"), weight("2026-01-06", "75.3")),
                 read(sheet, MAPPING, 2026, TODAY).table().weights());
     }
 }

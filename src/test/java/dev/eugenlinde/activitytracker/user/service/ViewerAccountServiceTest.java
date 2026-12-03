@@ -1,15 +1,15 @@
 package dev.eugenlinde.activitytracker.user.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 class ViewerAccountServiceTest {
     private final UserRepository mockedUserRepository = mock(UserRepository.class);
@@ -68,7 +68,8 @@ class ViewerAccountServiceTest {
 
     @Test
     void createViewer_trimsName() {
-        assertEquals("Mari", service.createViewer("a@example.com", "  Mari ").user().getFirstName());
+        assertEquals(
+                "Mari", service.createViewer("a@example.com", "  Mari ").user().getFirstName());
     }
 
     @Test

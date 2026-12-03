@@ -1,5 +1,8 @@
 package dev.eugenlinde.activitytracker.garmin;
 
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -8,10 +11,6 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-
-import java.time.LocalDate;
-import java.util.Map;
-import java.util.Optional;
 
 @Component
 public class GarminClient {
@@ -95,9 +94,11 @@ public class GarminClient {
         try {
             return call.get();
         } catch (RestClientResponseException responseException) {
-            throw new GarminException("Garmin response status: " + responseException.getStatusCode().value());
+            throw new GarminException("Garmin response status: "
+                    + responseException.getStatusCode().value());
         } catch (RestClientException requestException) {
-            throw new GarminException("Garmin request failed: " + requestException.getClass().getSimpleName());
+            throw new GarminException(
+                    "Garmin request failed: " + requestException.getClass().getSimpleName());
         }
     }
 }

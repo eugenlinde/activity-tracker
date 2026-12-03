@@ -1,9 +1,17 @@
 package dev.eugenlinde.activitytracker.garmin;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.eugenlinde.activitytracker.TestcontainersConfiguration;
 import dev.eugenlinde.activitytracker.garmin.model.GarminConnection;
 import dev.eugenlinde.activitytracker.garmin.model.GarminSyncStatus;
 import dev.eugenlinde.activitytracker.user.model.User;
+import java.time.Instant;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,21 +21,13 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.Instant;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 class GarminConnectionRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
+
     @Autowired
     private GarminConnectionRepository garminConnectionRepository;
 
@@ -45,7 +45,8 @@ class GarminConnectionRepositoryTest {
         persistConnection(owner, "key-1");
         entityManager.clear();
 
-        GarminConnection found = garminConnectionRepository.findByUserId(owner.getId()).orElseThrow();
+        GarminConnection found =
+                garminConnectionRepository.findByUserId(owner.getId()).orElseThrow();
 
         assertEquals("key-1", found.getApiKey());
         assertNotNull(found.getCreatedAt());
@@ -62,7 +63,8 @@ class GarminConnectionRepositoryTest {
         entityManager.flush();
         entityManager.clear();
 
-        GarminConnection found = garminConnectionRepository.findByUserId(owner.getId()).orElseThrow();
+        GarminConnection found =
+                garminConnectionRepository.findByUserId(owner.getId()).orElseThrow();
 
         assertEquals(GarminSyncStatus.FAILED, found.getLastSyncStatus());
         assertEquals(at, found.getLastSyncAt());

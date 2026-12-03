@@ -15,18 +15,13 @@ public class MediaController {
 
     private final MediaService mediaService;
 
-    public MediaController(
-            MediaService mediaService
-    ) {
+    public MediaController(MediaService mediaService) {
         this.mediaService = mediaService;
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasPermission(#id, 'Media', 'READ')")
-    public ResponseEntity<Resource> getMedia(
-            @PathVariable Long id,
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+    public ResponseEntity<Resource> getMedia(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         MediaDownload mediaDownload = mediaService.getMedia(id);
 
         return ResponseEntity.ok().contentType(mediaDownload.contentType()).body(mediaDownload.resource());

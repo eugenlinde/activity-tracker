@@ -8,12 +8,11 @@ import dev.eugenlinde.activitytracker.diet.dto.DietResponse;
 import dev.eugenlinde.activitytracker.diet.model.DietEntry;
 import dev.eugenlinde.activitytracker.diet.model.DietStatus;
 import dev.eugenlinde.activitytracker.user.UserRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -25,10 +24,7 @@ public class DietService {
     private final EntryDatePolicy entryDatePolicy;
 
     public DietService(
-            DietEntryRepository dietEntryRepository,
-            UserRepository userRepository,
-            EntryDatePolicy entryDatePolicy
-    ) {
+            DietEntryRepository dietEntryRepository, UserRepository userRepository, EntryDatePolicy entryDatePolicy) {
         this.dietEntryRepository = dietEntryRepository;
         this.userRepository = userRepository;
         this.entryDatePolicy = entryDatePolicy;
@@ -42,27 +38,23 @@ public class DietService {
         if (ChronoUnit.DAYS.between(from, to) + 1 > MAX_RANGE_DAYS) {
             throw new InvalidDateRangeException("A range covers at most 366 days");
         }
-        return dietEntryRepository
-                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to)
-                .stream()
+        return dietEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to).stream()
                 .map(DietResponse::from)
                 .toList();
     }
 
     public DietResponse upsert(Long userId, LocalDate date, DietStatus status, String comment) {
         entryDatePolicy.requireNotInFuture(date);
-        DietEntry entry = dietEntryRepository
-                .findByUserIdAndEntryDate(userId, date)
-                .orElseGet(() -> newEntry(userId, date));
+        DietEntry entry =
+                dietEntryRepository.findByUserIdAndEntryDate(userId, date).orElseGet(() -> newEntry(userId, date));
         entry.setStatus(status);
         entry.setComment(normalize(comment));
         return DietResponse.from(dietEntryRepository.saveAndFlush(entry));
     }
 
     public void delete(Long userId, LocalDate date) {
-        DietEntry entry = dietEntryRepository
-                .findByUserIdAndEntryDate(userId, date)
-                .orElseThrow(DietEntryNotFoundException::new);
+        DietEntry entry =
+                dietEntryRepository.findByUserIdAndEntryDate(userId, date).orElseThrow(DietEntryNotFoundException::new);
         dietEntryRepository.delete(entry);
     }
 

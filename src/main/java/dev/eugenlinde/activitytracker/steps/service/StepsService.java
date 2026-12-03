@@ -3,8 +3,8 @@ package dev.eugenlinde.activitytracker.steps.service;
 import dev.eugenlinde.activitytracker.common.EntryDatePolicy;
 import dev.eugenlinde.activitytracker.common.exception.InvalidDateRangeException;
 import dev.eugenlinde.activitytracker.common.exception.StepEntryNotFoundException;
-import dev.eugenlinde.activitytracker.steps.StepEntryRepository;
 import dev.eugenlinde.activitytracker.common.exception.UserNotFoundException;
+import dev.eugenlinde.activitytracker.steps.StepEntryRepository;
 import dev.eugenlinde.activitytracker.steps.dto.StepsGoalResponse;
 import dev.eugenlinde.activitytracker.steps.dto.StepsResponse;
 import dev.eugenlinde.activitytracker.steps.dto.StepsSummaryResponse;
@@ -12,14 +12,13 @@ import dev.eugenlinde.activitytracker.steps.model.StepEntry;
 import dev.eugenlinde.activitytracker.steps.model.StepSource;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.User;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -32,10 +31,7 @@ public class StepsService {
     private final EntryDatePolicy entryDatePolicy;
 
     public StepsService(
-            StepEntryRepository stepEntryRepository,
-            UserRepository userRepository,
-            EntryDatePolicy entryDatePolicy
-    ) {
+            StepEntryRepository stepEntryRepository, UserRepository userRepository, EntryDatePolicy entryDatePolicy) {
         this.stepEntryRepository = stepEntryRepository;
         this.userRepository = userRepository;
         this.entryDatePolicy = entryDatePolicy;
@@ -60,8 +56,8 @@ public class StepsService {
         if (ChronoUnit.DAYS.between(from, to) + 1 > MAX_SUMMARY_DAYS) {
             throw new InvalidDateRangeException("A summary covers at most 366 days");
         }
-        List<StepEntry> entries = stepEntryRepository
-                .findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to);
+        List<StepEntry> entries =
+                stepEntryRepository.findAllByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to);
         int daysLogged = entries.size();
         if (daysLogged == 0) {
             return new StepsSummaryResponse(from, to, 0, 0, 0, null);
@@ -78,9 +74,8 @@ public class StepsService {
 
     public StepsResponse upsert(Long userId, LocalDate date, int steps) {
         entryDatePolicy.requireNotInFuture(date);
-        StepEntry entry = stepEntryRepository
-                .findByUserIdAndEntryDate(userId, date)
-                .orElseGet(() -> newEntry(userId, date));
+        StepEntry entry =
+                stepEntryRepository.findByUserIdAndEntryDate(userId, date).orElseGet(() -> newEntry(userId, date));
         entry.setSteps(steps);
         entry.setSource(StepSource.MANUAL);
         return StepsResponse.from(stepEntryRepository.saveAndFlush(entry));
@@ -105,9 +100,8 @@ public class StepsService {
     }
 
     public void delete(Long userId, LocalDate date) {
-        StepEntry entry = stepEntryRepository
-                .findByUserIdAndEntryDate(userId, date)
-                .orElseThrow(StepEntryNotFoundException::new);
+        StepEntry entry =
+                stepEntryRepository.findByUserIdAndEntryDate(userId, date).orElseThrow(StepEntryNotFoundException::new);
         stepEntryRepository.delete(entry);
     }
 

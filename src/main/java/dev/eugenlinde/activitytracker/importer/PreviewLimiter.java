@@ -1,12 +1,11 @@
 package dev.eugenlinde.activitytracker.importer;
 
 import dev.eugenlinde.activitytracker.common.exception.ImportLimitExceededException;
-import org.springframework.stereotype.Component;
-
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.stereotype.Component;
 
 @Component
 public class PreviewLimiter {
@@ -29,8 +28,8 @@ public class PreviewLimiter {
         }
         int used = usedToday.getOrDefault(userId, 0);
         if (used >= importProperties.getDailyPreviewLimit()) {
-            throw new ImportLimitExceededException(
-                    "Import limit reached: " + importProperties.getDailyPreviewLimit() + " files a day. Try again tomorrow.");
+            throw new ImportLimitExceededException("Import limit reached: " + importProperties.getDailyPreviewLimit()
+                    + " files a day. Try again tomorrow.");
         }
         usedToday.put(userId, used + 1);
     }

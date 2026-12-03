@@ -1271,6 +1271,13 @@ pull request: the agent's comment lists the tools it called, and CI's
 on the agent's machine the step is skipped and the command fails; the
 agent is told to commit anyway.
 
+The screenshots those tests take are kept with the agent's run for 7
+days (artifact `agent-browser-check`). When a run produced any, the
+agent's comment links them: on the issue and on the pull request after
+a build, on the pull request after a fix (audit gap F-23). No
+screenshots, no link. After 7 days the link is dead; staging shows the
+same thing live.
+
 **How a build runs.** The workflow "Implement"
 (`.github/workflows/implement.yml`) has three jobs, each on a fresh
 machine; jobs 2 and 3 live in the shared workflow

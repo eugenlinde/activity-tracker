@@ -1124,3 +1124,7 @@ maps onto this project. Nothing decided yet. Proposals given:
   itself). Golden tasks 2 and 3 replayed: pass (issues 185, 186,
   closed). Audit: D3 and D4 now 3; open gaps F-21 to F-24 are habits or
   one-liners. Eight factory pull requests today, all passed in round 1.
+- Late evening: audit F-23 done by hand (`factory/` is out of the
+  agents' reach): the agent's comment links the screenshots of its
+  browser check when there are any. Not yet seen on a real factory pull
+  request; the next one with a browser test shows it.

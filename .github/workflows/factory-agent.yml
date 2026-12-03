@@ -55,6 +55,7 @@ jobs:
       cost: ${{ steps.numbers.outputs.cost }}
       denials: ${{ steps.numbers.outputs.denials }}
       tools: ${{ steps.numbers.outputs.tools }}
+      shots: ${{ steps.shots.outputs.artifact-url }}
     steps:
       - name: Only a factory branch, and for a fix only the pull request as the gate saw it
         env:
@@ -147,6 +148,7 @@ jobs:
             --max-budget-usd 10
 
       - name: Screenshots of the agent's browser check, kept with this run for 7 days
+        id: shots
         if: ${{ !cancelled() }}
         continue-on-error: true
         uses: actions/upload-artifact@v7
@@ -208,6 +210,7 @@ jobs:
           COST: ${{ needs.agent.outputs.cost }}
           DENIALS: ${{ needs.agent.outputs.denials }}
           TOOLS: ${{ needs.agent.outputs.tools }}
+          SHOTS: ${{ needs.agent.outputs.shots }}
         run: |
           report=factory/implement/report.sh
           case "$ROLE" in build|fix) ;; *) echo "Unknown role" >&2; exit 1 ;; esac
@@ -262,6 +265,9 @@ jobs:
             echo "| Tools called | $TOOLS |"
           } >> "$GITHUB_STEP_SUMMARY"
           numbers=(--model "$MODEL" --agent "$agent" --turns "$TURNS" --cost "$COST" --seconds "$SECONDS_USED" --denials "$DENIALS")
+          if [[ $SHOTS =~ ^https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/actions/runs/[0-9]{1,20}/artifacts/[0-9]{1,20}$ ]]; then
+            numbers+=(--shots "$SHOTS")
+          fi
           status=0
           case "$result" in
             ok)

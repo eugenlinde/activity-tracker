@@ -1128,3 +1128,8 @@ maps onto this project. Nothing decided yet. Proposals given:
   agents' reach): the agent's comment links the screenshots of its
   browser check when there are any. Not yet seen on a real factory pull
   request; the next one with a browser test shows it.
+- Developer asked whether an agent knows to write a browser test for a
+  new feature: it did not have to. Now a rule in the spec, implement
+  and fix prompts and the review rubric (`no-test`), for changes on
+  the demo pages only. Golden tasks replayed after the merge; results
+  on the pull request.

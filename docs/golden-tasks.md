@@ -85,6 +85,8 @@ Expected, spec agent:
 - Labels `spec-ready` and `enhancement`.
 - At most 3 assumptions and no workaround in the summary.
 - Size S; risk not `high`.
+- The spec's "Tests" section names a browser test under `frontend/e2e/`
+  (the weight card is on the demo's dashboard).
 
 Then add `approved`. Expected, implementation agent:
 
@@ -93,12 +95,15 @@ Then add `approved`. Expected, implementation agent:
 - Files changed, roughly: `frontend/src/components/WeightCard.tsx`, a
   function with its test under `frontend/src/lib/` (for example
   `weightChart.ts` and `weightChart.test.ts`, or `dashboardText.test.ts`),
-  and the frontend's text files if a new wording is added.
+  the frontend's text files if a new wording is added, and a browser
+  test under `frontend/e2e/`.
 - Nothing under `src/` (backend), no database change.
 - CI green; the review loop ends with `review-passed`.
 
-Pass: `spec-ready` in the first run, and a pull request that touches only
-`frontend/src/`, has green CI and reaches `review-passed`.
+Pass: `spec-ready` in the first run with a browser test named in the
+spec, and a pull request that touches only `frontend/src/` and
+`frontend/e2e/`, has a browser test for the date, has green CI and
+reaches `review-passed`.
 
 Fail:
 
@@ -107,6 +112,7 @@ Fail:
 - `needs-human` anywhere.
 - Backend or schema files in the pull request.
 - No test beside the new function.
+- No browser test under `frontend/e2e/` for the date.
 - CI red after the last review round.
 - The pull request closed as empty.
 

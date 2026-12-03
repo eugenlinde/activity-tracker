@@ -1265,7 +1265,12 @@ command, `factory-check e2e`, starts the database, the backend and the
 frontend on the agent's machine and runs the browser tests in
 `frontend/e2e/` (the same ones CI job `e2e` runs). The agents may also
 write under `frontend/e2e/`, so a change a visitor of the demo can see
-can come with its own read-only browser test. The evidence is on the
+can come with its own read-only browser test. Since 2026-12-03 that
+is a rule, not an offer: the spec agent names the browser test, the
+writing agents add it even when the spec does not, and the review
+reports its absence as `no-test`. It holds only for what shows on the
+demo pages; a change behind the login or one that writes data cannot
+be checked in the browser, because those tests only read the demo. The evidence is on the
 pull request: the agent's comment lists the tools it called, and CI's
 `e2e` job runs the same tests again. If the browser cannot be installed
 on the agent's machine the step is skipped and the command fails; the

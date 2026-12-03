@@ -1136,3 +1136,7 @@ maps onto this project. Nothing decided yet. Proposals given:
 - Golden tasks after PR 191: all three pass (issues 192–194, pull
   request 195 closed unmerged). The spec named the browser test, the
   agent wrote it, the screenshots link showed on the pull request.
+- Issue 197, by hand: test account `e2e@e2e.invalid` for the browser
+  tests (only where `dev.sh` starts the app), first signed-in test
+  `frontend/e2e/owner.spec.ts`; prompts and rubric widened from the
+  demo pages to the whole app.

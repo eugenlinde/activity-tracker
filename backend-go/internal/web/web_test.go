@@ -164,6 +164,8 @@ func TestRouter(t *testing.T) {
 		{"wrong method", "DELETE", "/api/items/1", user, 405, `Method 'DELETE' is not supported.`},
 		{"unknown", "GET", "/api/nothing", user, 404, `No static resource api/nothing.`},
 		{"panic", "GET", "/api/boom", user, 500, "Internal server error"},
+		{"head", "HEAD", "/api/items/12", user, 200, ""},
+		{"options", "OPTIONS", "/api/items/12", user, 200, ""},
 	}
 	for _, c := range cases {
 		req := httptest.NewRequest(c.method, c.path, nil)

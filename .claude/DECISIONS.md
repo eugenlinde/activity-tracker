@@ -2002,3 +2002,28 @@ developer says when to merge.
 - **Decision (developer's, on the builder's advice):** the developer asked for a test user the agents could use on staging. The builder advised against staging (it gets a pull request only after CI, the agents have no network, one slot for two builds, data piles up) and for a test account in the database each run already starts for itself. The developer chose that.
 - **How:** `E2E_PASSWORD`, set only by `dev.sh`, random at each start; `TestAccountService`; `frontend/e2e/signIn.ts`. The rule "a visible change gets a browser test" now covers the whole app except what needs an outside service.
 - **Not done:** a smoke test on staging after a deploy. Worth adding when staging first shows a fault CI did not.
+
+## 2026-12-03 — Rewrite the backend in Go, same schema and same API
+
+- **Decision (developer's):** rewrite the backend in Go to cut memory.
+  Prod runs on a 4 GB box where the Spring app alone takes about 960 MB.
+  Constraint: same Postgres schema and same HTTP API, so no data
+  migration and no frontend change.
+- **Builder's calls:** standard library `net/http` with a small router of
+  its own (Spring-shaped 404/405/ProblemDetail answers need it), `pgx`
+  with plain SQL, `golang.org/x/crypto/bcrypt`, a hand-written HS256 JWT
+  (about 100 lines, tokens interchangeable with Spring's both ways,
+  checked), `golang.org/x/text` only for the windows-1257 CSV fallback.
+  No ORM, no framework, no migration tool.
+- **Liquibase stays the schema owner for now.** The Go app reads and
+  writes the tables Liquibase created and does not migrate. Before Go
+  runs alone in prod, the deploy needs another way to apply changesets
+  (smallest: the Liquibase CLI image as a one-shot container).
+- **How "the same" is checked:** a parity oracle (`backend-go/parity/`)
+  runs both apps against copies of one migrated database and compares
+  210 requests; the Playwright suite runs against Go. Results and the
+  list of known differences: `backend-go/PARITY.md`.
+- **Measured:** Go 20 MB idle, 23 MB peak during the e2e run; Spring
+  834 MB on the same run (no heap limit, macOS). Image 31 MB.
+- **Not decided here (developer's):** when and how prod switches, and
+  whether the Spring code is then deleted.

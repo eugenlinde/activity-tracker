@@ -74,13 +74,18 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r = r.WithContext(ctx)
 	path := strings.TrimPrefix(r.URL.Path, "/")
 	segments := strings.Split(path, "/")
+	method := r.Method
+	if method == http.MethodHead {
+		method = http.MethodGet
+		w = headWriter{w}
+	}
 	var matched []route
 	var allowed []string
 	for _, candidate := range rt.routes {
 		if !matches(candidate.segments, segments) {
 			continue
 		}
-		if candidate.method == r.Method {
+		if candidate.method == method {
 			matched = append(matched, candidate)
 		}
 		if !slices.Contains(allowed, candidate.method) {
@@ -89,6 +94,15 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(allowed) == 0 {
 		WriteError(w, r, Problem(http.StatusNotFound, "No static resource "+strings.TrimSuffix(path, "/")+"."), rt.reporter)
+		return
+	}
+	if r.Method == http.MethodOptions {
+		if slices.Contains(allowed, http.MethodGet) {
+			allowed = append(allowed, http.MethodHead)
+		}
+		allowed = append(allowed, http.MethodOptions)
+		w.Header().Set("Allow", strings.Join(allowed, ","))
+		w.WriteHeader(http.StatusOK)
 		return
 	}
 	if len(matched) == 0 {
@@ -111,6 +125,14 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err := best.handler(w, r); err != nil {
 		WriteError(w, r, err, rt.reporter)
 	}
+}
+
+type headWriter struct {
+	http.ResponseWriter
+}
+
+func (h headWriter) Write(b []byte) (int, error) {
+	return len(b), nil
 }
 
 type panicError struct {

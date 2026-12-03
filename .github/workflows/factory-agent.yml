@@ -119,6 +119,11 @@ jobs:
         working-directory: frontend
         run: yarn install --frozen-lockfile --ignore-scripts
 
+      - name: A browser, for the agent's own look at the running app
+        continue-on-error: true
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
       - name: The agent (claude-code-action v1 at b5e3765)
         id: agent
         continue-on-error: true
@@ -136,7 +141,7 @@ jobs:
           claude_args: >-
             --model ${{ env.MODEL }}
             --tools "Read,Grep,Glob,Edit,Write,Bash"
-            --allowedTools "Edit(./src/**),Write(./src/**),Edit(./frontend/src/**),Write(./frontend/src/**),Edit(./http/**),Write(./http/**),Edit(./docs/**),Write(./docs/**),Bash(factory-check backend),Bash(factory-check frontend),mcp__github_file_ops__commit_files"
+            --allowedTools "Edit(./src/**),Write(./src/**),Edit(./frontend/src/**),Write(./frontend/src/**),Edit(./http/**),Write(./http/**),Edit(./docs/**),Write(./docs/**),Bash(factory-check backend),Bash(factory-check frontend),Bash(factory-check e2e),Edit(./frontend/e2e/**),Write(./frontend/e2e/**),mcp__github_file_ops__commit_files"
             --disallowedTools "Read(./.git/**),Edit(./.git/**),Write(./.git/**)"
             --permission-mode dontAsk
             --max-budget-usd 10

@@ -60,7 +60,7 @@ more is there.)
 
 1. A change is made on a branch, never on `main`.
 2. The branch is pushed and a pull request (PR) is opened against `main`.
-3. GitHub starts three checks on fresh machines of its own:
+3. GitHub starts four checks on fresh machines of its own:
    - **`backend`** installs Java 26, runs `./gradlew build`: compiles the
      app with Error Prone (a bug-pattern checker inside the compiler:
      an ERROR-level finding fails the build, warnings only show in the
@@ -84,6 +84,16 @@ more is there.)
      server and factory scripts and then their tests (`infra/test/run.sh`,
      `factory/test/*.sh`). Takes under a minute. A required check since
      2026-12-03 (audit gap F-08).
+   - **`e2e`** (since 2026-12-03, audit gap F-05) starts the whole app on
+     the runner the way `make dev` does — database in Docker, backend,
+     frontend — and drives a real browser (Playwright, headless Chromium)
+     through `frontend/e2e/demo.spec.ts`: a visitor opens `/demo`, sees
+     the dashboard with a weight and the list of workouts, and an owner
+     page sends a visitor to the login page. It reads only; it changes
+     no data. It catches what unit tests cannot: the app not starting,
+     the frontend and the API no longer fitting together. The images
+     are built only after it is green. If it fails, the last lines of the
+     backend's log are in the job's output. Takes a few minutes.
 4. Each check ends green or red on the PR page.
 5. The developer merges the PR. The `images` and `deploy` jobs then
    build the images and deploy them to production (on since 2026-11-16,
@@ -1245,6 +1255,17 @@ the token is the subscription login, not a key to the server. If the
 check cannot run (no Docker, a broken install), the agent commits anyway
 and CI decides as before. To switch it off: remove the two `Bash(...)`
 entries from `factory-agent.yml`.
+
+**A look at the running app (2026-12-03, audit gap F-14).** A third
+command, `factory-check e2e`, starts the database, the backend and the
+frontend on the agent's machine and runs the browser tests in
+`frontend/e2e/` (the same ones CI job `e2e` runs). The agents may also
+write under `frontend/e2e/`, so a change a visitor of the demo can see
+can come with its own read-only browser test. The evidence is on the
+pull request: the agent's comment lists the tools it called, and CI's
+`e2e` job runs the same tests again. If the browser cannot be installed
+on the agent's machine the step is skipped and the command fails; the
+agent is told to commit anyway.
 
 **How a build runs.** The workflow "Implement"
 (`.github/workflows/implement.yml`) has three jobs, each on a fresh

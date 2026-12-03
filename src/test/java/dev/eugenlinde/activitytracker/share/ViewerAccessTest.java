@@ -143,6 +143,37 @@ class ViewerAccessTest {
     }
 
     @Test
+    void sharingTwiceWithDifferentCapitals_returns409AndLeavesOneViewer() throws Exception {
+        share(ownerOneToken, "Viewer-Access-Viewer@Example.com", null);
+
+        mockMvc.perform(json(post("/api/shares"), shareBody(VIEWER, null), ownerOneToken))
+                .andExpect(status().isConflict());
+
+        assertEquals(1, countUsersIgnoringCase(VIEWER));
+        assertEquals(1, countSharesOfViewer(VIEWER));
+    }
+
+    @Test
+    void sharingWithDifferentCapitalsFromTwoOwners_givesOneViewerAndNoSecondPassword() throws Exception {
+        share(ownerOneToken, "Viewer-Access-Viewer@Example.com", null);
+
+        JsonNode second = share(ownerTwoToken, VIEWER, null);
+
+        assertTrue(second.get("password").isNull());
+        assertEquals(1, countUsersIgnoringCase(VIEWER));
+    }
+
+    @Test
+    void viewerCreatedWithCapitals_logsInWithLowerAndUpperCase() throws Exception {
+        JsonNode created = share(ownerOneToken, "Viewer-Access-Viewer@Example.com", null);
+        String password = created.get("password").asText();
+
+        assertEquals(VIEWER, created.get("email").asText());
+        assertEquals("VIEWER", logIn(VIEWER, password).get("role").asText());
+        assertEquals("VIEWER", logIn(VIEWER.toUpperCase(), password).get("role").asText());
+    }
+
+    @Test
     void viewer_readsOnlyWhatWasSharedWithThem() throws Exception {
         String password = share(ownerOneToken, VIEWER, null).get("password").asText();
         String token = logIn(VIEWER, password).get("token").asText();
@@ -333,6 +364,11 @@ class ViewerAccessTest {
 
     private int countUsers(String email) {
         return new JdbcTemplate(dataSource).queryForObject("select count(*) from users where email = ?", Integer.class, email);
+    }
+
+    private int countUsersIgnoringCase(String email) {
+        return new JdbcTemplate(dataSource).queryForObject(
+                "select count(*) from users where lower(email) = lower(?)", Integer.class, email);
     }
 
     private int countShares() {

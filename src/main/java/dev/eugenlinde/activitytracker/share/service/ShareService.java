@@ -9,6 +9,7 @@ import dev.eugenlinde.activitytracker.share.ShareRepository;
 import dev.eugenlinde.activitytracker.share.dto.ShareCreatedResponse;
 import dev.eugenlinde.activitytracker.share.dto.ShareResponse;
 import dev.eugenlinde.activitytracker.share.model.Share;
+import dev.eugenlinde.activitytracker.user.EmailAddress;
 import dev.eugenlinde.activitytracker.user.UserRepository;
 import dev.eugenlinde.activitytracker.user.model.Role;
 import dev.eugenlinde.activitytracker.user.model.User;
@@ -36,8 +37,9 @@ public class ShareService {
         this.viewerAccountService = viewerAccountService;
     }
 
-    public ShareCreatedResponse create(Long ownerId, String viewerEmail, String name) {
-        Optional<User> existing = userRepository.findByEmail(viewerEmail);
+    public ShareCreatedResponse create(Long ownerId, String rawViewerEmail, String name) {
+        String viewerEmail = EmailAddress.normalize(rawViewerEmail);
+        Optional<User> existing = userRepository.findFirstByEmailIgnoreCaseOrderByIdAsc(viewerEmail);
         if (existing.isPresent() && existing.get().getId().equals(ownerId)) {
             throw new SelfShareException();
         }

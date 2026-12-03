@@ -12,7 +12,8 @@ turns=$(number '.num_turns | floor')
 seconds=$(number '(.duration_ms // 0) / 1000 | floor')
 cost=$(number '((.total_cost_usd // 0) * 100 | round) / 100')
 denials=$(number 'if (.permission_denials | type) == "array" then (.permission_denials | length) else 0 end')
-tools=$(jq -r '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use") | .name
+tools=$(jq -r '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+    | (if .name == "Bash" then "Bash_" + ((.input.command // "") | tostring | split(" ") | last) else .name end)
     | select(type == "string") | gsub("[^A-Za-z0-9_]"; "") | select(. != "")]
   | group_by(.) | map(.[0] + "." + (length | tostring)) | join(",")' "$file" 2>/dev/null) || tools=""
 

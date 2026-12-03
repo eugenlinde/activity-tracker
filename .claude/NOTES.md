@@ -1111,3 +1111,9 @@ maps onto this project. Nothing decided yet. Proposals given:
   golden tasks), F-18 (agent's browser check on a real issue), F-19
   (which merges stay with the developer), F-20 (monthly look at the
   numbers).
+- Issue 180 (tab titles) → PR 181: the agent added its own browser test
+  under `frontend/e2e/`; CI green first time, review round 1. Seven
+  factory pull requests today, none needed a fix round.
+- For the developer to decide: audit F-19 — whether `protected-area`
+  merges go back to the developer in person now that the afternoon's
+  full delegation is over.

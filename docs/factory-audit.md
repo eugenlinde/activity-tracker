@@ -179,6 +179,7 @@
 - **Impact:** low
 - **Effort:** M
 - **Status:** open
+- **Progress (2026-12-03):** issue 180 → pull request 181 (tab titles): the agent wrote a browser test under `frontend/e2e/` together with the change, made 3 Bash calls, CI `e2e` was green on the first attempt and the review passed in round 1. The run's summary counts tool calls but does not name which `factory-check` mode ran, and no screenshot is attached — that part stays open.
 - **Why it matters:** `factory-check e2e` is wired but unproven under the agent; without a picture the merger still has to open staging to see a visual change.
 - **Fix idea:** Send one small demo-page change through the factory and read the run's tool list; then have `factory/check.sh e2e` keep Playwright's screenshot and the report step attach it.
 
@@ -214,3 +215,4 @@
 | 2026-12-03 | L2 | 2 | 1 | 2 | 1 | 3 | 2 | 1 | 1 | F-08 fixed (`infra` is a required check); D6 stays 2 (F-09 open) |
 | 2026-12-03 | L3 | 2 | 2 | 2 | 1 | 3 | 2 | 1 | 1 | F-03 fixed (Spotless light rules, Error Prone); D2 1→2, level L2→L3; new gap F-15 |
 | 2026-12-03 | L5 | 3 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | Re-audit after F-01, F-02, F-05–F-07, F-09–F-14 fixed (six by hand, three built by the factory): D1 2→3, D4 1→2, D7 1→2, D8 1→2; L3→L5 by the cap rules, on one day of evidence for D4, D7, D8; new gaps F-16–F-20 |
+| 2026-12-03 | L5 | 3 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | Evidence added, no score change: factory PRs 177 (bug fix) and 181 (visible change with its own browser test) both green on the first CI run and passed review in round 1; "Protected areas" runs after CI (first run: success) |

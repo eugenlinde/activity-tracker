@@ -2,7 +2,6 @@ package dev.eugenlinde.activitytracker.demo;
 
 import dev.eugenlinde.activitytracker.activity.model.ActivityType;
 import dev.eugenlinde.activitytracker.activity.model.Exercise;
-import dev.eugenlinde.activitytracker.activity.model.Session;
 import dev.eugenlinde.activitytracker.activity.model.WorkoutSet;
 import dev.eugenlinde.activitytracker.demo.DemoData.ActivityPoint;
 import dev.eugenlinde.activitytracker.demo.DemoData.BodyFatPoint;

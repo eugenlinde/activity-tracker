@@ -4,17 +4,17 @@
 
 - **Date:** 2026-12-03
 - **Project:** activity-tracker (Spring Boot 4 / Java 26 / Gradle, React 19 + Vite + TypeScript, PostgreSQL + Liquibase, Bash factory scripts, GitHub Actions)
-- **Autonomy level:** L2 — Repo supports an agent doing single tasks with a human checking each result
-- **Binding cap:** capped at L2 by D2 = 1
-- **Next target:** L3 — needs D2 ≥ 2 (D3 = 2 already holds)
-- **Verdict:** The factory loop itself is far ahead of the rubric level (spec → PR → CI → review → fix → staging all run unattended), but nothing mechanical checks backend code: it has no formatter or linter, so agent-written Java is judged only by `javac`, tests and an LLM reviewer (the frontend is now strict and lint warnings fail CI, F-04).
+- **Autonomy level:** L3 — Agent delivers a PR that is validated automatically before human review
+- **Binding cap:** capped at L3 by D4 = 1
+- **Next target:** L4 — needs D4 ≥ 2 (D6 = 2 already holds)
+- **Verdict:** The writing agents never run anything: the implementation and fix agents have no `Bash`, so every compile error or failing test costs a full push → CI → fix round, and the app cannot be started locally with one command.
 
 ## Scores
 
 | Dimension | Score | Evidence | Gaps |
 |-----------|-------|----------|------|
 | D1 Agent context & skills | 2 | `CLAUDE.md` (role, hard rules, conventions, roadmap, `.claude/` memory rules); `docs/ARCHITECTURE.md` (2158 lines, kept current per CLAUDE.md rule) gives `./gradlew bootRun`, `./gradlew test`, `yarn lint`, `yarn test`, `yarn build` (lines 50–72); conventions repeated in `factory/implement/prompt.md`, `factory/fix/prompt.md`, `factory/spec/prompt.md`. Commands pass in CI (see D3). Not 3: no `.claude/skills/` or `.claude/commands/` (checked), no scoped instructions in subdirectories (`frontend/README.md` is Vite boilerplate), `README.md` "Status" still says deployment, staging, agent loop and monitoring "are not built yet". | F-01, F-02 |
-| D2 Guardrails | 1 | Backend: `build.gradle` has no Spotless, Checkstyle, PMD, Error Prone or formatter plugin; no `.editorconfig` — only `javac` type checking. Frontend (F-04, 2026-12-03): `"strict": true` in `frontend/tsconfig.app.json` and `tsconfig.node.json`; `yarn lint` is `oxlint --deny-warnings` (`frontend/package.json`), with `react/set-state-in-effect`, `react/only-export-components`, `react/refs` off by the developer's decision (`.claude/DECISIONS.md`, 2026-12-03); run on branch `f04-frontend-strict`: `yarn lint` exit 0, `yarn test` 339 passed, `yarn build` exit 0; both run in CI job `frontend`. Shell: `shellcheck` on `infra/` and `factory/` in `ci.yml` job `infra`. No pre-commit/husky/lefthook; no project-level agent hooks (`.claude/settings.local.json` holds only a permission). Stays 1 until the backend has a formatter and linter (F-03). | F-03 |
+| D2 Guardrails | 2 | Backend (F-03, 2026-12-03): `build.gradle` has Spotless 8.11.0 (`removeUnusedImports`, `trimTrailingWhitespace`, `leadingTabsToSpaces`, `endWithNewline`; `spotlessCheck` runs in `./gradlew build`) and Error Prone 2.53.0 (build fails on ERROR-level bug patterns; about 20 warnings stay warnings); run on branch `f03-backend-format-lint`: `./gradlew build` BUILD SUCCESSFUL, 841 tests, 0 failures; a planted unused import failed `spotlessCheck`. Frontend (F-04): `"strict": true` in both tsconfig files, `yarn lint` is `oxlint --deny-warnings` with three React rules off (`.claude/DECISIONS.md`, 2026-12-03); `yarn lint` exit 0, `yarn test` 339 passed, `yarn build` exit 0. Shell: `shellcheck` in required CI job `infra`. All run in CI on every PR. Not 3: the formatter is light (no full code style, see F-15); no project-level agent hooks (`.claude/settings.local.json` holds only a permission); no custom lint rules from review comments. | F-15 |
 | D3 Automated validation | 2 | 73 backend test files, 678 `@Test` methods, 12.4k test LOC vs 7.4k main LOC; Testcontainers Postgres (`TestcontainersConfiguration.java`); 28 Vitest files under `frontend/src/lib/` and `frontend/src/api/`; factory/infra script suites (`factory/test/*.sh`, `infra/test/run.sh`, rules mutation-checked per ROADMAP). One command each: `./gradlew build`, `yarn test`. CI on `main`: last 8 runs green (`gh run list --workflow ci.yml --branch main`); PR runs 10 success / 5 failure of last 15 (includes factory first attempts and a GitHub outage, commit `c718508`). Specs list tests before implementation (`factory/spec/prompt.md` `## Tests`). Not 3: no e2e/browser test of a user path; staging is checked by hand; Testcontainers image `postgres:latest` not pinned (`docs/ARCHITECTURE.md` line 55). Suite not run locally in this audit (CI evidence used). | F-05, F-06 |
 | D4 Agent-runnable environment | 1 | `docker-compose.yml` (Postgres 17 only); `README.md` setup is 3 terminals and manual exports (`JWT_SECRET` has no default in `application.properties` line 6); no `Makefile`/`justfile`/devcontainer; `infra/env.example` is for the server, no local `.env.example`; tests need only Docker (no secrets). Seed data exists as the demo account (issue 154). Factory agents run in GitHub Actions and "run no commands" (`factory/spec/prompt.md` line 13), so they cannot run the app or tests themselves; CI is their only feedback. Self-check (rubric D4 since 2026-12-03): the implementation and fix agents get `--tools "Read,Grep,Glob,Edit,Write"` with edits limited to `src/`, `frontend/src/`, `http/`, `docs/` (`.github/workflows/factory-agent.yml` lines 118–119); spec and review agents get `Read,Grep,Glob` (`factory/run-agent.sh` line 72). No `Bash` tool, so the agent that writes a change never runs the tests on it before pushing; the first test run is CI after the push. Developer's decision, 2026-11-23/24 (ROADMAP F4 slice 2: "the agent runs no commands"). | F-07, F-13, F-14 |
 | D5 Spec & triage | 3 | `spec.yml` + `factory/spec/`: every issue gets a triage+spec agent that answers questions, out-of-reach, or a spec with `## Product`, `## Tech`, `## Tests`, `## Done when`, listed assumptions and a computed risk (`factory/spec/prompt.md` lines 15–56); developer approves with label `approved`; labels `needs-info`, `spec-ready`, `approved`, `queued`, `needs-human`. Last 30 issues: 17 `enhancement,approved,spec-ready`. Plans/specs in `docs/superpowers/plans/` and `docs/superpowers/specs/`. No `.github/ISSUE_TEMPLATE` (not needed: the spec agent normalises input). | — |
@@ -44,7 +44,8 @@
 - **Dimension:** D2
 - **Impact:** high
 - **Effort:** M
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `build.gradle` (Spotless 8.11.0 light rules, Error Prone 2.53.0), six Java files fixed, `factory/implement/prompt.md` and `factory/fix/prompt.md` (the new rules), `.claude/DECISIONS.md`, `docs/ARCHITECTURE.md`; issue 165.
 - **Why it matters:** Backend code from the implementation and fix agents is checked only by `javac`, tests and an LLM reviewer; style and common bug patterns are caught by luck.
 - **Fix idea:** A Gradle plugin is a new dependency, so the developer decides which (e.g. Spotless with palantir-java-format in `check`, or Error Prone). Format the codebase once in a separate PR, then `./gradlew build` fails on drift. Agents cannot run the formatter, so the fix loop absorbs a format failure — measure how often before adding more rules.
 
@@ -138,10 +139,18 @@
 - **Why it matters:** Tests can pass while the screen or endpoint the issue asked for is still wrong; today only the developer on staging sees the change running.
 - **Fix idea:** After F-13: the agent starts the app with the demo data (needs F-07), calls the changed endpoint or opens the page with a headless browser, and attaches the API response or a screenshot to the PR comment. A browser tool is a new dependency → developer's decision.
 
+### F-15 – Full Java formatting once agents can run the formatter
+- **Dimension:** D2
+- **Impact:** low
+- **Effort:** M
+- **Status:** open
+- **Why it matters:** The backend formatter checks only imports and whitespace, so code style still drifts between agent runs and review comments about layout cannot be turned into rules.
+- **Fix idea:** After F-13: add `palantirJavaFormat()` to the Spotless block, reformat the codebase in one pull request, let the writing agents run `./gradlew spotlessApply` before committing; consider turning chosen Error Prone warnings into errors.
+
 ## Next steps
 
-1. F-03 – Lifts the binding cap (D2): the backend has no formatter or linter at all. A new build plugin, so the developer approves it.
-2. F-13 – High impact: removes a CI round per agent mistake and is the D4 condition for L4. Needs the developer's decision on letting agents run commands.
+1. F-13 – Lifts the binding cap (D4) and removes a CI round per agent mistake. Needs the developer's decision on letting agents run commands.
+2. F-07 – The other D4 condition: one command to run the app locally with the demo data.
 3. F-09 – Small change that makes every schema or auth change visible at merge time, the remaining D6 gap.
 
 ## History
@@ -152,3 +161,4 @@
 | 2026-12-03 | L2 | 2 | 1 | 2 | 1 | 3 | 2 | 1 | 1 | Re-run after rubric D4 change (writing agent checks its own change): scores unchanged, D4 stays 1; new gaps F-13, F-14 |
 | 2026-12-03 | L2 | 2 | 1 | 2 | 1 | 3 | 2 | 1 | 1 | F-04 fixed (frontend strict, lint warnings fail CI); D2 stays 1 until F-03 |
 | 2026-12-03 | L2 | 2 | 1 | 2 | 1 | 3 | 2 | 1 | 1 | F-08 fixed (`infra` is a required check); D6 stays 2 (F-09 open) |
+| 2026-12-03 | L3 | 2 | 2 | 2 | 1 | 3 | 2 | 1 | 1 | F-03 fixed (Spotless light rules, Error Prone); D2 1→2, level L2→L3; new gap F-15 |

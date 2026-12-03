@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/forge.sh"
+
 repo=${1:?usage: stats.sh OWNER/NAME [DAYS]}
 days=${2:-7}
 since=$(date -u -d "$days days ago" +%Y-%m-%d 2>/dev/null || date -u -v-"$days"d +%Y-%m-%d)
 
-pulls=$(gh pr list --repo "$repo" --state merged --search "merged:>=$since" --limit 200 \
-  --json number,title,createdAt,mergedAt,labels,comments)
+pulls=$(forge_prs_merged_since "$repo" "$since" number,title,createdAt,mergedAt,labels,comments)
 
 jq -r --arg since "$since" --arg days "$days" '
   def hours: ((.mergedAt | fromdate) - (.createdAt | fromdate)) / 3600;
@@ -31,5 +33,5 @@ jq -r --arg since "$since" --arg days "$days" '
     "| Merged pull requests that revert an earlier one | \(map(select(.title | test("^Revert "))) | length) |"
 ' <<< "$pulls"
 
-waiting=$(gh issue list --repo "$repo" --state open --label needs-human --json number --jq length)
+waiting=$(forge_issues_open_count "$repo" needs-human)
 echo "| Open issues waiting as needs-human | $waiting |"

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: check-branch.sh --repo OWNER/NAME --branch factory/issue-N --pr N --out DIR [--before SHA]" >&2
   exit 2
@@ -39,7 +42,7 @@ if [[ $token =~ [[:space:][:cntrl:]] ]]; then
   result failed
 fi
 
-json=$(gh api "repos/$repo/compare/main...$branch") || result failed
+json=$(forge_compare "$repo" main "$branch") || result failed
 jq -e '(.files | type) == "array" and (.commits | type) == "array"' <<< "$json" > /dev/null 2>&1 || result failed
 count=$(jq '.files | length' <<< "$json")
 commits=$(jq '.commits | length' <<< "$json")
@@ -49,20 +52,20 @@ if [ -n "$token" ]; then
   if grep -qF -- "$token" <<< "$json"; then
     result token "$count"
   fi
-  diff=$(gh api "repos/$repo/compare/main...$branch" -H "Accept: application/vnd.github.diff") || result failed
+  diff=$(forge_compare_diff "$repo" main "$branch") || result failed
   if grep -qF -- "$token" <<< "$diff"; then
     result token "$count"
   fi
   while IFS= read -r commit; do
     [[ $commit =~ ^[0-9a-f]{7,40}$ ]] || continue
-    diff=$(gh api "repos/$repo/commits/$commit" -H "Accept: application/vnd.github.diff") || result failed
+    diff=$(forge_commit_diff "$repo" "$commit") || result failed
     if grep -qF -- "$token" <<< "$diff"; then
       result token "$count"
     fi
   done <<< "$(jq -r '.commits[].sha // empty' <<< "$json")"
 fi
 
-pull=$(gh api "repos/$repo/pulls/$pr") || result failed
+pull=$(forge_pr_get "$repo" "$pr") || result failed
 state=$(jq -r '.state // ""' <<< "$pull" 2>/dev/null) || result failed
 case $state in
   open) ;;

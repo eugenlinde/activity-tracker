@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: collect.sh --repo OWNER/NAME --issue N --event opened|comment|dispatch --sender LOGIN --out DIR" >&2
   exit 2
@@ -60,7 +63,7 @@ mkdir -p "$out/work/inputs"
 
 [ "$(lower "$sender")" = "$(lower "$owner")" ] || no not-owner
 
-json=$(gh issue view "$issue" --repo "$repo" --json number,url,state,title,body,author,labels,comments) || no unreadable
+json=$(forge_issue_view "$repo" "$issue" number,url,state,title,body,author,labels,comments) || no unreadable
 jq -e 'type == "object" and (.state | type) == "string"' <<< "$json" > /dev/null 2>&1 || no unreadable
 jq -e '(.url // "") | test("/issues/[0-9]+$")' <<< "$json" > /dev/null || no pull-request
 

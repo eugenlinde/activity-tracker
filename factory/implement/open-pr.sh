@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: open-pr.sh --repo OWNER/NAME --issue N --title-file FILE" >&2
   exit 2
@@ -27,23 +30,23 @@ stop() {
   exit 1
 }
 
-main=$(gh api "repos/$repo/git/ref/heads/main" | jq -r '.object.sha // ""')
+main=$(forge_branch_get "$repo" main | jq -r '.object.sha // ""')
 [[ $main =~ $commit_id ]] || stop "Could not read main's commit"
 
-if gh api "repos/$repo/git/ref/heads/$branch" > /dev/null 2>&1; then
-  gh api -X DELETE "repos/$repo/git/refs/heads/$branch" > /dev/null
+if forge_branch_get "$repo" "$branch" > /dev/null 2>&1; then
+  forge_branch_delete "$repo" "$branch" > /dev/null
 fi
 
-tree=$(gh api "repos/$repo/git/commits/$main" | jq -r '.tree.sha // ""')
+tree=$(forge_git_commit_get "$repo" "$main" | jq -r '.tree.sha // ""')
 [[ $tree =~ $commit_id ]] || stop "Could not read main's tree"
 
-commit=$(gh api -X POST "repos/$repo/git/commits" -f message="factory: start of issue $issue" -f tree="$tree" -f "parents[]=$main" | jq -r '.sha // ""')
+commit=$(forge_git_commit_create "$repo" "factory: start of issue $issue" "$tree" "$main" | jq -r '.sha // ""')
 [[ $commit =~ $commit_id ]] || stop "Could not make the first commit"
 
-gh api -X POST "repos/$repo/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" > /dev/null
+forge_branch_create "$repo" "$branch" "$commit" > /dev/null
 
 remove_branch() {
-  gh api -X DELETE "repos/$repo/git/refs/heads/$branch" > /dev/null 2>&1 || true
+  forge_branch_delete "$repo" "$branch" > /dev/null 2>&1 || true
 }
 
 title=$(head -n 1 "$title_file" | cut -c1-200)
@@ -56,7 +59,7 @@ Written by the factory's implementation agent from the text of issue #$issue.
 The first commit is empty on purpose: the pull request has to exist before the agent's commit arrives, so that the commit starts CI. The agent cannot run commands, so nothing here has been compiled or tested by it. CI is the first test of this code.
 TEXT
 
-if ! created=$(gh api -X POST "repos/$repo/pulls" -f title="$title" -f head="$branch" -f base=main -F "body=@$body"); then
+if ! created=$(forge_pr_create "$repo" "$title" "$branch" main "$body"); then
   remove_branch
   stop "Could not open the pull request"
 fi
@@ -66,7 +69,7 @@ if [[ ! $number =~ ^[1-9][0-9]{0,6}$ ]]; then
   stop "The pull request's number could not be read"
 fi
 
-if ! gh api -X POST "repos/$repo/issues/$number/labels" -f "labels[]=factory" -f "labels[]=building" -f "labels[]=review-round-1" > /dev/null; then
+if ! forge_pr_add_labels "$repo" "$number" factory building review-round-1 > /dev/null; then
   remove_branch
   stop "Could not label the pull request"
 fi

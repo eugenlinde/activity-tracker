@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: prompt.sh --repo OWNER/NAME --issue N --out DIR (--findings FILE | --ci-log FILE --ci-job NAME)" >&2
   exit 2
@@ -46,7 +49,7 @@ lower() {
   printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
 }
 
-json=$(gh issue view "$issue" --repo "$repo" --json number,title,body,author) || no issue-unreadable
+json=$(forge_issue_view "$repo" "$issue" number,title,body,author) || no issue-unreadable
 jq -e 'type == "object"' <<< "$json" > /dev/null 2>&1 || no issue-unreadable
 [ "$(lower "$(jq -r '.author.login // ""' <<< "$json")")" = "$(lower "$owner")" ] || no not-owner-issue
 

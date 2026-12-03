@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: write.sh --repo OWNER/NAME --issue N --run K --model M --turns N --seconds N --cost N --out DIR (--reply FILE --original FILE [--body-sha SHA256] | --stop limit|too-long|failed|unreadable)" >&2
   exit 2
@@ -62,7 +65,7 @@ if [ -z "$stop" ]; then
   "$HERE/check-reply.sh" "$reply"
 fi
 
-json=$(gh issue view "$issue" --repo "$repo" --json url,state,labels,body)
+json=$(forge_issue_view "$repo" "$issue" url,state,labels,body)
 jq -e 'type == "object" and (.state | type) == "string"' <<< "$json" > /dev/null 2>&1 || { echo "the issue could not be read" >&2; exit 1; }
 has_label() { jq -e --arg name "$1" 'any(.labels[]?; .name == $name)' <<< "$json" > /dev/null; }
 fingerprint() {
@@ -88,8 +91,8 @@ elif [ "$turns" = 0 ]; then
 fi
 
 labels=()
-add() { labels+=(--add-label "$1"); }
-remove() { if has_label "$1"; then labels+=(--remove-label "$1"); fi; }
+add() { labels+=("+$1"); }
+remove() { if has_label "$1"; then labels+=("-$1"); fi; }
 
 if [ -n "$stop" ]; then
   again="To try again, remove \`needs-human\` and start the workflow \"Spec\" by hand."
@@ -245,10 +248,10 @@ else
 fi
 
 if [ -f "$out/body.md" ]; then
-  gh issue edit "$issue" --repo "$repo" --body-file "$out/body.md" "${labels[@]}" > /dev/null
+  forge_issue_set_body "$repo" "$issue" "$out/body.md" "${labels[@]}" > /dev/null
 elif [ "${#labels[@]}" -gt 0 ]; then
-  gh issue edit "$issue" --repo "$repo" "${labels[@]}" > /dev/null
+  forge_issue_label "$repo" "$issue" "${labels[@]}" > /dev/null
 fi
-gh issue comment "$issue" --repo "$repo" --body-file "$out/comment.md" > /dev/null
+forge_issue_comment_file "$repo" "$issue" "$out/comment.md" > /dev/null
 
 echo "written=$kind"

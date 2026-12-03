@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/forge.sh"
+
 [ "${1:-}" = --repo ] && [ -n "${2:-}" ] || {
   echo "usage: labels.sh --repo OWNER/NAME" >&2
   exit 2
@@ -8,7 +11,7 @@ set -euo pipefail
 repo=$2
 
 label() {
-  gh label create "$1" --repo "$repo" --force --color "$2" --description "$3"
+  forge_label_ensure "$repo" "$1" "$2" "$3"
 }
 
 label approved 0e8a16 "Spec approved by the owner: the implementation agent builds it"

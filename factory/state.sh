@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/forge.sh"
+
 usage() {
   echo "usage: state.sh --repo OWNER/NAME --pr N --head SHA" >&2
   exit 2
@@ -24,7 +27,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$repo" ] && [[ $pr =~ ^[0-9]+$ ]] && [[ $head =~ ^[0-9a-f]{40}$ ]] || usage
 
-pr_json=$(gh pr view "$pr" --repo "$repo" --json state,labels,closingIssuesReferences,headRefOid)
+pr_json=$(forge_pr_view "$repo" "$pr" state,labels,closingIssuesReferences,headRefOid)
 
 if ! jq -e 'any(.labels[]; .name == "factory")' <<< "$pr_json" > /dev/null; then
   echo "factory=false"
@@ -52,7 +55,7 @@ has_label needs-human && stop needs-human
 has_label review-passed && stop review-passed
 has_label building && stop building
 [ "$(jq -r .headRefOid <<< "$pr_json")" = "$head" ] || stop moved-on
-author=$(gh api "repos/$repo/commits/$head" --jq '(.author.login // "") + " " + (.commit.verification.verified | tostring)')
+author=$(forge_commit_author_verified "$repo" "$head")
 [ "$author" = "claude[bot] true" ] || stop not-the-app
 echo "act=yes"
 
@@ -69,7 +72,7 @@ own_issues=$(jq -c --arg prefix "https://github.com/$repo/issues/" '[.closingIss
 issue=$(jq -r '.[0]' <<< "$own_issues")
 echo "issue=$issue"
 
-issue_json=$(gh issue view "$issue" --repo "$repo" --json labels)
+issue_json=$(forge_issue_view "$repo" "$issue" labels)
 attempts=$(jq -r '[.labels[].name | select(test("^attempt-[12]$")) | ltrimstr("attempt-")] | join(" ")' <<< "$issue_json")
 read -r -a attempt_list <<< "$attempts"
 case ${#attempt_list[@]} in

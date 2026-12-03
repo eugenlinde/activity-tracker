@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: report.sh refuse --repo R --issue N --reason REASON [--pr N] [--open \"N N\"]" >&2
   echo "       report.sh empty --repo R --issue N --pr N --branch factory/issue-N --agent success|failure" >&2
@@ -86,14 +89,14 @@ on_issue() {
   local file
   file=$(mktemp)
   printf '%s\n%s\n' "$marker" "$1" > "$file"
-  gh issue comment "$issue" --repo "$repo" --body-file "$file"
+  forge_issue_comment_file "$repo" "$issue" "$file"
 }
 
 on_pr() {
   local file
   file=$(mktemp)
   printf '%s\n%s\n' "$marker" "$1" > "$file"
-  gh pr comment "$pr" --repo "$repo" --body-file "$file"
+  forge_pr_comment_file "$repo" "$pr" "$file"
 }
 
 failed=0
@@ -103,7 +106,7 @@ try() {
 }
 
 remove_branch() {
-  gh api -X DELETE "repos/$repo/git/refs/heads/$branch" > /dev/null
+  forge_branch_delete "$repo" "$branch" > /dev/null
 }
 
 again="To try again, remove the label \`approved\` and add it again."
@@ -125,7 +128,7 @@ case $what in
         read -r -a open_prs <<< "$open"
         named=$(printf '#%s, ' "${open_prs[@]}")
         text="Waiting: ${#open_prs[@]} factory pull requests are open (${named%, }). Starts by itself when one is merged or closed. Remove \`approved\` to take it out of the line."
-        try gh issue edit "$issue" --repo "$repo" --add-label queued
+        try forge_issue_label "$repo" "$issue" +queued
         ;;
       failed) text="The issue could not be read from GitHub, or its pull request could not be opened. Nothing was built; the run's log has the reason. $again" ;;
       *) usage ;;
@@ -139,7 +142,7 @@ case $what in
     if [ "$agent" = failure ]; then
       how="The agent's run ended with an error (token, usage limit, time limit or the agent itself); the run's log has the reason."
     fi
-    try gh pr close "$pr" --repo "$repo" --comment "The implementation agent committed no change. Closed; the branch is deleted."
+    try forge_pr_close "$repo" "$pr" "The implementation agent committed no change. Closed; the branch is deleted."
     try remove_branch
     try on_issue "**$who:** no change was written. $how Pull request #$pr is closed and its branch deleted. $again"
     ;;
@@ -154,23 +157,23 @@ case $what in
     fi
     try on_pr "**$who:** this change touches files outside the places the factory may write (\`src/\`, \`frontend/src/\`, \`frontend/e2e/\`, \`http/\`, \`docs/\`):"$'\n\n'"$list$more"$'\n\n'"The pull request is left as it is for the developer to look at. Do not merge it without reading those files."
     try on_issue "**$who:** pull request #$pr was written, but it touches files outside the places the factory may write. It is marked \`needs-human\`."
-    try gh pr edit "$pr" --repo "$repo" --add-label needs-human
-    gh pr edit "$pr" --repo "$repo" --remove-label building > /dev/null 2>&1 || true
+    try forge_pr_label "$repo" "$pr" +needs-human
+    forge_pr_label "$repo" "$pr" -building > /dev/null 2>&1 || true
     ;;
 
   too-many)
     [ -n "$pr" ] || usage
     try on_pr "**$who:** this change has more files or commits than can be read back, so it could not be checked. It is left as it is for the developer to look at."
     try on_issue "**$who:** pull request #$pr was written, but it is too large to check. It is marked \`needs-human\`."
-    try gh pr edit "$pr" --repo "$repo" --add-label needs-human
-    gh pr edit "$pr" --repo "$repo" --remove-label building > /dev/null 2>&1 || true
+    try forge_pr_label "$repo" "$pr" +needs-human
+    forge_pr_label "$repo" "$pr" -building > /dev/null 2>&1 || true
     ;;
 
   unchecked)
     [ -n "$pr" ] || usage
     try on_pr "**$who:** what the agent committed could not be read back from GitHub, so it was not checked against the places the factory may write. It is left as it is for the developer to look at."
     try on_issue "**$who:** pull request #$pr could not be checked after the agent's run. It is marked \`needs-human\`; the run's log has the reason."
-    try gh pr edit "$pr" --repo "$repo" --add-label needs-human
+    try forge_pr_label "$repo" "$pr" +needs-human
     ;;
 
   token)
@@ -185,8 +188,8 @@ case $what in
 
   closed)
     [ -n "$pr" ] && [ -n "$branch" ] || usage
-    pr_head=$(gh pr view "$pr" --repo "$repo" --json headRefOid --jq .headRefOid || true)
-    branch_head=$(gh api "repos/$repo/git/ref/heads/$branch" --jq .object.sha || true)
+    pr_head=$(forge_pr_view "$repo" "$pr" headRefOid .headRefOid || true)
+    branch_head=$(forge_branch_get "$repo" "$branch" .object.sha || true)
     if [[ $pr_head =~ ^[0-9a-f]{40}$ ]] && [ "$pr_head" = "$branch_head" ]; then
       try remove_branch
       try on_issue "**$who:** pull request #$pr was closed while the agent worked. Its branch is deleted and nothing more was done. $again"
@@ -200,12 +203,12 @@ case $what in
     numbers="model \`$model\`, $turns turns, $seconds s, estimated \$$cost (the subscription is not billed per run), $denials refused tool calls"
     if [ "$agent" = failure ]; then
       try on_pr "**Fix agent:** committed a fix, but its run ended with an error after it, so the fix may be incomplete. Marked \`needs-human\`; the loop stops here."$'\n\n'"<sub>$numbers.</sub>"
-      try gh pr edit "$pr" --repo "$repo" --add-label needs-human
-      try gh issue edit "$issue" --repo "$repo" --add-label needs-human
+      try forge_pr_label "$repo" "$pr" +needs-human
+      try forge_issue_label "$repo" "$issue" +needs-human
     else
       try on_pr "**Fix agent:** committed a fix. CI and the review take it from here; that is the next round.$seen"$'\n\n'"<sub>$numbers.</sub>"
     fi
-    gh pr edit "$pr" --repo "$repo" --remove-label building --remove-label needs-fix > /dev/null 2>&1 || true
+    forge_pr_label "$repo" "$pr" -building -needs-fix > /dev/null 2>&1 || true
     ;;
 
   unchanged)
@@ -215,17 +218,17 @@ case $what in
       how="Its run ended with an error (token, usage limit, time limit or the agent itself); the run's log has the reason."
     fi
     try on_pr "**Fix agent:** committed nothing. $how Without a new commit there is no next round, so this pull request is marked \`needs-human\`."
-    try gh pr edit "$pr" --repo "$repo" --add-label needs-human
-    try gh issue edit "$issue" --repo "$repo" --add-label needs-human
+    try forge_pr_label "$repo" "$pr" +needs-human
+    try forge_issue_label "$repo" "$issue" +needs-human
     try on_issue "**Fix agent:** pull request #$pr was not fixed: the agent committed nothing. It is marked \`needs-human\`."
-    gh pr edit "$pr" --repo "$repo" --remove-label building --remove-label needs-fix > /dev/null 2>&1 || true
+    forge_pr_label "$repo" "$pr" -building -needs-fix > /dev/null 2>&1 || true
     ;;
 
   moved)
     [ -n "$pr" ] || usage
     try on_pr "**Fix agent:** while it worked, the branch moved: its newest commit is not the fix agent's commit on top of the commit it was given. A commit by someone else may be in between, and the fix may have written over it. Marked \`needs-human\`; read the newest commits before going on."
-    try gh pr edit "$pr" --repo "$repo" --add-label needs-human
-    try gh issue edit "$issue" --repo "$repo" --add-label needs-human
+    try forge_pr_label "$repo" "$pr" +needs-human
+    try forge_issue_label "$repo" "$issue" +needs-human
     try on_issue "**Fix agent:** pull request #$pr changed while the fix agent worked. It is marked \`needs-human\`."
     ;;
 
@@ -234,14 +237,14 @@ case $what in
     numbers="model \`$model\`, $turns turns, $seconds s, estimated \$$cost (the subscription is not billed per run), $denials refused tool calls"
     if [ "$agent" = failure ]; then
       try on_issue "**$who:** pull request #$pr has a commit, but the agent's run ended with an error after it, so the work may be incomplete. It is marked \`needs-human\`."$'\n\n'"<sub>$numbers.</sub>"
-      try gh pr edit "$pr" --repo "$repo" --add-label needs-human
+      try forge_pr_label "$repo" "$pr" +needs-human
     else
       try on_issue "**$who:** pull request #$pr holds the change. CI, staging and the review agent take it from here.$seen"$'\n\n'"<sub>$numbers.</sub>"
       if [ -n "$shots" ]; then
         try on_pr "**$who:**$seen"
       fi
     fi
-    gh pr edit "$pr" --repo "$repo" --remove-label building > /dev/null 2>&1 || true
+    forge_pr_label "$repo" "$pr" -building > /dev/null 2>&1 || true
     ;;
 
   *) usage ;;

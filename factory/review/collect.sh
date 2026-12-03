@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: collect.sh --repo OWNER/NAME --pr N --out DIR" >&2
   exit 2
@@ -47,7 +50,7 @@ no() {
   exit 0
 }
 
-pull=$(gh pr view "$pr" --repo "$repo" --json number,state,isCrossRepository,author,headRefOid,title,body,labels)
+pull=$(forge_pr_view "$repo" "$pr" number,state,isCrossRepository,author,headRefOid,title,body,labels)
 [ -n "$pull" ] || { echo "GitHub gave no answer for the pull request" >&2; exit 1; }
 
 head=$(jq -r '.headRefOid // ""' <<< "$pull")
@@ -58,7 +61,7 @@ echo "head=$head"
 [ "$(jq -r '.isCrossRepository' <<< "$pull")" = "false" ] || no fork
 allowed_author "$(jq -r '.author.login // ""' <<< "$pull")" || no not-owner
 
-files=$(gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[] | [.filename, (.previous_filename // "")] | @tsv') || no failed
+files=$(forge_pr_files "$repo" "$pr" '.[] | [.filename, (.previous_filename // "")] | @tsv') || no failed
 code=0
 while IFS=$'\t' read -r path previous; do
   [ -n "$path" ] || continue
@@ -72,7 +75,7 @@ if jq -e 'any(.labels[]?; .name == "factory")' <<< "$pull" > /dev/null; then
 fi
 [ "$code" -eq 1 ] || no docs-only
 
-gh pr diff "$pr" --repo "$repo" > "$out/diff.patch" || no failed
+forge_pr_diff "$repo" "$pr" > "$out/diff.patch" || no failed
 [ "$(wc -c < "$out/diff.patch")" -le "$max_bytes" ] || no too-large
 
 issue=none
@@ -81,7 +84,7 @@ reference=$(jq -r '.body // ""' <<< "$pull" \
   | grep -ioE '(^|[^[:alnum:]_/#])(close[sd]?|fix(e[sd])?|resolve[sd]?|part of|implements?)[[:space:]]+#[0-9]{1,7}($|[^[:alnum:]_])' \
   | head -n 1 | grep -oE '#[0-9]+' | tr -d '#' || true)
 if [ -n "$reference" ]; then
-  issue_json=$(gh issue view "$reference" --repo "$repo" --json number,title,body,author 2>/dev/null) || issue_json=""
+  issue_json=$(forge_issue_view "$repo" "$reference" number,title,body,author 2>/dev/null) || issue_json=""
   if [ -n "$issue_json" ] && allowed_author "$(jq -r '.author.login // ""' <<< "$issue_json" 2>/dev/null)"; then
     issue=$reference
     issue_text=$(jq -r '"# Issue " + (.number | tostring) + ": " + (.title // "") + "\n\n" + (.body // "")' <<< "$issue_json")

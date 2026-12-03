@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: conflicts.sh --repo OWNER/NAME [--merged N]" >&2
   exit 2
@@ -28,13 +31,13 @@ if [ -n "$merged" ]; then
 fi
 
 say() {
-  gh issue comment "$1" --repo "$repo" --body "**Conflict check:** $2"
+  forge_issue_comment "$repo" "$1" "**Conflict check:** $2"
 }
 
 read_pr() {
   local pr=$1 try view=""
   for ((try = 1; try <= tries; try++)); do
-    view=$(gh pr view "$pr" --repo "$repo" --json state,mergeable,labels) || return 1
+    view=$(forge_pr_view "$repo" "$pr" state,mergeable,labels) || return 1
     jq -e '.state != "OPEN" or any(.labels[]?; .name == "needs-human" or .name == "building") or .mergeable != "UNKNOWN"' <<< "$view" > /dev/null 2>&1 && break
     if [ "$try" -lt "$tries" ]; then sleep "$wait_seconds"; fi
   done
@@ -42,25 +45,25 @@ read_pr() {
 }
 
 others_commits() {
-  gh api --paginate "repos/$repo/pulls/$1/commits" |
+  forge_pr_commits "$repo" "$1" |
     jq -s 'add // [] | map(select((.parents | length) == 1 and ((.author.login // "") as $who | ($who == "claude[bot]" and .commit.verification.verified == true) or $who == "github-actions[bot]" | not))) | length'
 }
 
 stop_on() {
   local pr=$1 issue=$2 text=$3
-  gh pr edit "$pr" --repo "$repo" --add-label needs-human || return 1
-  gh issue edit "$issue" --repo "$repo" --add-label needs-human || return 1
+  forge_pr_label "$repo" "$pr" +needs-human || return 1
+  forge_issue_label "$repo" "$issue" +needs-human || return 1
   say "$issue" "$text"
 }
 
 rebuild() {
   local pr=$1 issue=$2 deleted=0
-  gh issue edit "$issue" --repo "$repo" --remove-label attempt-1 --add-label attempt-2 --add-label queued || return 1
-  if ! gh pr close "$pr" --repo "$repo" --comment "Closed: in conflict with \`main\`. The issue is built again from its spec on the current \`main\`; this pull request keeps the diff and every review."; then
-    gh issue edit "$issue" --repo "$repo" --remove-label attempt-2 --remove-label queued || true
+  forge_issue_label "$repo" "$issue" -attempt-1 +attempt-2 +queued || return 1
+  if ! forge_pr_close "$repo" "$pr" "Closed: in conflict with \`main\`. The issue is built again from its spec on the current \`main\`; this pull request keeps the diff and every review."; then
+    forge_issue_label "$repo" "$issue" -attempt-2 -queued || true
     return 1
   fi
-  gh api -X DELETE "repos/$repo/git/refs/heads/factory/issue-$issue" > /dev/null || deleted=1
+  forge_branch_delete "$repo" "factory/issue-$issue" > /dev/null || deleted=1
   say "$issue" "pull request #$pr was in conflict with \`main\`$after. Built again from the spec, first in line." || return 1
   return "$deleted"
 }
@@ -77,7 +80,7 @@ check() {
   esac
   others=$(others_commits "$pr") || return 1
   [[ $others =~ ^[0-9]+$ ]] || return 1
-  labels=$(gh issue view "$issue" --repo "$repo" --json labels) || return 1
+  labels=$(forge_issue_view "$repo" "$issue" labels) || return 1
   jq -e 'type == "object"' <<< "$labels" > /dev/null 2>&1 || return 1
   if [ "$others" -gt 0 ]; then
     stop_on "$pr" "$issue" "pull request #$pr is in conflict with \`main\` and has your own commits, so the factory does not rebuild it. Resolve the conflict, or close it and remove and add \`approved\` to build it again." || return 1
@@ -91,7 +94,7 @@ check() {
   fi
 }
 
-list=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100")
+list=$(forge_prs_open "$repo")
 rows=$(jq -rs --arg repo "$repo" 'add // [] | .[] | select(.head.repo.full_name == $repo and any(.labels[]?; .name == "factory")) | [(.number | tostring), .head.ref] | @tsv' <<< "$list")
 
 status=0

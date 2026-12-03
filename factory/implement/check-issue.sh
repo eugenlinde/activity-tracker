@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../forge.sh"
+
 usage() {
   echo "usage: check-issue.sh --repo OWNER/NAME --issue N [--sender LOGIN] --out DIR" >&2
   echo "       --sender: who sent the label event; without it, who added the label is read from the issue's history" >&2
@@ -49,7 +52,7 @@ if [ -n "$sender" ] && [ "$(lower "$sender")" != "$(lower "$owner")" ]; then
   no not-owner-label
 fi
 
-json=$(gh issue view "$issue" --repo "$repo" --json number,state,title,body,author,labels) || no failed
+json=$(forge_issue_view "$repo" "$issue" number,state,title,body,author,labels) || no failed
 jq -e 'type == "object" and (.state | type) == "string"' <<< "$json" > /dev/null 2>&1 || no failed
 
 [ "$(jq -r '.state' <<< "$json")" = OPEN ] || no closed
@@ -57,7 +60,7 @@ jq -e 'type == "object" and (.state | type) == "string"' <<< "$json" > /dev/null
 jq -e 'any(.labels[]?; .name == "approved")' <<< "$json" > /dev/null || no no-label
 
 if [ -z "$sender" ]; then
-  events=$(gh api --paginate "repos/$repo/issues/$issue/events") || no failed
+  events=$(forge_issue_events "$repo" "$issue") || no failed
   labeller=$(jq -rs 'add // [] | map(select(.event == "labeled" and .label.name == "approved")) | last | .actor.login // ""' <<< "$events" 2>/dev/null) || no failed
   [ -n "$labeller" ] && [ "$(lower "$labeller")" = "$(lower "$owner")" ] || no not-owner-label
 fi
@@ -65,7 +68,7 @@ fi
 title=$(jq -r '.title // ""' <<< "$json" | tr '\n\r\t' '   ' | sed 's/^ *//; s/ *$//' | cut -c1-200)
 [ -n "$title" ] || no empty-spec
 
-open=$(gh pr list --repo "$repo" --head "$branch" --state open --json number,isCrossRepository) || no failed
+open=$(forge_prs_open_from "$repo" "$branch") || no failed
 jq -e 'type == "array"' <<< "$open" > /dev/null 2>&1 || no failed
 number=$(jq -r '[.[] | select(.isCrossRepository == false)][0].number // ""' <<< "$open")
 if [ -n "$number" ]; then
@@ -73,7 +76,7 @@ if [ -n "$number" ]; then
   no pr-open "$number"
 fi
 
-factory=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100") || no failed
+factory=$(forge_prs_open "$repo") || no failed
 open_list=$(jq -rs --arg repo "$repo" '[add // [] | .[] | select(.head.repo.full_name == $repo and any(.labels[]?; .name == "factory")) | .number | tostring] | join(" ")' <<< "$factory" 2>/dev/null) || no failed
 read -r -a open_prs <<< "$open_list"
 if [ "${#open_prs[@]}" -ge "$FACTORY_OPEN_LIMIT" ]; then

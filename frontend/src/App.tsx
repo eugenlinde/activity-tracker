@@ -1,4 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useLanguage } from './i18n/LanguageContext'
+import { pageNameKey, pageTitle } from './lib/pageTitle'
 import { DemoGate } from './auth/DemoGate'
 import { RequireAuth } from './auth/RequireAuth'
 import { RequireOwner } from './auth/RequireOwner'
@@ -36,6 +39,14 @@ import { SharesPage } from './pages/SharesPage'
 import { WorkoutPage } from './pages/WorkoutPage'
 
 export default function App() {
+  const location = useLocation()
+  const { t, language } = useLanguage()
+
+  useEffect(() => {
+    const key = pageNameKey(location.pathname)
+    document.title = pageTitle(key ? t(key) : null)
+  }, [location.pathname, language, t])
+
   return (
     <Routes>
       <Route path={LOGIN_ROUTE} element={<LoginPage />} />

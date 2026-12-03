@@ -12,6 +12,7 @@ RUN apk add --no-cache ca-certificates \
     && mkdir -p /data/media \
     && chown app:app /data/media
 COPY --from=build /out/tracker /usr/local/bin/tracker
+ENV STORAGE_ROOT_PATH=/data/media
 USER app
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/tracker"]

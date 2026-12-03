@@ -2,7 +2,7 @@
 
 Three past issues, replayed by hand, to see whether the factory's agents
 still behave after a prompt or model change. The script tests under
-`factory/test/` check the scripts, not the agents; without this page the
+`factory/test/` (in `eugenlinde/factory`) check the scripts, not the agents; without this page the
 next real issue is the first real trial of a changed agent.
 
 Source: `docs/factory-audit.md`, gap F-12. The original drills are in
@@ -13,10 +13,12 @@ Source: `docs/factory-audit.md`, gap F-12. The original drills are in
 
 - Before changing `FACTORY_MODEL_SPEC`, `FACTORY_MODEL_IMPLEMENT` or
   `FACTORY_MODEL_REVIEW`. The fix agent uses `FACTORY_MODEL_IMPLEMENT`.
-- After changing a prompt or the rubric under `factory/`:
-  `factory/spec/prompt.md`, `factory/implement/prompt.md`,
+- After changing a prompt or the rubric: the core ones in the factory
+  repository (`factory/spec/prompt.md`, `factory/implement/prompt.md`,
   `factory/fix/prompt.md`, `factory/review/prompt.md`,
-  `factory/review/rubric.md`.
+  `factory/review/rubric.md` in `eugenlinde/factory`, reaching this
+  project as a version bump) or this project's add-ons under
+  `.factory/prompts/`.
 
 Which tasks:
 

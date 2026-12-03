@@ -18,9 +18,9 @@
 | D3 Automated validation | 3 | Backend 861 tests (Testcontainers, Postgres 17), frontend Vitest suite, factory/infra script suites; browser tests in required CI job `e2e`: the demo's main path, tab titles, and a walk through all five demo pages that fails on any failed API call or console error (frontend and backend checked together). Specs name the tests before implementation; agents write them with the change (PRs 177, 181, 188). | — |
 | D4 Agent-runnable environment | 3 | `make dev` runs the whole app with the demo data. Each agent run gets a fresh GitHub runner with Java, Node, Docker and Chromium; up to two builds run side by side. The writing agents run `factory-check backend|frontend|e2e`; on issue 187 the summary shows `Bash_e2e.1,Bash_frontend.1` and the screenshots are kept as artifact `agent-browser-check`. Three factory PRs since the change (177, 181, 188): CI green on the first attempt each time. | — |
 | D5 Spec & triage | 3 | Unchanged: spec agent on every issue (questions / out of reach / spec with tests and "done when"), approval by label. On 2026-12-03 four issues (162, 167, 168, 175) went issue → spec → approved → PR without edits to the spec. | — |
-| D6 Review gates & human checkpoints | 2 | Required checks `backend`, `frontend`, `infra`, `e2e`; review agent, gate, fix agent; staging per PR; label `protected-area` after CI; `CLAUDE.md` says which merges wait for the developer. The agent's comment on the pull request links the screenshots of its browser check (`factory/implement/report.sh`). Not 3: today's merges of protected areas were made under the developer's delegation, not by the developer. Seen on pull request 195. | F-25 |
+| D6 Review gates & human checkpoints | 2 | Required checks `backend`, `frontend`, `infra`, `e2e`; review agent, gate, fix agent; staging per PR; label `protected-area` after CI; `CLAUDE.md` says which merges wait for the developer. The agent's comment on the pull request links the screenshots of its browser check (`factory/implement/report.sh`). Not 3: today's merges of protected areas were made under the developer's delegation, not by the developer. Seen on pull request 195. | — |
 | D7 Measurement | 2 | `factory/stats.sh` weekly: merged PRs, factory share, open→merge time, fix rounds, cost in total and per factory PR, reverts. Used once to decide (F-13). Not 3: no regular look yet. | F-22 |
-| D8 Self-improvement | 2 | Rule in `CLAUDE.md`, `docs/agent-lessons.md`, `docs/golden-tasks.md`; golden tasks replayed twice after prompt changes (tasks 2 and 3, then all three after PR 191; all pass, results on that pull request). Not 3: two replays on one day are not a routine; nothing yet makes a prompt change wait for it. | F-24, F-26 |
+| D8 Self-improvement | 2 | Rule in `CLAUDE.md`, `docs/agent-lessons.md`, `docs/golden-tasks.md`; golden tasks replayed twice after prompt changes (tasks 2 and 3, then all three after PR 191; all pass, results on that pull request). Not 3: two replays on one day are not a routine; nothing yet makes a prompt change wait for it. | F-24 |
 
 ## Gaps
 
@@ -242,7 +242,8 @@
 - **Dimension:** D6
 - **Impact:** high
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-04)
+- **Resolution:** `factory/trust.sh` and `factory/test/config.sh` in `eugenlinde/factory`, called first by its spec and implement workflows; review not gated (see `docs/ARCHITECTURE.md`, "The factory in its own repository"). Not yet seen in a real run.
 - **Why it matters:** The agents read issue and comment text. Today each workflow and script compares the author's login with the repository owner, in several places; there is no one tested rule, and a reusable factory used by other repositories (some public) needs one that holds whatever the project's settings are.
 - **Fix idea:** One script that allows a run only when the event's `author_association` is `OWNER` or `COLLABORATOR` (manual starts need write access and pass), called first by the spec, implement and review workflows; a test for each association.
 
@@ -250,15 +251,16 @@
 - **Dimension:** D8
 - **Impact:** medium
 - **Effort:** L
-- **Status:** open
+- **Status:** done (2026-12-04)
+- **Resolution:** `eugenlinde/factory` v0.1.0 (`factory/forge.sh`, `factory/config.sh`), `.factory/` and six caller workflows here, `.github/dependabot.yml`. Callable only once the factory repository is public.
 - **Why it matters:** About 90 `gh` calls are spread over 15 scripts and 7 workflows, and the build commands, writable paths and code rules are written into the core prompts and scripts. An improvement to the factory cannot reach another project, and moving off GitHub means touching every script.
 - **Fix idea:** `factory/forge.sh` with one function per forge operation; `.factory/config` plus `.factory/` prompt add-ons and `check.sh` per project; the core in its own repository, consumed as versioned reusable workflows.
 
 ## Next steps
 
-1. F-25 – High impact and must hold before the factory repository is public.
-2. F-26 – Lets other projects use the factory and receive its fixes by a version bump.
-3. F-24 – A habit, not a build.
+1. F-24 – The only medium-impact gap left; a habit, not a build.
+2. F-22 – First due in January 2027.
+3. F-21 – Waits for the first review comment that comes twice.
 
 ## History
 
@@ -275,3 +277,4 @@
 | 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-23 fixed (screenshots linked on the pull request); D6 stays 2 |
 | 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | Evidence added, no score change: browser-test rule in prompts and rubric (PR 191), all three golden tasks pass after it; screenshots link seen on PR 195 |
 | 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | Re-run before extracting the factory into its own repository: no score change; new gaps F-25 (author-role gate in code) and F-26 (forge adapter, per-project config) |
+| 2026-12-04 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-25, F-26 done on a draft pull request (factory core in `eugenlinde/factory`); no score change, nothing run for real yet |

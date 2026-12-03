@@ -1171,3 +1171,31 @@ maps onto this project. Nothing decided yet. Proposals given:
   failing migration rolls back to Spring; Spring → Go → Spring → Go
   without data loss; the pre-switch dump restores. Not merged, no SSH.
   Follow-up: the factory still builds and runs Spring.
+
+
+## 2026-12-04 — Night: the factory extracted into its own repository (unattended)
+
+- Audit re-run: no score change; new gaps F-25 (author-role gate) and
+  F-26 (forge adapter, per-project config). Wiki read for the
+  best-practice view (factory as versioned code, defence against prompt
+  injection in architecture, protected areas stay human).
+- Refactor here first, tests green after each step: `factory/forge.sh`
+  (all `gh` calls), `factory/config.sh` + `.factory/`, `factory/trust.sh`
+  with tests (`factory/test/config.sh`), two new check-branch tests.
+- New private repository `eugenlinde/factory`, tag `v0.1.0`, its CI green
+  on GitHub. gitleaks: no leaks; no IP address, no domain, no project path
+  in it. The first commit carried a work e-mail address as author; caught
+  before pushing and rewritten to the GitHub noreply address.
+- This repository: six thin caller workflows, `factory-agent.yml` and
+  `factory/` removed, `.github/dependabot.yml` added. Draft pull request.
+- Break-glass deploy checked on paper: possible from the laptop, but
+  `deploy.sh` always pulls from GHCR and the server address lives only in
+  a GitHub secret. Written down in `docs/ARCHITECTURE.md`; nothing run
+  against the server.
+- Not verified: any real run of the new workflows (blocked until the
+  factory repository is public).
+- Rebased onto `main` after #205/#206 (production on the Go backend). The
+  break-glass procedure now names the three Go-era images (api, migrate,
+  web). The factory itself still targets Spring (`.factory/check.sh`
+  runs Gradle, `java_version=26`, prompts describe Spring rules); moving
+  it to Go is the next step, not this pull request.

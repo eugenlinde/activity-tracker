@@ -32,3 +32,9 @@ This file is the factory's memory of agent mistakes: one short entry per lesson,
 - **Agent:** implementation agent.
 - **What went wrong:** a test it wrote did not compile. CI went red and the fix agent repaired it in round 2, at the cost of one full CI and fix round.
 - **Prevented by:** nothing new yet (seen once). `factory/implement/prompt.md`, step 4, already asks the agent to read every changed file once more against what it uses before committing. The agents cannot run the build themselves: open gap F-13 in `docs/factory-audit.md`.
+
+## 2026-12-03 — no agent was told to write a browser test for a visible change
+
+- **Agent:** spec, implementation, fix and review agents.
+- **What went wrong:** nothing yet; found by reading the prompts. The writing agents added a browser test only "when the spec asks", the spec agent was never told to ask, and the review did not look for one. Both browser tests so far (pull requests 181, 188) were asked for in the issue by hand.
+- **Prevented by:** `factory/spec/prompt.md` ("Tests" names a browser test for a change on the demo pages), `factory/implement/prompt.md` and `factory/fix/prompt.md` (add it whether or not the spec names one), `factory/review/rubric.md`, row `no-test`. Golden task 1 in `docs/golden-tasks.md` now expects the browser test.

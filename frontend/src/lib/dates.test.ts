@@ -83,6 +83,13 @@ describe('formatShortDate', () => {
     expect(formatShortDate('2026-11-26')).toBe('26 Nov')
     expect(formatShortDate('2026-09-03')).toBe('3 Sept')
   })
+
+  it('follows the language and leaves the year out', () => {
+    setLanguage('et')
+    const result = formatShortDate('2026-11-26')
+    expect(result).toContain('26')
+    expect(result).not.toContain('2026')
+  })
 })
 
 describe('mondayOf', () => {

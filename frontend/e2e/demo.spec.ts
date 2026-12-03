@@ -11,6 +11,17 @@ test('a visitor opens the demo, sees the dashboard and the workouts', async ({ p
   await expect(page.getByRole('button', { name: 'Uus trenn' })).toBeVisible()
 })
 
+test('the weight card shows the date of the latest weigh-in', async ({ page }) => {
+  await page.goto('/demo')
+  await expect(page.getByText(/\d+,\d\s*kg/).first()).toBeVisible()
+
+  const panel = page.locator('section.panel').filter({ has: page.getByRole('heading', { name: 'Kaal', exact: true }) })
+  const date = panel.locator('.stat-row .stat-date')
+  await expect(date).toHaveCount(1)
+  await expect(date).toBeVisible()
+  await expect(date).toHaveText(/^\d{1,2}\.? \S+$/)
+})
+
 test('the tab title follows the page and the language', async ({ page }) => {
   await page.goto('/demo')
   await expect(page).toHaveTitle('Töölaud · tracker')

@@ -66,6 +66,7 @@ export function WeightCard() {
               {formatKg(counted ?? latest.weightKg)}
               <span className="stat-unit">{t('dashboard.weight.unit')}</span>
             </span>
+            <span className="muted stat-date">{formatShortDate(latest.date)}</span>
             {list.length > 1 && (
               <span className={deltaColor ? undefined : 'muted'} style={deltaColor ? { color: deltaColor } : undefined}>
                 {t('dashboard.weight.delta', {

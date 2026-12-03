@@ -11,9 +11,12 @@ decides what gets built, and approves what ships.
 
 ## Status
 
-Early. The app runs locally and every pull request is built and tested in
-CI. Deployment, staging, the agent loop, and monitoring are not built yet.
-The current state is always in [`.claude/ROADMAP.md`](.claude/ROADMAP.md).
+Running in production. The factory loop works end to end: an issue gets
+a spec from an agent, an approved spec becomes a pull request, CI and a
+review agent check it, it is put on staging, and a merge deploys it.
+The current state is always in [`.claude/ROADMAP.md`](.claude/ROADMAP.md);
+how close the factory is to running on its own is scored in
+[`docs/factory-audit.md`](docs/factory-audit.md).
 
 ## How the factory is meant to work
 

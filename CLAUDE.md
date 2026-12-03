@@ -39,6 +39,11 @@ factory that works but is a black box to its owner is a failure.
 - **Nothing reaches prod without the developer's approval.** Prod holds
   real data belonging to the developer and their friends. No automated
   path may change prod code, schema, or data without a human "ok".
+  Since 2026-12-03 the developer has delegated the routine approvals to
+  the project-lead session (Claude): it may add `approved` to a spec and
+  merge a pull request it judges right, and reports afterwards. Money,
+  secrets and deleting real data stay with the developer. See
+  `.claude/DECISIONS.md`, 2026-12-03.
 - **Bare minimum only.** No nice-to-have tools, features, or spend. Budget
   is €20/month for VPS, backups, domain, and the app's own OpenRouter
   calls. If something needs more, say so and stop.
@@ -105,6 +110,24 @@ finish CSV import · restyle to the prototype · weight and steps (manual
 entry + dashboard) · aerobic view · diet log · comments from viewers ·
 share invites · templates · Garmin steps sync · Xiaomi scale · reporting.
 Dropped: Google Sheets.
+
+## Commands
+
+- Local database: `docker compose up -d`
+- Backend, everything (compile, Error Prone, Spotless check, tests; needs
+  Docker): `./gradlew build` · fix formatting: `./gradlew spotlessApply`
+- Frontend (in `frontend/`): `yarn install --frozen-lockfile`,
+  `yarn lint`, `yarn test`, `yarn build`
+- Factory and server scripts: `shellcheck factory/*.sh`,
+  `bash factory/test/run.sh` (and `review.sh`, `implement.sh`, `spec.sh`,
+  `queue.sh`), `bash infra/test/run.sh`
+- Factory numbers: `factory/stats.sh eugenlinde/activity-tracker 7`
+
+## Lessons
+
+A mistake an agent makes twice becomes a change to a prompt, the review
+rubric or a lint rule, and gets a line in `docs/agent-lessons.md` naming
+that change.
 
 ## Code quality — still applies, now to your own code
 

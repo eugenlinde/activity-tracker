@@ -2146,6 +2146,30 @@ sees only the "Logs shared with you" panel, and any other address redirects to
 one.
 
 
+## Protected areas and factory numbers (2026-12-03; audit gaps F-09, F-10)
+
+**The label `protected-area`.** The workflow "Protected areas"
+(`.github/workflows/protected.yml`) looks at the list of files of every
+pull request and adds the label when it touches the database changelog
+(`src/main/resources/db/changelog/`), the authentication package or
+`SecurityConfig`, `build.gradle` or the frontend's package files (a new
+dependency), a workflow, `infra/` or `factory/`. It removes the label
+when a later push no longer touches them. It only reads the file list
+through GitHub's API and never checks out the pull request's code, so a
+pull request cannot change what it does. The label blocks nothing: it
+tells whoever merges that this change deserves a closer look. If the
+workflow fails, the label is simply missing.
+
+**Factory numbers.** `factory/stats.sh OWNER/NAME [DAYS]` prints, for the
+pull requests merged in the last days: how many, how many the factory
+built, the time from opening to merge, how many factory pull requests
+passed in round 1 or needed a fix round, the agents' estimated cost
+(summed from the comments the factory leaves) and how many issues wait
+as `needs-human`. The workflow "Factory numbers" runs it every Monday
+morning and shows the table on its run page (Actions → Factory numbers);
+it can also be started by hand. Nothing depends on it; if it fails there
+are simply no numbers that week.
+
 ## Target (not built yet)
 
 Filled in phase by phase as each piece becomes real — see

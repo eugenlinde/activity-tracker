@@ -1949,3 +1949,18 @@ developer says when to merge.
   `UnnecessaryParentheses`; the `ReferenceEquality` in `ErrorReporter`
   is a deliberate cycle check); the implementation and fix prompts name
   the new rules.
+
+## 2026-12-03 — The developer delegates approvals to the project-lead session
+
+- Developer's decision (said in chat before leaving for a few hours): the
+  interactive Claude session acts as project lead and finishes the
+  factory from the audit. It writes small issues, watches the spec agent,
+  adds `approved` itself when the spec is right (or comments to correct
+  it), merges pull requests it judges right — protected areas included —
+  and reports afterwards. Hobby project with one user: the simplest
+  solution wins, no over-engineering. Earlier the same day the narrower
+  version was: merge when everything is green, ask for protected areas.
+- Builder's limits kept: no spending, no secrets, no deleting real data.
+- Builder's calls (audit gaps F-01, F-09, F-10): a label, not a block,
+  for protected areas, set by a workflow that only reads the file list;
+  numbers as one script and a weekly run page, no dashboard.

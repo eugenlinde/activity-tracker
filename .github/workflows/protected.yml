@@ -1,0 +1,32 @@
+name: Protected areas
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Label the pull request when it touches a protected area
+        run: |
+          files=$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[].filename')
+          areas='^(src/main/resources/db/changelog/|src/main/java/dev/eugenlinde/activitytracker/authentication/|src/main/java/dev/eugenlinde/activitytracker/config/SecurityConfig\.java$|build\.gradle$|frontend/package\.json$|frontend/yarn\.lock$|\.github/workflows/|infra/|factory/)'
+          if grep -Eq "$areas" <<< "$files"; then
+            gh pr edit "$NUMBER" --repo "$REPO" --add-label protected-area
+            echo "Touches a protected area:"
+            grep -E "$areas" <<< "$files"
+          else
+            gh pr edit "$NUMBER" --repo "$REPO" --remove-label protected-area || true
+            echo "No protected area touched."
+          fi

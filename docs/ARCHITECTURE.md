@@ -69,22 +69,21 @@ more is there.)
      `yarn test` (Vitest: tests of the plain functions under
      `frontend/src/lib/`, in `*.test.ts` files beside them; no browser
      and no DOM, so components themselves are not unit-tested), and
-     `yarn build` (the build includes the TypeScript type check, test
-     files too). Takes
-     under a minute. The lint step is mostly advisory today: only one
-     rule (`react/rules-of-hooks`) is an error; everything else is a
-     warning and does not fail the check. There are 5 known warnings.
-     Making warnings fail the check is a backlog item.
+     `yarn build` (the build includes the TypeScript type check in
+     `strict` mode, test files too). Takes under a minute. The lint step
+     is `oxlint --deny-warnings`: any warning fails the check. Three
+     React rules that only flagged the codebase's usual patterns are
+     switched off in `frontend/.oxlintrc.json` (why: `.claude/DECISIONS.md`,
+     2026-12-03).
    - **`infra`** runs `shellcheck` (a linter for shell scripts) over the
-     server scripts and then their tests (`infra/test/run.sh`). Takes a
-     few seconds. It is not yet one of the checks GitHub requires before a
-     merge — adding it to the branch protection rule is the developer's
-     setting to change.
+     server and factory scripts and then their tests (`infra/test/run.sh`,
+     `factory/test/*.sh`). Takes under a minute. A required check since
+     2026-12-03 (audit gap F-08).
 4. Each check ends green or red on the PR page.
-5. The developer merges the PR. Nothing deploys yet: the `images` and
-   `deploy` jobs exist in the workflow but are switched off until the
-   repository variable `DEPLOY_ENABLED` is set to `true` (see "The deploy
-   switch" below).
+5. The developer merges the PR. The `images` and `deploy` jobs then
+   build the images and deploy them to production (on since 2026-11-16,
+   while the repository variable `DEPLOY_ENABLED` is `true`; see "The
+   deploy switch" below).
 
 **A red check means** the change broke something the checks look at: a
 failing test or a compile error (`backend`), a type error or a
@@ -98,8 +97,8 @@ repo became public on 2026-11-12):
 
 - Nobody can push to `main` directly — not even the owner. Changes arrive
   only through a pull request.
-- A pull request can be merged only when both `backend` and `frontend`
-  are green, and only if its branch is up to date with `main` (GitHub
+- A pull request can be merged only when `backend`, `frontend` and
+  `infra` are green (`infra` added 2026-12-03), and only if its branch is up to date with `main` (GitHub
   offers an "Update branch" button when it is not).
 - No review approval is required (there is one developer), force pushes
   and deleting `main` are off.

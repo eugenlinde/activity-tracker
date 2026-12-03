@@ -1069,3 +1069,16 @@ maps onto this project. Nothing decided yet. Proposals given:
 - Open: e-mail comparison is case-sensitive when sharing (typing
   `Demo@demo.invalid` creates a viewer with that address; no data
   leak); `SIGNUP_ALLOWED_EMAILS` still in the `infra/` scripts (unused).
+
+## 2026-12-03 — Factory audit; Claude as project lead
+
+- First factory audit (`factory-audit` skill) → `docs/factory-audit.md`:
+  L2, capped by D2 (guardrails) = 1. The rubric's D4 now also asks that
+  the agent writing a change checks it itself; re-run: scores unchanged,
+  new gaps F-13, F-14 (the implementation and fix agents have no `Bash`).
+- The developer asked Claude to act as project lead from now on.
+- Issue 162 (F-06, test database on Postgres 17) opened for the factory;
+  spec ready, waits for `approved`.
+- Issue 163 (F-04) built by hand: TypeScript `strict` (0 new errors),
+  `oxlint --deny-warnings`, three React rules off (plan A, developer's
+  choice). `yarn lint`, `yarn test` (339), `yarn build` pass locally.

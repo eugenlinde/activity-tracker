@@ -196,10 +196,11 @@ by the developer, outside the repo.
 Goes through whatever part of the loop exists at the time. Order is the
 developer's call; this is the suggested one.
 
-- [ ] CI hardening (from the F1 review): fix the 5 oxlint warnings, then
-      `oxlint --deny-warnings`; pin the Testcontainers image to
-      `postgres:17-alpine` to match dev/prod. Small, good first factory
-      tickets.
+- [ ] CI hardening (from the F1 review and the factory audit
+      `docs/factory-audit.md`): `oxlint --deny-warnings` and TypeScript
+      `strict` (issue 163, 2026-12-03, by hand); pin the Testcontainers
+      image to `postgres:17-alpine` (issue 162, factory, spec ready);
+      backend formatter and linter (audit F-03, next).
 - [x] CSV import: workouts, weight and steps — issue #18 (2026-11-17
       built; 2026-11-18 measured on the developer's real files and
       reworked so the model only names the layout and code reads the

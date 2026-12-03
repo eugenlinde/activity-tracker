@@ -56,6 +56,8 @@ more is there.)
 | Code | Public GitHub repo `eugenlinde/activity-tracker` (MIT licence), default branch `main`, protected | GitHub |
 | CI | `.github/workflows/ci.yml` — jobs `backend` and `frontend`, on every pull request and every push to `main` | GitHub Actions runners (GitHub's machines) |
 
+**Self-hosted forge (trial since 2026-12-03):** Forgejo on the server (`/opt/forgejo`, `127.0.0.1` only, a mirror of GitHub), CI runner on the laptop — see [forgejo.md](forgejo.md).
+
 ## Path of a change
 
 1. A change is made on a branch, never on `main`.

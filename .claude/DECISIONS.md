@@ -2002,3 +2002,26 @@ developer says when to merge.
 - **Decision (developer's, on the builder's advice):** the developer asked for a test user the agents could use on staging. The builder advised against staging (it gets a pull request only after CI, the agents have no network, one slot for two builds, data piles up) and for a test account in the database each run already starts for itself. The developer chose that.
 - **How:** `E2E_PASSWORD`, set only by `dev.sh`, random at each start; `TestAccountService`; `frontend/e2e/signIn.ts`. The rule "a visible change gets a browser test" now covers the whole app except what needs an outside service.
 - **Not done:** a smoke test on staging after a deploy. Worth adding when staging first shows a fault CI did not.
+
+## 2026-12-03 — Self-hosted forge: Forgejo on the server, runner off it
+
+- **Developer's decision:** Forgejo + Forgejo Actions as a fallback for
+  GitHub outages; built on the laptop first, moved to the server only if
+  it worked; GitHub stays the source of truth for now.
+- **Builder's calls:**
+  - Forgejo 15.0.12 (the LTS line), SQLite, `mem_limit: 512m`, port on
+    `127.0.0.1` only, own compose project in `/opt/forgejo`. Prod's
+    compose, Caddy, DNS, firewall and backups untouched.
+  - Runner 13.2.2 on the laptop, not on the server: a backend CI run
+    peaks at ~2.75 GB, the server has ~1.6 GB available with prod and
+    staging. Reaches the server through an SSH tunnel and a `socat`
+    container named `forgejo`, so the runner, the job containers and
+    Forgejo's own `ROOT_URL` all use `http://forgejo:3000`.
+  - The adapted workflow lives in `infra/forgejo/ci.yml`, not in
+    `.forgejo/workflows/`, so nothing runs it by accident; GitHub's
+    `.github/` untouched.
+  - Testcontainers inside a job container: host Docker socket
+    (`automount`) + `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal`.
+- Open for the developer: HTTPS subdomain, backup of `forgejo_data`,
+  where the runner lives (bigger box / separate machine / laptop). See
+  `docs/forgejo.md`.

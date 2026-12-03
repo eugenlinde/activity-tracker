@@ -1,0 +1,18 @@
+log:
+  level: info
+runner:
+  file: /data/.runner
+  capacity: 1
+  timeout: 1h
+  envs:
+    TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+  labels:
+    - ubuntu-latest:docker://node:22-bookworm
+cache:
+  enabled: true
+container:
+  network: forgejo-ci
+  options: --add-host=host.docker.internal:host-gateway
+  docker_host: automount
+  valid_volumes:
+    - /var/run/docker.sock

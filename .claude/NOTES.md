@@ -1140,3 +1140,11 @@ maps onto this project. Nothing decided yet. Proposals given:
   tests (only where `dev.sh` starts the app), first signed-in test
   `frontend/e2e/owner.spec.ts`; prompts and rubric widened from the
   demo pages to the whole app.
+- Night, side session: self-hosted Forgejo. Laptop: Forgejo + runner,
+  `backend` and `frontend` green on the runner (second run; the first
+  failed all database tests until Testcontainers was pointed at
+  `host.docker.internal`). Server: Forgejo in `/opt/forgejo`, mirror of
+  GitHub, the laptop runner ran CI against it through an SSH tunnel —
+  green. Prod health UP at every step, available memory 1741 → 1585 MB
+  lowest. Runner stopped afterwards; Forgejo left running on the server.
+  `docs/forgejo.md`.

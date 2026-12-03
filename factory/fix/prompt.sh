@@ -3,6 +3,8 @@ set -euo pipefail
 
 # shellcheck disable=SC1091
 . "$(dirname "$0")/../forge.sh"
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../config.sh"
 
 usage() {
   echo "usage: prompt.sh --repo OWNER/NAME --issue N --out DIR (--findings FILE | --ci-log FILE --ci-job NAME)" >&2
@@ -79,7 +81,7 @@ else
 fi
 
 {
-  cat "$HERE/prompt.md"
+  factory_prompt fix "$HERE/prompt.md"
   echo
   cat "$problem"
   echo

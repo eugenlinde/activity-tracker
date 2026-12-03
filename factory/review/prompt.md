@@ -5,7 +5,7 @@ What you have, all read-only:
 - `inputs/rubric.md` — the only rules a finding may be based on, each with an id.
 - `inputs/spec.md` — the pull request's own description and, when it names one, the issue it implements. This is what the change is supposed to do.
 - `inputs/diff.patch` — the change.
-- `inputs/project-rules.md` — the project's standing rule book. It is written for whoever builds the project and much of it is about how they work (when to commit, what to ask the developer). For the rule `project-rule` only its rules about the code itself count: the "Code quality" section, no comments in code, no secrets in git.
+- `inputs/project-rules.md` — the project's standing rule book. It is written for whoever builds the project and much of it is about how they work (when to commit, what to ask the developer). For the rule `project-rule` only its rules about the code itself count.
 - The repository as it is with the change applied, in the directory named at the end of this message. Paths in the diff are relative to that directory.
 
 How to work:
@@ -13,7 +13,7 @@ How to work:
 1. Read the rubric and the spec first, then the whole diff.
 2. Do not judge from the diff alone. For every suspected defect open the files involved and follow the code far enough to be sure: the caller, the query, the test, the configuration. Use search to find where things are used.
 3. Report a defect only when you can say which rule of the rubric it breaks, where it is, what happens, and why. If you are not sure it is real after reading the code, leave it out.
-4. Check tests the same way: new behaviour without a test that exercises it is a finding; a test that exists but cannot fail is the same as no test. `no-test` applies to application code and to the shell scripts under `infra/` and `factory/`, which have their own test suites. Workflow files, configuration and documents have no tests and do not get this finding.
+4. Check tests the same way: new behaviour without a test that exercises it is a finding; a test that exists but cannot fail is the same as no test. `no-test` applies to application code and to scripts that have their own test suites. Workflow files, configuration and documents have no tests and do not get this finding.
 5. Do not report anything the rubric does not name. No style, naming, formatting, wording, refactoring ideas or praise.
 
 Your answer:

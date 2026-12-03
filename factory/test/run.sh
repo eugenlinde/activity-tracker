@@ -2,6 +2,7 @@
 set -uo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+export FACTORY_CONFIG="$HERE/project/config"
 FACTORY=$(dirname "$HERE")
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT

@@ -1,0 +1,2 @@
+- `no-test` here: frontend: new logic without a Vitest test of it; a component's markup itself needs no test, there is no DOM test library; something new or changed that a user sees or does in the browser, without a browser test under `frontend/e2e/` that exercises it, unless it needs an outside service such as Garmin, Apple Health or the AI import.
+- `project-rule` here, beyond the general ones: an entity at the API boundary, logic in a controller, comments in code, business data written into a log line, an error report or an issue.

@@ -3,6 +3,8 @@ set -euo pipefail
 
 # shellcheck disable=SC1091
 . "$(dirname "$0")/../forge.sh"
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../config.sh"
 
 usage() {
   echo "usage: report.sh refuse --repo R --issue N --reason REASON [--pr N] [--open \"N N\"]" >&2
@@ -155,7 +157,11 @@ case $what in
     if [ "$total" -gt 30 ]; then
       more=$'\n'"- and $((total - 30)) more"
     fi
-    try on_pr "**$who:** this change touches files outside the places the factory may write (\`src/\`, \`frontend/src/\`, \`frontend/e2e/\`, \`http/\`, \`docs/\`):"$'\n\n'"$list$more"$'\n\n'"The pull request is left as it is for the developer to look at. Do not merge it without reading those files."
+    places=""
+    for path in $(factory_writable_paths); do
+      places+="${places:+, }\`$path\`"
+    done
+    try on_pr "**$who:** this change touches files outside the places the factory may write (${places:-none}):"$'\n\n'"$list$more"$'\n\n'"The pull request is left as it is for the developer to look at. Do not merge it without reading those files."
     try on_issue "**$who:** pull request #$pr was written, but it touches files outside the places the factory may write. It is marked \`needs-human\`."
     try forge_pr_label "$repo" "$pr" +needs-human
     forge_pr_label "$repo" "$pr" -building > /dev/null 2>&1 || true

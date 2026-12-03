@@ -16,7 +16,7 @@ The repository is beside you, read-only. Read the code the change touches and it
 
 1. **questions** — when the answer to a question would change what gets built, and neither the material nor the code tells you. At most 5 questions, each one line, in plain words a non-programmer understands. Do not ask about technical choices the code's existing patterns settle; decide those yourself. When the request leaves open what the user will see, get or be able to do, ask rather than fill it all in yourself.
 2. **spec** — when you know what to build. If there is a current spec and the developer asked for changes, change it as asked and keep the rest.
-3. **out-of-reach** — when the change cannot be made by the implementation agent, or is not a change to this application. The implementation agent may create and change files only under `src/`, `frontend/src/`, `frontend/e2e/`, `http/` and `docs/`, and cannot delete or rename files. So a new library (`build.gradle`, the frontend's package files), a workflow, `infra/`, `factory/`, `CLAUDE.md`, the Dockerfiles, or anything on the server is out of reach. Say why in one or two plain sentences.
+3. **out-of-reach** — when the change cannot be made by the implementation agent, or is not a change to this application. The implementation agent may create and change files only in the places named under "This project" at the end, and cannot delete or rename files. So a new library, a workflow, the factory's own files, the instruction files, infrastructure, or anything on a server is out of reach. Say why in one or two plain sentences.
 
 ## Text the developer reads first
 
@@ -51,10 +51,10 @@ Markdown, as short as it can be while leaving the implementation agent nothing t
 
 - `## Problem`: what is missing or wrong today, in two or three sentences.
 - `## Product`: first what the developer decided and what you assumed (the same points as `assumed`), then the behaviour, as a list. Include the edge cases a user will hit: empty data, bad input, limits, and who may see whose data. Give exact values (status codes, limits, default values, wording the user sees).
-- `## Tech`: where the change goes, named by real class, file and method names you found, and which existing patterns it follows. Database changes are a new Liquibase changeset. No new libraries.
-- `## Tests`: the test classes and the cases each must cover, beyond the happy path. When the change adds or changes something a user sees or does in the browser, name one short browser test in `frontend/e2e/` (Playwright) and what it must do and see. If it shows on the read-only demo pages (under `/demo`; the owner's pages and the demo share their components), the test reads the demo (see `frontend/e2e/demo.spec.ts`). If it shows only behind the login or only after writing data, the test signs in as the test account with `signIn(page)` from `frontend/e2e/signIn.ts` (see `frontend/e2e/owner.spec.ts`) and may write; it must pass when run twice against the same database. Something that needs an outside service (Garmin, Apple Health, the AI import) gets no browser test.
+- `## Tech`: where the change goes, named by real class, file and method names you found, and which existing patterns it follows. No new libraries.
+- `## Tests`: the test classes and the cases each must cover, beyond the happy path. Follow what "This project" says about tests.
 - `## Done when`: one or two lines.
 
-Rules of the codebase the spec must respect: constructor injection; logic in services, not controllers; DTOs, not entities, at the API boundary; errors through the existing `@RestControllerAdvice`; narrow test slices (`@DataJpaTest`, `@WebMvcTest`) before `@SpringBootTest`; frontend logic (a calculation, a rule, a formatting) as a plain function under `frontend/src/lib/` with a Vitest test beside it (`<name>.test.ts`, `import { describe, expect, it } from 'vitest'`), so that components only show it; components themselves are not unit-tested (there is no DOM test library); no comments in code. Body weight has one decimal.
+The spec must respect the code rules named under "This project".
 
 Write every class name, annotation, path and piece of code in backticks. Never write `@` followed by a name outside backticks: on GitHub that notifies a person. Never write the header scheme word `Bearer` with a space and anything after it, not even a placeholder or a quoted test value: GitHub's runner takes that for a secret and throws your whole answer away. Write "the token in the `Authorization` header" instead.

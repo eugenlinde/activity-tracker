@@ -3,6 +3,8 @@ set -euo pipefail
 
 # shellcheck disable=SC1091
 . "$(dirname "$0")/../forge.sh"
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../config.sh"
 
 usage() {
   echo "usage: check-branch.sh --repo OWNER/NAME --branch factory/issue-N --pr N --out DIR [--before SHA]" >&2
@@ -81,10 +83,11 @@ fi
 [ "$count" -gt 0 ] || result empty 0
 [ "$count" -lt 300 ] || result too-many "$count"
 
-jq -r '
+writable=$(factory_writable_paths)
+jq -r --arg writable "$writable" '
   def inside:
     (contains("\n") | not)
-    and (startswith("src/") or startswith("frontend/src/") or startswith("frontend/e2e/") or startswith("http/") or startswith("docs/"))
+    and (. as $path | $writable | split(" ") | map(select(. != "")) | any(. as $prefix | $path | startswith($prefix)))
     and (split("/") | all(. as $part
       | $part != "" and $part != ".."
       and ((["claude.md", "agents.md", ".claude", ".mcp.json", ".github", ".git"] | index($part | ascii_downcase)) == null)));

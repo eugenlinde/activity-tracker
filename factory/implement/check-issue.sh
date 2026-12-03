@@ -12,7 +12,8 @@ usage() {
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 # shellcheck disable=SC1091
-. "$HERE/../limits.sh"
+. "$HERE/../config.sh"
+FACTORY_OPEN_LIMIT=$(factory_open_limit)
 
 repo=""
 issue=""
@@ -87,7 +88,7 @@ mkdir -p "$out"
 printf '%s\n' "$title" > "$out/title.txt"
 jq -r '"# " + (.title // "") + "\n\n" + (.body // "")' <<< "$json" > "$out/spec.md"
 {
-  cat "$HERE/prompt.md"
+  factory_prompt implement "$HERE/prompt.md"
   echo
   echo "## The spec (issue $issue)"
   echo

@@ -11,7 +11,8 @@ usage() {
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 # shellcheck disable=SC1091
-. "$HERE/../limits.sh"
+. "$HERE/../config.sh"
+FACTORY_OPEN_LIMIT=$(factory_open_limit)
 
 repo=""
 while [ $# -gt 0 ]; do

@@ -2,6 +2,7 @@
 set -uo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+export FACTORY_CONFIG="$HERE/project/config"
 IMPLEMENT=$(dirname "$HERE")/implement
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -688,6 +689,23 @@ check_branch
 expect_output "result=outside"
 end
 
+begin "the project's config decides which places are writable"
+printf '%s\n' 'writable_paths=docs/' > "$CASE_DIR/config"
+compare "docs/a.md" "src/main/java/A.java"
+FACTORY_CONFIG="$CASE_DIR/config" check_branch
+expect_output "result=outside"
+expect_file_has "$CASE_DIR/out/outside.txt" "src/main/java/A.java"
+expect_file_lacks "$CASE_DIR/out/outside.txt" "docs/a.md"
+end
+
+begin "without writable places in the config every file is outside"
+: > "$CASE_DIR/config"
+compare "docs/a.md"
+FACTORY_CONFIG="$CASE_DIR/config" check_branch
+expect_output "result=outside"
+expect_file_has "$CASE_DIR/out/outside.txt" "docs/a.md"
+end
+
 begin "a pull request closed while the agent worked is reported as closed"
 compare "src/main/java/A.java"
 echo '{"number": 41, "state": "closed"}' > "$STUB_GH_DIR/api-pull"
@@ -932,6 +950,8 @@ expect_log "pr edit 41 --repo owner/repo --add-label needs-human"
 expect_log "pr comment 41 --repo owner/repo"
 BODY=$(body_of 'pr comment 41')
 case "$BODY" in *".github/workflows/ci.yml"*) ;; *) fail "the comment does not name the file" ;; esac
+# shellcheck disable=SC2016
+case "$BODY" in *'(`src/`, `frontend/src/`, `frontend/e2e/`, `http/`, `docs/`)'*) ;; *) fail "the comment does not name the writable places from the config" ;; esac
 # shellcheck disable=SC2016
 case "$BODY" in *'`x`'*|*"<b>"*) fail "a file name was not made harmless" ;; esac
 if printf '%s\n' "$BODY" | grep -qE '(^|[^`a-zA-Z0-9/])@someone'; then fail "a file name became a mention"; fi

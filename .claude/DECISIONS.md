@@ -1996,3 +1996,9 @@ developer says when to merge.
   - Audit F-18, F-20: the run summary names which check the agent ran;
     browser screenshots are kept with the agent's run; two more rows in
     the numbers.
+
+## 2026-12-03 — A test account for browser tests, on the agent's machine, not on staging
+
+- **Decision (developer's, on the builder's advice):** the developer asked for a test user the agents could use on staging. The builder advised against staging (it gets a pull request only after CI, the agents have no network, one slot for two builds, data piles up) and for a test account in the database each run already starts for itself. The developer chose that.
+- **How:** `E2E_PASSWORD`, set only by `dev.sh`, random at each start; `TestAccountService`; `frontend/e2e/signIn.ts`. The rule "a visible change gets a browser test" now covers the whole app except what needs an outside service.
+- **Not done:** a smoke test on staging after a deploy. Worth adding when staging first shows a fault CI did not.

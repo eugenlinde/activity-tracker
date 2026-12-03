@@ -1268,9 +1268,28 @@ write under `frontend/e2e/`, so a change a visitor of the demo can see
 can come with its own read-only browser test. Since 2026-12-03 that
 is a rule, not an offer: the spec agent names the browser test, the
 writing agents add it even when the spec does not, and the review
-reports its absence as `no-test`. It holds only for what shows on the
-demo pages; a change behind the login or one that writes data cannot
-be checked in the browser, because those tests only read the demo. The evidence is on the
+reports its absence as `no-test`. What shows on the demo pages is tested there, read-only; what shows
+only behind the login or after writing data is tested signed in as
+the test account (below). Only what needs an outside service (Garmin,
+Apple Health, the AI import) has no browser test.
+
+**The test account (2026-12-03, issue 197).** So that a browser test
+can sign in and write. What it is: a user `e2e@e2e.invalid`, role
+`USER`, created or given a new password at application start by
+`TestAccountService`, only when `E2E_PASSWORD` is set (24 characters
+or more). Who sets it: `dev.sh` alone, which makes a random one at
+every start and writes it to `build/e2e-password` (git-ignored, mode
+600); `frontend/e2e/signIn.ts` reads it from there. So the account
+exists on a developer's laptop, in CI job `e2e` and on an agent's
+machine, each with its own database. Production and staging never
+have it: nothing there sets `E2E_PASSWORD`, and `infra/compose.yml`
+passes the backend a fixed list of variables that does not include
+it. If it were ever set on a server, anyone knowing the value could
+sign in as an empty owner account, seeing no one else's data; the
+backend logs a warning at every start while the account is on. The
+account and what tests wrote stay in a local database between runs,
+so a test must pass twice in a row. To switch it off: remove the
+`E2E_PASSWORD` lines from `dev.sh`; the signed-in tests then fail. The evidence is on the
 pull request: the agent's comment lists the tools it called, and CI's
 `e2e` job runs the same tests again. If the browser cannot be installed
 on the agent's machine the step is skipped and the command fails; the

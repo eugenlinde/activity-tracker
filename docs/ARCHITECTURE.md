@@ -52,7 +52,7 @@ more is there.)
 | Media files | Uploaded images on the local filesystem | laptop, `storage/` (git-ignored) |
 | Frontend | React + Vite + TypeScript in `frontend/`, Ant Design components with the prototype's dark theme | laptop, Vite dev server, proxies `/api` to the backend |
 | LLM calls | OpenRouter API, used by the CSV import — see "CSV import" below | called from the backend |
-| Tests | JUnit suite (323 tests); database tests start their own Postgres via Testcontainers — image `postgres:latest`, not pinned to 17 like the dev database (to be pinned, see backlog) | laptop, `./gradlew test`, and CI |
+| Tests | JUnit suite (323 tests); database tests start their own Postgres via Testcontainers — image `postgres:17-alpine`, the same as the dev and production database | laptop, `./gradlew test`, and CI |
 | Code | Public GitHub repo `eugenlinde/activity-tracker` (MIT licence), default branch `main`, protected | GitHub |
 | CI | `.github/workflows/ci.yml` — jobs `backend` and `frontend`, on every pull request and every push to `main` | GitHub Actions runners (GitHub's machines) |
 

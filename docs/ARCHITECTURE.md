@@ -69,11 +69,12 @@ more is there.)
      `yarn test` (Vitest: tests of the plain functions under
      `frontend/src/lib/`, in `*.test.ts` files beside them; no browser
      and no DOM, so components themselves are not unit-tested), and
-     `yarn build` (the build includes the TypeScript type check, test
-     files too). Takes
-     under a minute. The lint step is mostly advisory today: only one
-     rule (`react/rules-of-hooks`) is an error; everything else is a
-     warning and does not fail the check. There are 5 known warnings.
+     `yarn build` (the build includes the TypeScript type check in
+     `strict` mode, test files too). Takes under a minute. The lint step
+     is `oxlint --deny-warnings`: any warning fails the check. Three
+     React rules that only flagged the codebase's usual patterns are
+     switched off in `frontend/.oxlintrc.json` (why: `.claude/DECISIONS.md`,
+     2026-12-03).
      Making warnings fail the check is a backlog item.
    - **`infra`** runs `shellcheck` (a linter for shell scripts) over the
      server scripts and then their tests (`infra/test/run.sh`). Takes a

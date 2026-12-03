@@ -1906,3 +1906,22 @@ developer says when to merge.
   import (OpenRouter costs), connect Garmin or Apple Health, share, or
   upload media; when a viewer's last share is revoked the viewer
   account is deleted (no account without a reason to exist).
+
+## 2026-12-03 — Frontend: TypeScript strict, lint warnings fail CI (issue 163, audit gap F-04)
+
+- Developer's decision: plan A — switch off the three React lint rules
+  that warned on the codebase's standard patterns, instead of rewriting
+  the 13 places (plan B). The places are load-on-open effects
+  (`react/set-state-in-effect`, 8), a context provider and its hook in
+  one file plus `errorText` (`react/only-export-components`, 3) and
+  animation refs read during render (`react/refs`, 2); none was a found
+  bug, the components have no DOM tests, and a rewrite would risk
+  regressions with nothing changing for a user.
+- Builder's calls: `"strict": true` in both frontend tsconfig files
+  (zero new errors when measured); `yarn lint` is
+  `oxlint --deny-warnings`, so every new warning turns CI red and the
+  factory's fix agent gets it like a failing test.
+- Developer's role from today: Claude acts as project lead (opens
+  issues, drives spec → PR → CI, builds out-of-reach changes in
+  interactive pull requests); the developer approves specs, merges and
+  decides settings and money.

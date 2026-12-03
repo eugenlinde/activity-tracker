@@ -1117,3 +1117,10 @@ maps onto this project. Nothing decided yet. Proposals given:
 - For the developer to decide: audit F-19 — whether `protected-area`
   merges go back to the developer in person now that the afternoon's
   full delegation is over.
+- Evening, "finish it as you see fit": 183 (check names in the run
+  summary, screenshots kept, stats rows, delegation rule), 184 (full
+  Java formatting, 215 files), factory 187 → 188 (browser walk through
+  all demo pages; the agent ran `factory-check e2e` and `frontend`
+  itself). Golden tasks 2 and 3 replayed: pass (issues 185, 186,
+  closed). Audit: D3 and D4 now 3; open gaps F-21 to F-24 are habits or
+  one-liners. Eight factory pull requests today, all passed in round 1.

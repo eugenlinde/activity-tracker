@@ -7,20 +7,20 @@
 - **Autonomy level:** L5 — Unattended delivery; humans decide only at protected-area checkpoints and on what to build
 - **Binding cap:** none
 - **Next target:** none above L5; the open gaps below lift single dimensions from 2 to 3
-- **Verdict:** Every level prerequisite holds by the rubric's rules, on thin evidence in two places: the agents' own check (D4) has one real run behind it (issue 175, pull request 177: CI green on the first attempt, review passed in round 1), and the weekly numbers (D7) and the lessons routine (D8) are one day old. What still holds agents back is polish, not plumbing: full code formatting, a contract test, replaying the golden tasks.
+- **Verdict:** The loop runs on its own and checks itself; what is missing is time. The numbers, the lessons routine and the golden tasks are one day old, and only use will show whether they are kept up.
 
 ## Scores
 
 | Dimension | Score | Evidence | Gaps |
 |-----------|-------|----------|------|
 | D1 Agent context & skills | 3 | `CLAUDE.md` (role, rules, "Commands", "Lessons"); `docs/ARCHITECTURE.md` updated in every change of 2026-12-03 (PRs 164–178); project skill `.claude/skills/factory-lead/SKILL.md`; scoped instructions `frontend/CLAUDE.md`, `factory/CLAUDE.md`; conventions repeated in the agents' prompts under `factory/`. Commands pass in CI. | — |
-| D2 Guardrails | 2 | Backend: Spotless 8.11.0 light rules and Error Prone 2.53.0 inside `./gradlew build`. Frontend: TypeScript `strict`, `oxlint --deny-warnings`. Shell: `shellcheck` in required job `infra`. All run on every PR and, since F-13, by the writing agent before it commits (`factory-check`). Not 3: no full code style, no hook after each interactive edit, no custom lint rules from review comments. | F-15 |
-| D3 Automated validation | 2 | Backend 841 tests (Testcontainers on `postgres:17-alpine`), frontend 339 Vitest tests, factory/infra script suites, and one browser test of the demo (`frontend/e2e/demo.spec.ts`, required CI job `e2e`, green on PRs 176–178 and `main`). Specs name the tests before implementation (`factory/spec/prompt.md`, `## Tests`). Not 3: no contract test between the frontend's API client and the backend; the browser test covers the demo's read path only. | F-16 |
-| D4 Agent-runnable environment | 2 | `make dev` starts database, backend and frontend with the demo data (README; run 2026-12-03). The implementation and fix agents run `factory-check backend|frontend|e2e` on a fresh GitHub runner each (`.github/workflows/factory-agent.yml`); first real run, issue 175: `tools=Bash.5,...`, CI green on the first attempt, review passed in round 1. Not 3: the agent's look at the running app (`factory-check e2e`) has not yet been used on a real issue and attaches no screenshot. | F-18 |
+| D2 Guardrails | 2 | Backend: one fixed layout (palantir-java-format through Spotless) and Error Prone inside `./gradlew build`. Frontend: TypeScript `strict`, `oxlint --deny-warnings`. Shell: `shellcheck`. All run on every PR; the writing agents format and check before committing (`factory-check`), interactive sessions format after each Java edit (`.claude/settings.json`). Not 3: no lint rule has yet been written from a recurring review comment. | F-21 |
+| D3 Automated validation | 3 | Backend 861 tests (Testcontainers, Postgres 17), frontend Vitest suite, factory/infra script suites; browser tests in required CI job `e2e`: the demo's main path, tab titles, and a walk through all five demo pages that fails on any failed API call or console error (frontend and backend checked together). Specs name the tests before implementation; agents write them with the change (PRs 177, 181, 188). | — |
+| D4 Agent-runnable environment | 3 | `make dev` runs the whole app with the demo data. Each agent run gets a fresh GitHub runner with Java, Node, Docker and Chromium; up to two builds run side by side. The writing agents run `factory-check backend|frontend|e2e`; on issue 187 the summary shows `Bash_e2e.1,Bash_frontend.1` and the screenshots are kept as artifact `agent-browser-check`. Three factory PRs since the change (177, 181, 188): CI green on the first attempt each time. | — |
 | D5 Spec & triage | 3 | Unchanged: spec agent on every issue (questions / out of reach / spec with tests and "done when"), approval by label. On 2026-12-03 four issues (162, 167, 168, 175) went issue → spec → approved → PR without edits to the spec. | — |
-| D6 Review gates & human checkpoints | 2 | Required checks `backend`, `frontend`, `infra`, `e2e`, strict, enforced for admins; review agent, gate and fix agent; staging per PR; label `protected-area` set after CI (`.github/workflows/protected.yml`); agents cannot touch dependencies, workflows, `infra/`, `factory/`. Not 3: PR evidence is CI and review text, no screenshot; since 2026-12-03 the developer has delegated approvals, protected areas included, to the project-lead session (`.claude/DECISIONS.md`) — a decision is still made by someone outside the writing agent, but not always by a human. | F-19 |
-| D7 Measurement | 2 | `factory/stats.sh` and the weekly workflow "Factory numbers" (first run 2026-12-03, success): merged PRs, factory share (61% that week), open→merge time, fix rounds, estimated agent cost. The numbers were used once to decide (F-13: 10 of 33 factory PRs needed a fix round). Not 3: no cost per change, no revert rate, no regular review yet. | F-20 |
-| D8 Self-improvement | 2 | Rule in `CLAUDE.md` ("Lessons"); `docs/agent-lessons.md` with five dated lessons and the rule each led to; history shows the prompt, rubric and tooling edits (Bearer wording, Vitest rule, agents' own check). `docs/golden-tasks.md` describes three replayable tasks. Not 3: the golden tasks have not been replayed; no change to the factory has been validated against them. | F-17 |
+| D6 Review gates & human checkpoints | 2 | Required checks `backend`, `frontend`, `infra`, `e2e`; review agent, gate, fix agent; staging per PR; label `protected-area` after CI; `CLAUDE.md` says which merges wait for the developer. Not 3: the screenshots sit with the agent's run, not on the pull request; today's merges of protected areas were made under the developer's delegation, not by the developer. | F-23 |
+| D7 Measurement | 2 | `factory/stats.sh` weekly: merged PRs, factory share, open→merge time, fix rounds, cost in total and per factory PR, reverts. Used once to decide (F-13). Not 3: no regular look yet. | F-22 |
+| D8 Self-improvement | 2 | Rule in `CLAUDE.md`, `docs/agent-lessons.md`, `docs/golden-tasks.md`; golden tasks 2 and 3 replayed once after prompt changes (pass). Not 3: one replay is not a routine; nothing yet makes a prompt change wait for it. | F-24 |
 
 ## Gaps
 
@@ -154,7 +154,8 @@
 - **Dimension:** D2
 - **Impact:** low
 - **Effort:** M
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `build.gradle` (`palantirJavaFormat('2.103.0')`), 215 Java files reformatted, `factory/check.sh` formats before building, `.claude/settings.json` edit hook; PR 184.
 - **Why it matters:** The backend formatter checks only imports and whitespace, so code style still drifts between agent runs and review comments about layout cannot be turned into rules.
 - **Fix idea:** After F-13: add `palantirJavaFormat()` to the Spotless block, reformat the codebase in one pull request, let the writing agents run `./gradlew spotlessApply` before committing; consider turning chosen Error Prone warnings into errors.
 
@@ -162,7 +163,8 @@
 - **Dimension:** D3
 - **Impact:** low
 - **Effort:** M
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `frontend/e2e/` test that walks all five demo pages and fails on a failed API call, an error message or a console error; built by the factory, issue 187, PR 188.
 - **Why it matters:** An agent can change a response field on one side only; unit tests on both sides stay green and only the demo's read path is covered by the browser test.
 - **Fix idea:** Extend `frontend/e2e/` with one test per main API area that reads through the real client against the demo account, or generate the frontend types from the backend's DTOs.
 
@@ -170,7 +172,8 @@
 - **Dimension:** D8
 - **Impact:** medium
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** Tasks 2 and 3 replayed after the day's prompt changes (issues 185, 186): both pass. Task 1's change already exists in the app; issues 175, 180 and 187 served as the build check.
 - **Why it matters:** The prompts changed three times on 2026-12-03 and were checked only by the next real issue.
 - **Fix idea:** Open the three issues from `docs/golden-tasks.md`, compare with the expected outcomes, record the result in `docs/agent-lessons.md`; repeat before changing `FACTORY_MODEL_*` or a prompt.
 
@@ -178,7 +181,8 @@
 - **Dimension:** D4
 - **Impact:** low
 - **Effort:** M
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** Run summary names the check (`Bash_e2e`, `Bash_frontend`, `Bash_backend`), screenshots kept as artifact `agent-browser-check`; PR 183. Seen on issue 187: `tools=Bash_e2e.1,Bash_frontend.1,...`, artifact present, CI green first time.
 - **Progress (2026-12-03):** issue 180 → pull request 181 (tab titles): the agent wrote a browser test under `frontend/e2e/` together with the change, made 3 Bash calls, CI `e2e` was green on the first attempt and the review passed in round 1. The run's summary counts tool calls but does not name which `factory-check` mode ran, and no screenshot is attached — that part stays open.
 - **Why it matters:** `factory-check e2e` is wired but unproven under the agent; without a picture the merger still has to open staging to see a visual change.
 - **Fix idea:** Send one small demo-page change through the factory and read the run's tool list; then have `factory/check.sh e2e` keep Playwright's screenshot and the report step attach it.
@@ -187,7 +191,8 @@
 - **Dimension:** D6
 - **Impact:** medium
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `CLAUDE.md`, "Hard rules": delegation holds only in a session where the developer says so; otherwise `protected-area` pull requests wait for the developer.
 - **Why it matters:** With approvals delegated to the project-lead session, nothing in the repository says which protected-area changes still wait for the developer in person.
 - **Fix idea:** The developer's call: either keep the full delegation, or make `protected-area` pull requests wait for the developer (a `CODEOWNERS` line or a rule in `CLAUDE.md`).
 
@@ -195,15 +200,48 @@
 - **Dimension:** D7
 - **Impact:** low
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `factory/stats.sh`: cost per factory pull request and merged reverts. The monthly look is a habit, not a file: see F-22.
 - **Why it matters:** Numbers nobody reads change nothing; without reverts and cost per change a worse model or prompt shows up late.
 - **Fix idea:** Add two rows to `factory/stats.sh` (reverted merges, cost per factory pull request) and a monthly note in `.claude/NOTES.md` with one decision taken from the table.
 
+### F-21 – Turn the first recurring review comment into a lint rule
+- **Dimension:** D2
+- **Impact:** low
+- **Effort:** S
+- **Status:** open
+- **Why it matters:** The review agent still catches by reading what a rule could catch for free.
+- **Fix idea:** When `docs/agent-lessons.md` shows the same review finding twice, add the matching Error Prone or oxlint rule as an error. Nothing to do until then.
+
+### F-22 – A monthly look at the numbers
+- **Dimension:** D7
+- **Impact:** low
+- **Effort:** S
+- **Status:** open
+- **Why it matters:** Numbers nobody reads change nothing.
+- **Fix idea:** Once a month read the "Factory numbers" run and write one line in `.claude/NOTES.md`: what changed, what to do about it.
+
+### F-23 – Put the browser screenshots on the pull request
+- **Dimension:** D6
+- **Impact:** low
+- **Effort:** S
+- **Status:** open
+- **Why it matters:** Whoever merges a visible change still has to open the agent's run or staging to see it.
+- **Fix idea:** In `factory/implement/report.sh`, add a link to the run's artifact `agent-browser-check` to the agent's comment.
+
+### F-24 – Replay the golden tasks with every prompt or model change
+- **Dimension:** D8
+- **Impact:** medium
+- **Effort:** S
+- **Status:** open
+- **Why it matters:** One replay shows today's prompts work; the next change is unprotected unless the replay becomes part of making it.
+- **Fix idea:** Add the replay to the `factory-lead` skill's steps for a prompt change and record each result in `docs/agent-lessons.md`.
+
 ## Next steps
 
-1. F-17 – Cheapest proof that today's prompt changes did not make the agents worse; turns the golden tasks from a document into a habit.
-2. F-19 – The developer's decision on how far the delegation of approvals goes; the only gap about who decides.
-3. F-18 – Proves the last unverified piece built today.
+1. F-24 – The only medium-impact gap left; a habit, not a build.
+2. F-23 – One line in the report script.
+3. F-22 – First due in January 2027.
 
 ## History
 
@@ -216,3 +254,4 @@
 | 2026-12-03 | L3 | 2 | 2 | 2 | 1 | 3 | 2 | 1 | 1 | F-03 fixed (Spotless light rules, Error Prone); D2 1→2, level L2→L3; new gap F-15 |
 | 2026-12-03 | L5 | 3 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | Re-audit after F-01, F-02, F-05–F-07, F-09–F-14 fixed (six by hand, three built by the factory): D1 2→3, D4 1→2, D7 1→2, D8 1→2; L3→L5 by the cap rules, on one day of evidence for D4, D7, D8; new gaps F-16–F-20 |
 | 2026-12-03 | L5 | 3 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | Evidence added, no score change: factory PRs 177 (bug fix) and 181 (visible change with its own browser test) both green on the first CI run and passed review in round 1; "Protected areas" runs after CI (first run: success) |
+| 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-15–F-20 fixed (F-16 built by the factory); D3 2→3, D4 2→3; new gaps F-21–F-24, all about habits or one-line follow-ups |

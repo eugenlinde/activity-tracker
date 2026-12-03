@@ -1133,3 +1133,6 @@ maps onto this project. Nothing decided yet. Proposals given:
   and fix prompts and the review rubric (`no-test`), for changes on
   the demo pages only. Golden tasks replayed after the merge; results
   on the pull request.
+- Golden tasks after PR 191: all three pass (issues 192–194, pull
+  request 195 closed unmerged). The spec named the browser test, the
+  agent wrote it, the screenshots link showed on the pull request.

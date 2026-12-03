@@ -1949,3 +1949,33 @@ developer says when to merge.
   `UnnecessaryParentheses`; the `ReferenceEquality` in `ErrorReporter`
   is a deliberate cycle check); the implementation and fix prompts name
   the new rules.
+
+## 2026-12-03 — The developer delegates approvals to the project-lead session
+
+- Developer's decision (said in chat before leaving for a few hours): the
+  interactive Claude session acts as project lead and finishes the
+  factory from the audit. It writes small issues, watches the spec agent,
+  adds `approved` itself when the spec is right (or comments to correct
+  it), merges pull requests it judges right — protected areas included —
+  and reports afterwards. Hobby project with one user: the simplest
+  solution wins, no over-engineering. Earlier the same day the narrower
+  version was: merge when everything is green, ask for protected areas.
+- Builder's limits kept: no spending, no secrets, no deleting real data.
+- Builder's calls (audit gaps F-01, F-09, F-10): a label, not a block,
+  for protected areas, set by a workflow that only reads the file list;
+  numbers as one script and a weekly run page, no dashboard.
+
+## 2026-12-03 — The writing agents run the build and tests themselves (audit gap F-13)
+
+- Project lead's call under the developer's delegation; it changes the
+  developer's decision of 2026-11-24 ("the agent runs no commands"), so
+  the developer should read this one. The implementation and fix agents
+  may run `factory-check backend` and `factory-check frontend`, nothing
+  else. Reason: 10 of 33 factory pull requests last week needed a fix
+  round, several for compile errors a local build finds in two minutes.
+- Simplest version chosen: same job, two literally allowed commands, the
+  build started with an emptied environment. Rejected as over-engineering
+  for a one-user hobby project: a separate secret-less job with the
+  change handed over as a patch, or a second user account on the runner.
+  Residual risk and the off switch are in `docs/ARCHITECTURE.md`,
+  "Factory: implementation agent".

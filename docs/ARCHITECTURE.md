@@ -52,7 +52,7 @@ more is there.)
 | Media files | Uploaded images on the local filesystem | laptop, `storage/` (git-ignored) |
 | Frontend | React + Vite + TypeScript in `frontend/`, Ant Design components with the prototype's dark theme | laptop, Vite dev server, proxies `/api` to the backend |
 | LLM calls | OpenRouter API, used by the CSV import — see "CSV import" below | called from the backend |
-| Tests | JUnit suite (323 tests); database tests start their own Postgres via Testcontainers — image `postgres:latest`, not pinned to 17 like the dev database (to be pinned, see backlog) | laptop, `./gradlew test`, and CI |
+| Tests | JUnit suite (323 tests); database tests start their own Postgres via Testcontainers — image `postgres:17-alpine`, the same as the dev and production database | laptop, `./gradlew test`, and CI |
 | Code | Public GitHub repo `eugenlinde/activity-tracker` (MIT licence), default branch `main`, protected | GitHub |
 | CI | `.github/workflows/ci.yml` — jobs `backend` and `frontend`, on every pull request and every push to `main` | GitHub Actions runners (GitHub's machines) |
 
@@ -1225,6 +1225,27 @@ usually the spec agent's: see "Factory: spec agent".
 Claude's official GitHub App, and it runs no commands: it reads and
 edits files. The tests run in the pull request's CI.
 
+**Changed 2026-12-03 (audit gap F-13; the project lead's call under the
+developer's delegation): the agent checks its own work.** The
+implementation and fix agents may now run exactly two commands,
+`factory-check backend` (`./gradlew build`: compile, formatting, all
+tests) and `factory-check frontend` (lint, tests, build), and are told to
+run them before committing. Why: a compile error or a failing test used
+to cost a whole round — push, CI, gate, fix agent. How: the job installs
+Java, Node and the frontend's libraries, copies `factory/check.sh` from
+`main` to `/usr/local/bin/factory-check` (outside the checkout, so the
+agent cannot edit it), and the agent's permission list names the two
+commands literally; any other command is refused as before. The script
+starts the build with an emptied environment, so the job's tokens are
+not handed to the code under test. What is still true: the code under
+test is the agent's own, and code running on that machine could look for
+the tokens elsewhere (the parent process). That needs an agent tricked
+by the issue's text; issues and approvals come only from the owner, and
+the token is the subscription login, not a key to the server. If the
+check cannot run (no Docker, a broken install), the agent commits anyway
+and CI decides as before. To switch it off: remove the two `Bash(...)`
+entries from `factory-agent.yml`.
+
 **How a build runs.** The workflow "Implement"
 (`.github/workflows/implement.yml`) has three jobs, each on a fresh
 machine; jobs 2 and 3 live in the shared workflow
@@ -2145,6 +2166,30 @@ sees only the "Logs shared with you" panel, and any other address redirects to
 **How to stop it.** Revoke the shares; the viewer account goes with the last
 one.
 
+
+## Protected areas and factory numbers (2026-12-03; audit gaps F-09, F-10)
+
+**The label `protected-area`.** The workflow "Protected areas"
+(`.github/workflows/protected.yml`) looks at the list of files of every
+pull request and adds the label when it touches the database changelog
+(`src/main/resources/db/changelog/`), the authentication package or
+`SecurityConfig`, `build.gradle` or the frontend's package files (a new
+dependency), a workflow, `infra/` or `factory/`. It removes the label
+when a later push no longer touches them. It only reads the file list
+through GitHub's API and never checks out the pull request's code, so a
+pull request cannot change what it does. The label blocks nothing: it
+tells whoever merges that this change deserves a closer look. If the
+workflow fails, the label is simply missing.
+
+**Factory numbers.** `factory/stats.sh OWNER/NAME [DAYS]` prints, for the
+pull requests merged in the last days: how many, how many the factory
+built, the time from opening to merge, how many factory pull requests
+passed in round 1 or needed a fix round, the agents' estimated cost
+(summed from the comments the factory leaves) and how many issues wait
+as `needs-human`. The workflow "Factory numbers" runs it every Monday
+morning and shows the table on its run page (Actions → Factory numbers);
+it can also be started by hand. Nothing depends on it; if it fails there
+are simply no numbers that week.
 
 ## Target (not built yet)
 

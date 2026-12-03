@@ -1088,3 +1088,8 @@ maps onto this project. Nothing decided yet. Proposals given:
   build`: 841 tests, 0 failures; planted unused import fails
   `spotlessCheck`; factory script tests pass. Audit: D2 1→2, level L3,
   capped by D4 = 1. Stacked on PR 164 — merge 164 first.
+- 164 and 166 merged and deployed (health UP both times). Audit level L3.
+- Full delegation from the developer (see DECISIONS). Issue 162 approved
+  by the project lead → PR 169. Issues 167 (lessons log) and 168 (golden
+  tasks) opened for the factory. By hand: protected-area label workflow,
+  `factory/stats.sh` + weekly workflow, README status, CLAUDE.md commands.

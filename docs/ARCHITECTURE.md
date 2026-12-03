@@ -91,7 +91,9 @@ more is there.)
      frontend — and drives a real browser (Playwright, headless Chromium)
      through `frontend/e2e/demo.spec.ts`: a visitor opens `/demo`, sees
      the dashboard with a weight and the list of workouts, and an owner
-     page sends a visitor to the login page. It reads only; it changes
+     page sends a visitor to the login page. `frontend/e2e/demo-pages.spec.ts`
+     opens every demo page in turn and fails on an `/api/` response of 400
+     or above, a shown error message or a console error. It reads only; it changes
      no data. It catches what unit tests cannot: the app not starting,
      the frontend and the API no longer fitting together. The images
      are built only after it is green. If it fails, the last lines of the

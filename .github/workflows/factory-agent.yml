@@ -93,13 +93,31 @@ jobs:
           persist-credentials: false
 
       - name: Put the scripts where the agent cannot write
-        run: cp -R factory "$RUNNER_TEMP/factory"
+        run: |
+          cp -R factory "$RUNNER_TEMP/factory"
+          sudo install -m 755 factory/check.sh /usr/local/bin/factory-check
 
       - name: The branch, for the agent to work in
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.role == 'fix' && inputs.before || inputs.branch }}
           persist-credentials: false
+
+      - name: Java, for the agent's own check of the backend
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 26
+
+      - name: Node, for the agent's own check of the frontend
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: The frontend's libraries, as the lockfile on this branch names them
+        continue-on-error: true
+        working-directory: frontend
+        run: yarn install --frozen-lockfile --ignore-scripts
 
       - name: The agent (claude-code-action v1 at b5e3765)
         id: agent
@@ -108,6 +126,8 @@ jobs:
         uses: anthropics/claude-code-action@b5e37652b7d48df841bfddfd6520610e19bf3136
         env:
           CLAUDE_BRANCH: ${{ inputs.branch }}
+          BASH_DEFAULT_TIMEOUT_MS: 900000
+          BASH_MAX_TIMEOUT_MS: 900000
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: ${{ inputs.prompt }}
@@ -115,8 +135,8 @@ jobs:
           allowed_bots: claude,github-actions
           claude_args: >-
             --model ${{ env.MODEL }}
-            --tools "Read,Grep,Glob,Edit,Write"
-            --allowedTools "Edit(./src/**),Write(./src/**),Edit(./frontend/src/**),Write(./frontend/src/**),Edit(./http/**),Write(./http/**),Edit(./docs/**),Write(./docs/**),mcp__github_file_ops__commit_files"
+            --tools "Read,Grep,Glob,Edit,Write,Bash"
+            --allowedTools "Edit(./src/**),Write(./src/**),Edit(./frontend/src/**),Write(./frontend/src/**),Edit(./http/**),Write(./http/**),Edit(./docs/**),Write(./docs/**),Bash(factory-check backend),Bash(factory-check frontend),mcp__github_file_ops__commit_files"
             --disallowedTools "Read(./.git/**),Edit(./.git/**),Write(./.git/**)"
             --permission-mode dontAsk
             --max-budget-usd 10

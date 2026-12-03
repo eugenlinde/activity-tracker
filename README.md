@@ -11,9 +11,12 @@ decides what gets built, and approves what ships.
 
 ## Status
 
-Early. The app runs locally and every pull request is built and tested in
-CI. Deployment, staging, the agent loop, and monitoring are not built yet.
-The current state is always in [`.claude/ROADMAP.md`](.claude/ROADMAP.md).
+Running in production. The factory loop works end to end: an issue gets
+a spec from an agent, an approved spec becomes a pull request, CI and a
+review agent check it, it is put on staging, and a merge deploys it.
+The current state is always in [`.claude/ROADMAP.md`](.claude/ROADMAP.md);
+how close the factory is to running on its own is scored in
+[`docs/factory-audit.md`](docs/factory-audit.md).
 
 ## How the factory is meant to work
 
@@ -49,26 +52,19 @@ Vite + TypeScript + Ant Design · JWT auth · GitHub Actions.
 Requires Docker, JDK 26, Node 22 and Yarn 1.x.
 
 ```bash
-docker compose up -d
+make dev
 ```
 
-```bash
-export JWT_SECRET="$(openssl rand -base64 32)" SIGNUP_ALLOWED_EMAILS='*'
-export OPENROUTER_API_KEY=... OPENROUTER_BASE_URL=https://openrouter.ai/api/v1 OPENROUTER_MODEL=...
-./gradlew bootRun
-```
+That starts the database (Docker), the backend on port 8080 with a
+throwaway signing secret, and the frontend on http://localhost:5173. The
+demo account with made-up data is there at once: open `/demo`. The CSV
+import needs real `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` and
+`OPENROUTER_MODEL` in the environment; everything else works without.
+
+All checks, as CI runs them:
 
 ```bash
-cd frontend && yarn install && yarn dev
-```
-
-`SIGNUP_ALLOWED_EMAILS` is a comma-separated list of addresses that may
-sign up; `*` allows anyone, and leaving it unset closes sign-up.
-
-Tests (need Docker for Testcontainers):
-
-```bash
-./gradlew test
+make check
 ```
 
 ## License

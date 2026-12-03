@@ -28,7 +28,8 @@
 - **Dimension:** D1
 - **Impact:** medium
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `README.md` (status), `CLAUDE.md` ("Commands" block).
 - **Why it matters:** An agent arriving cold reads `README.md` first and is told staging, the agent loop and monitoring do not exist; the commands it needs are buried in a 2158-line architecture doc.
 - **Fix idea:** Replace the README "Status" paragraph with a pointer to `.claude/ROADMAP.md`; add a short "Commands" block to `CLAUDE.md` (`docker compose up -d`, `./gradlew build`, `cd frontend && yarn lint && yarn test && yarn build`, `bash factory/test/run.sh` …).
 
@@ -95,7 +96,8 @@
 - **Dimension:** D6
 - **Impact:** medium
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `.github/workflows/protected.yml` adds the label `protected-area`; `docs/ARCHITECTURE.md`.
 - **Why it matters:** The factory may write Liquibase changesets and security/auth code; the developer merges every PR, but nothing tells them this one changes the schema or access rules, so it gets the same look as a label tweak.
 - **Fix idea:** In `factory/review/collect.sh` (or a small CI step), add label `protected-area` and a line in the review comment when the diff touches `src/main/resources/db/changelog/`, security config, or authentication packages. Keep the human merge; this only makes it explicit.
 
@@ -103,7 +105,8 @@
 - **Dimension:** D7
 - **Impact:** medium
 - **Effort:** S
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `factory/stats.sh`, `.github/workflows/stats.yml` (weekly, table on the run page); `docs/ARCHITECTURE.md`.
 - **Why it matters:** The per-run cost and turns are posted and then lost; nobody can say whether the factory got faster, cheaper or needed fewer fix rounds after a prompt change.
 - **Fix idea:** `factory/stats.sh` using `gh`: per week, issues approved → PR merged (cycle time), merged factory PRs, fix rounds and `needs-human` count, sum of posted costs, share of commits by `claude[bot]`.
 
@@ -127,7 +130,8 @@
 - **Dimension:** D4
 - **Impact:** high
 - **Effort:** M
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `factory/check.sh`, `.github/workflows/factory-agent.yml` (Java, Node, two allowed `factory-check` commands), `factory/implement/prompt.md`, `factory/fix/prompt.md`, `docs/ARCHITECTURE.md`. First real agent run with it: see History.
 - **Why it matters:** The implementation and fix agents have no `Bash` tool, so every compile error or failing test costs a full push → CI → gate → fix-agent round (up to 3) instead of being caught in the agent's own session; this also keeps D4 below 2, which caps L4.
 - **Fix idea:** This reverses part of the developer's 2026-11-23/24 decision ("the agent runs no commands"), so it is the developer's call. Smallest version: in `.github/workflows/factory-agent.yml` add only exact commands to `--allowedTools` (`Bash(./gradlew build)`, `Bash(yarn --cwd frontend lint)`, `Bash(yarn --cwd frontend test)`), tell the agent in `factory/implement/prompt.md` and `factory/fix/prompt.md` to run them before committing, and post the result in `factory/implement/report.sh`. Risk to weigh first: the agent's code then runs in a job that holds the app's token — run it in a job without secrets, or accept it explicitly. Workflow files are out of the agent's reach, so this is built in an interactive session.
 

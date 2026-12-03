@@ -1225,6 +1225,27 @@ usually the spec agent's: see "Factory: spec agent".
 Claude's official GitHub App, and it runs no commands: it reads and
 edits files. The tests run in the pull request's CI.
 
+**Changed 2026-12-03 (audit gap F-13; the project lead's call under the
+developer's delegation): the agent checks its own work.** The
+implementation and fix agents may now run exactly two commands,
+`factory-check backend` (`./gradlew build`: compile, formatting, all
+tests) and `factory-check frontend` (lint, tests, build), and are told to
+run them before committing. Why: a compile error or a failing test used
+to cost a whole round — push, CI, gate, fix agent. How: the job installs
+Java, Node and the frontend's libraries, copies `factory/check.sh` from
+`main` to `/usr/local/bin/factory-check` (outside the checkout, so the
+agent cannot edit it), and the agent's permission list names the two
+commands literally; any other command is refused as before. The script
+starts the build with an emptied environment, so the job's tokens are
+not handed to the code under test. What is still true: the code under
+test is the agent's own, and code running on that machine could look for
+the tokens elsewhere (the parent process). That needs an agent tricked
+by the issue's text; issues and approvals come only from the owner, and
+the token is the subscription login, not a key to the server. If the
+check cannot run (no Docker, a broken install), the agent commits anyway
+and CI decides as before. To switch it off: remove the two `Bash(...)`
+entries from `factory-agent.yml`.
+
 **How a build runs.** The workflow "Implement"
 (`.github/workflows/implement.yml`) has three jobs, each on a fresh
 machine; jobs 2 and 3 live in the shared workflow

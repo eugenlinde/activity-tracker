@@ -130,7 +130,8 @@
 - **Dimension:** D4
 - **Impact:** high
 - **Effort:** M
-- **Status:** open
+- **Status:** done (2026-12-03)
+- **Resolution:** `factory/check.sh`, `.github/workflows/factory-agent.yml` (Java, Node, two allowed `factory-check` commands), `factory/implement/prompt.md`, `factory/fix/prompt.md`, `docs/ARCHITECTURE.md`. First real agent run with it: see History.
 - **Why it matters:** The implementation and fix agents have no `Bash` tool, so every compile error or failing test costs a full push → CI → gate → fix-agent round (up to 3) instead of being caught in the agent's own session; this also keeps D4 below 2, which caps L4.
 - **Fix idea:** This reverses part of the developer's 2026-11-23/24 decision ("the agent runs no commands"), so it is the developer's call. Smallest version: in `.github/workflows/factory-agent.yml` add only exact commands to `--allowedTools` (`Bash(./gradlew build)`, `Bash(yarn --cwd frontend lint)`, `Bash(yarn --cwd frontend test)`), tell the agent in `factory/implement/prompt.md` and `factory/fix/prompt.md` to run them before committing, and post the result in `factory/implement/report.sh`. Risk to weigh first: the agent's code then runs in a job that holds the app's token — run it in a job without secrets, or accept it explicitly. Workflow files are out of the agent's reach, so this is built in an interactive session.
 

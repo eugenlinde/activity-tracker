@@ -22,9 +22,13 @@ func RequireJSON(r *http.Request) error {
 	if contentType == "" {
 		return Problem(http.StatusUnsupportedMediaType, "Content-Type 'application/octet-stream' is not supported.")
 	}
-	media, _, err := mime.ParseMediaType(contentType)
+	media, params, err := mime.ParseMediaType(contentType)
 	if err != nil || !(media == "application/json" || (strings.HasPrefix(media, "application/") && strings.HasSuffix(media, "+json"))) {
-		return Problem(http.StatusUnsupportedMediaType, "Content-Type '"+contentType+"' is not supported.")
+		shown := contentType
+		if _, ok := params["charset"]; !ok {
+			shown += ";charset=UTF-8"
+		}
+		return Problem(http.StatusUnsupportedMediaType, "Content-Type '"+shown+"' is not supported.")
 	}
 	return nil
 }

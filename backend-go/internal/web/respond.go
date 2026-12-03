@@ -66,7 +66,7 @@ var statusTitles = map[int]string{
 	403: "Forbidden",
 	404: "Not Found",
 	405: "Method Not Allowed",
-	413: "Payload Too Large",
+	413: "Content Too Large",
 	415: "Unsupported Media Type",
 	500: "Internal Server Error",
 }

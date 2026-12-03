@@ -86,9 +86,8 @@ func CheckDecimal(v Violations, field string, d *javafmt.Decimal, rule DecimalRu
 	if d.Cmp(javafmt.MustDecimal(rule.Max)) > 0 {
 		v.Add(field, "must be less than or equal to "+rule.Max)
 	}
-	stripped := d.StripTrailingZeros()
-	integerPart := stripped.Precision() - stripped.Scale()
-	fractionPart := max(stripped.Scale(), 0)
+	integerPart := d.Precision() - d.Scale()
+	fractionPart := max(d.Scale(), 0)
 	if integerPart > rule.Integer || fractionPart > rule.Fraction {
 		v.Add(field, DigitsMessage(rule.Integer, rule.Fraction))
 	}

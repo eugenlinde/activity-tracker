@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"time"
@@ -98,11 +99,17 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) error {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
 	if err := s.DB.Ping(ctx); err != nil {
-		web.WriteJSON(w, http.StatusServiceUnavailable, map[string]any{"groups": []string{"liveness", "readiness"}, "status": "DOWN"})
+		writeHealth(w, http.StatusServiceUnavailable, "DOWN")
 		return nil
 	}
-	web.WriteJSON(w, http.StatusOK, map[string]any{"groups": []string{"liveness", "readiness"}, "status": "UP"})
+	writeHealth(w, http.StatusOK, "UP")
 	return nil
+}
+
+func writeHealth(w http.ResponseWriter, status int, state string) {
+	w.Header().Set("Content-Type", "application/vnd.spring-boot.actuator.v3+json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]any{"groups": []string{"liveness", "readiness"}, "status": state})
 }
 
 func (s *Server) today() time.Time {

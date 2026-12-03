@@ -88,7 +88,7 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if len(allowed) == 0 {
-		WriteError(w, r, Problem(http.StatusNotFound, "No static resource "+path+"."), rt.reporter)
+		WriteError(w, r, Problem(http.StatusNotFound, "No static resource "+strings.TrimSuffix(path, "/")+"."), rt.reporter)
 		return
 	}
 	if len(matched) == 0 {

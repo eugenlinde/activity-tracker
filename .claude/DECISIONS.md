@@ -2045,6 +2045,12 @@ developer says when to merge.
     from an empty database; 0 changesets on a Spring-migrated one.
   - `infra/compose.go.yml` is a separate overlay instead of a change to
     `compose.yml`: production's files stay byte-for-byte the same.
+  - Image names: tags `go-pr-…` and `migrate-pr-…` in the existing
+    public `activity-tracker-api` package. The workflow token was
+    refused when it tried to create a new package
+    (`activity-tracker-api-go`), and new packages would also start
+    private, which the server cannot pull without a login. Production
+    pulls only bare commit tags, so it never picks these up.
   - `go.yml` is its own workflow (not in `ci.yml`, which another pull
     request changes). It runs the parity oracle too: about 2 minutes for
     the whole test job, under the 5-minute bar.

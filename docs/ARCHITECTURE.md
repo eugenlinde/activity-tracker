@@ -2275,18 +2275,18 @@ data do not change. Proof that it answers the same: `backend-go/PARITY.md`.
 
 | Piece | What it does | When it fails |
 |---|---|---|
-| `backend-go/` | The Go app; image `ghcr.io/eugenlinde/activity-tracker-api-go` | Health check not UP → `deploy.sh` goes back to the previous version |
-| `backend-go/migrate.Dockerfile` | One-shot image `activity-tracker-migrate`: the Liquibase CLI (same version as Spring's) with the changelog from `src/main/resources/db/changelog` copied in. Runs `update` and exits | Exits non-zero → the api is not started (see below) |
+| `backend-go/` | The Go app; image `ghcr.io/eugenlinde/activity-tracker-api:go-<tag>` | Health check not UP → `deploy.sh` goes back to the previous version |
+| `backend-go/migrate.Dockerfile` | One-shot image `activity-tracker-api:migrate-<tag>`: the Liquibase CLI (same version as Spring's) with the changelog from `src/main/resources/db/changelog` copied in. Runs `update` and exits | Exits non-zero → the api is not started (see below) |
 | `infra/compose.go.yml` | Overlay on top of `compose.yml` + `compose.staging.yml`: adds the service `migrate` (after the database is healthy) and swaps the `api` image for the Go one, starting only after `migrate` finished successfully; memory limits 384 MB (migrate, only while it runs) and 128 MB (api) | |
-| `.github/workflows/go.yml` | Every pull request and push to `main`: gofmt, vet, the Go tests against a database built by the migrate image, the parity oracle (Spring and Go side by side, 210 requests), both images built. For pull requests from this repository it pushes them tagged `pr-<number>-<commit>` | Red check on the pull request |
+| `.github/workflows/go.yml` | Every pull request and push to `main`: gofmt, vet, the Go tests against a database built by the migrate image, the parity oracle (Spring and Go side by side, 210 requests), both images built. For pull requests from this repository it pushes them tagged `go-pr-<number>-<commit>` and `migrate-pr-<number>-<commit>` into the existing public `activity-tracker-api` package (the workflow token may not create new packages) | Red check on the pull request |
 
 **Why production cannot change by merging it.** The prod deploy job in
 `ci.yml` builds the api image from `infra/api.Dockerfile` (Spring) and
 ships only `compose.yml`, `compose.staging.yml` and the four scripts to
 the server. None of those, nor `ci.yml`, `staging.yml`, `Caddyfile` or
 `.dockerignore`, is changed by pull request 205 (`git diff
-origin/main...HEAD` on them is empty). `go.yml` pushes only to the two
-new image names, which no file on the server names. `compose.go.yml`
+origin/main...HEAD` on them is empty). `go.yml` pushes only tags starting
+`go-` or `migrate-`; production pulls only the bare commit tag. `compose.go.yml`
 never reaches the server through a workflow.
 
 **Why staging does not get it by itself.** Staging takes only the images
@@ -2301,7 +2301,7 @@ curl -fsSL https://raw.githubusercontent.com/eugenlinde/activity-tracker/<commit
 flock -n .lock env COMPOSE_FILE=base.compose.yml:staging.compose.yml:go.compose.yml ./deploy.sh pr-205-<commit>
 ```
 
-It pulls the three images for that tag, runs the migration, starts the
+It pulls the Go, migrate and web images for that tag, runs the migration, starts the
 Go api and waits for the health check. The next pull request that goes
 to staging through the normal path brings Spring back by itself (it
 uses the `COMPOSE_FILE` in `.env`, without the overlay) and removes the

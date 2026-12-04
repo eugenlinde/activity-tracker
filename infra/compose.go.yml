@@ -1,6 +1,6 @@
 services:
   migrate:
-    image: ghcr.io/eugenlinde/activity-tracker-migrate:${IMAGE_TAG:?}
+    image: ghcr.io/eugenlinde/activity-tracker-api:migrate-${IMAGE_TAG:?}
     environment:
       LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/tracker
       LIQUIBASE_COMMAND_USERNAME: tracker
@@ -12,7 +12,7 @@ services:
     restart: "no"
 
   api:
-    image: ghcr.io/eugenlinde/activity-tracker-api-go:${IMAGE_TAG:?}
+    image: ghcr.io/eugenlinde/activity-tracker-api:go-${IMAGE_TAG:?}
     mem_limit: 128m
     depends_on:
       migrate:

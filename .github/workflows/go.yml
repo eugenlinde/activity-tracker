@@ -102,13 +102,13 @@ jobs:
               exit 1
               ;;
           esac
-          docker build -t "ghcr.io/eugenlinde/activity-tracker-api-go:$IMAGE_TAG" backend-go
-          docker build -f backend-go/migrate.Dockerfile -t "ghcr.io/eugenlinde/activity-tracker-migrate:$IMAGE_TAG" .
+          docker build -t "ghcr.io/eugenlinde/activity-tracker-api:go-$IMAGE_TAG" backend-go
+          docker build -f backend-go/migrate.Dockerfile -t "ghcr.io/eugenlinde/activity-tracker-api:migrate-$IMAGE_TAG" .
       - name: Push them for staging
         if: ${{ env.PUSH == 'true' }}
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "ghcr.io/eugenlinde/activity-tracker-api-go:$IMAGE_TAG"
-          docker push "ghcr.io/eugenlinde/activity-tracker-migrate:$IMAGE_TAG"
+          docker push "ghcr.io/eugenlinde/activity-tracker-api:go-$IMAGE_TAG"
+          docker push "ghcr.io/eugenlinde/activity-tracker-api:migrate-$IMAGE_TAG"

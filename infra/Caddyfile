@@ -39,3 +39,8 @@
 	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy {$STAGING_UPSTREAM:tracker-staging-web-1:80}
 }
+
+{$FORGE_ADDRESS:http://forge.invalid} {
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy {$FORGE_UPSTREAM:forgejo-forgejo-1:3000}
+}

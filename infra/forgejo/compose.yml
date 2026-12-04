@@ -1,0 +1,52 @@
+name: forgejo
+
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:15.0.12
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__server__ROOT_URL: https://${FORGE_ADDRESS:-git.eugen.ee}/
+      FORGEJO__server__HTTP_PORT: "3000"
+      FORGEJO__server__DISABLE_SSH: "true"
+      FORGEJO__server__LANDING_PAGE: login
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
+      FORGEJO__repository__FORCE_PRIVATE: "true"
+      FORGEJO__mirror__DEFAULT_INTERVAL: 10m
+      FORGEJO__actions__ENABLED: "true"
+      FORGEJO__actions__DEFAULT_ACTIONS_URL: https://github.com
+      FORGEJO__log__LEVEL: Warn
+    volumes:
+      - data:/data
+    networks:
+      - default
+      - edge
+    mem_limit: 512m
+    restart: unless-stopped
+
+  runner:
+    image: code.forgejo.org/forgejo/runner:13.2.2
+    user: "0:0"
+    command: forgejo-runner daemon --config /config.yml
+    volumes:
+      - ./runner.yml:/config.yml:ro
+      - runner:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - forgejo
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes:
+  data:
+  runner:
+
+networks:
+  default:
+    name: forgejo
+  edge:
+    name: tracker-edge
+    external: true

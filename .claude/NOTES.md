@@ -1223,3 +1223,18 @@ maps onto this project. Nothing decided yet. Proposals given:
   Also `make check` still called the removed `check.sh backend`; the
   review agent on #208 reported it and I merged without reading the
   review. Fixed with the same pull request.
+- 2026-12-04, proof run issue 209 done: developer approved the spec;
+  factory PR #211 (3 files, all under `backend-go/`), agent ran
+  `factory-check go:test`/`go:build`, review round 1 pass (0 critical,
+  0 major), CI green, staging up, merged `817507e`. Main CI `changelog`
+  failed once on a digest mismatch of the Postgres JDBC jar from Maven
+  Central (local download had the pinned hash; transient), rerun green,
+  `Deployed 817507e, health check UP`. Factory last day: 7 factory PRs,
+  all round 1, est. $0.59 each. Forgejo subdomain: advised not yet (PR
+  #203 trial is pre-Go, runner placement and backup open).
+- 2026-12-04, Forgejo on Go (branch `claude/forgejo-go`): runner on the
+  server, `.forgejo/workflows/ci.yml` green on `owner/ci-proof` first try
+  (backend 26 migrations + 8 Go packages ok, frontend build), available
+  memory 2560 -> 2141 MB lowest, prod UP throughout. Repos set private,
+  owner must change password at first login. Caddy site `FORGE_ADDRESS`
+  added; waits for the DNS record `git.eugen.ee` (developer) and merge.

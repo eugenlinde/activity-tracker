@@ -2173,3 +2173,22 @@ developer says when to merge.
   - Required status checks must change to `backend / check`,
     `frontend / check`, `changelog`, `infra`, `e2e`; a settings change, so
     the developer's.
+
+## 2026-12-04 — Forgejo on the server at git.eugen.ee, runner on the server
+
+- **Decision (developer's):** redo the Forgejo trial on Go; Forgejo
+  reachable with a login at `git.eugen.ee` to see projects and runners;
+  mirror `activity-tracker` and `audio-looper`, everything in Forgejo
+  private; the factory stays public on GitHub only (so people can follow
+  and learn from it); CI jobs get the server's Docker socket. "A hobby
+  server; if something falls over once, no harm."
+- **Builder's calls:** the runner moves to the server (the 2.75 GB peak
+  was Gradle; the Go CI took available memory from 2560 to 2141 MB);
+  one job at a time, job container 1 GB / 1 CPU; production's Caddy is the
+  front door through `tracker-edge` with a `FORGE_ADDRESS` site that is
+  off by default (same pattern as staging); `REQUIRE_SIGNIN_VIEW`,
+  `FORCE_PRIVATE`, sign-up off; the job uses the host's `docker` and
+  `buildx` programs read-only so the migration image is built from the
+  same `migrate.Dockerfile` as GitHub's CI; no backup of `forgejo_data`
+  (mirrors only); the SSH tunnel and the laptop runner are gone.
+- **Superseded:** pull request 203 (laptop runner, Spring CI).

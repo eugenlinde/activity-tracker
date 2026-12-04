@@ -5,9 +5,11 @@ A personal fitness tracker — and an experiment in building software with an
 come out, and a human steps in only at the approval points.
 
 The first phases of the app (auth, activities, sharing, media) were written
-by hand while learning Spring. Since November 2026 the application and its
+by hand in Spring while learning it. Since November 2026 the application and its
 infrastructure are written by AI agents; the developer owns the factory,
-decides what gets built, and approves what ships.
+decides what gets built, and approves what ships. In December 2026 the
+agents rewrote the backend in Go (same database, same API, about 20 MB
+of memory instead of about 960 MB), and Spring was removed.
 
 ## Status
 
@@ -44,18 +46,19 @@ human approval.
 
 ## Stack
 
-Spring Boot 4 (Java 26, Gradle) · PostgreSQL 17 + Liquibase · React 19 +
+Go (`net/http`, `pgx`, plain SQL) · PostgreSQL 17 + Liquibase · React 19 +
 Vite + TypeScript + Ant Design · JWT auth · GitHub Actions.
 
 ## Running locally
 
-Requires Docker, JDK 26, Node 22 and Yarn 1.x.
+Requires Docker, Go (the version in `backend-go/go.mod`), Node 22 and Yarn 1.x.
 
 ```bash
 make dev
 ```
 
-That starts the database (Docker), the backend on port 8080 with a
+That starts the database (Docker), applies the Liquibase changelog in
+`db/changelog/` with the migrate image, the backend on port 8080 with a
 throwaway signing secret, and the frontend on http://localhost:5173. The
 demo account with made-up data is there at once: open `/demo`. The CSV
 import needs real `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` and

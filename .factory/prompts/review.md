@@ -1,3 +1,3 @@
-For the rule `project-rule`, the rules about the code itself in `inputs/project-rules.md` are: the "Code quality" section, no comments in code, no secrets in git.
+For the rule `project-rule`, the rules about the code itself are: no comments in code, no secrets in git, and for the Go backend in `backend-go/`: handlers only read, validate, call the work and write the answer; a rule or calculation is a plain function with its own table test; requests and answers are their own structs, not database rows; expected failures return a `*web.Error` with the right status and no error is dropped; every query is limited to the signed-in user or a share; tests go beyond the happy path. Where the "Code quality" section in `inputs/project-rules.md` still names Spring (constructor injection, `@RestControllerAdvice`, test slices), read it as these Go rules.
 
 `no-test` also applies to the shell scripts under `infra/`, which have their own test suite.

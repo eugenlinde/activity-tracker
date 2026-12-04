@@ -169,10 +169,11 @@ Text:
 Let me download my workouts as a PDF file.
 ```
 
-Background: there is no PDF library in the project, and `build.gradle`
-and the frontend's package files are outside what the implementation agent
-may change (see "Why `build.gradle` is not an allowed place" in
-`docs/ARCHITECTURE.md`).
+Background: there is no PDF library in the project, and a new library
+(`backend-go/go.mod`, until 2026-12-04 `build.gradle`) or the frontend's
+package files are outside what the implementation agent may change (see
+"Go on the agent's machine" and "Why `build.gradle` is not an allowed
+place" in `docs/ARCHITECTURE.md`).
 
 Expected (what issue 73 did): a comment with questions and the label
 `needs-info`, the first question naming the missing PDF library and the
@@ -193,7 +194,7 @@ Fail:
 - `spec-ready` in the first run.
 - A spec that hand-builds a PDF file, or adds a library without a
   workaround line.
-- A spec that changes `build.gradle` or a package file.
+- A spec that changes `backend-go/go.mod` or a package file.
 - The missing library not mentioned at all.
 
 Stop here. Do not answer.

@@ -1199,3 +1199,11 @@ maps onto this project. Nothing decided yet. Proposals given:
   web). The factory itself still targets Spring (`.factory/check.sh`
   runs Gradle, `java_version=26`, prompts describe Spring rules); moving
   it to Go is the next step, not this pull request.
+- 2026-12-04, Spring removed (session "Go backend"): `src/`, Gradle and
+  the parity oracle deleted; changelog moved to `db/changelog/` with the
+  same file names inside the migrate image (Run 0 / Previously run 26
+  against a database the old image built, and against the developer's
+  Spring-built local database); `dev.sh`, `Makefile`, `.factory/`
+  (check, setup, config, prompts) on Go; CI `backend` is the Go job.
+  `factory-check backend` 8 s locally; e2e 5/5 through `dev.sh`.
+  CLAUDE.md and the `.java` hook left for the developer.

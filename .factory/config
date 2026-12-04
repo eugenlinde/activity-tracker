@@ -1,8 +1,7 @@
 open_limit=2
-writable_paths=src/ frontend/src/ frontend/e2e/ http/ docs/
+writable_paths=backend-go/ db/changelog/ frontend/src/ frontend/e2e/ http/ docs/
 checks=backend frontend e2e
 project_rules=CLAUDE.md
-protected_paths=^(src/main/resources/db/changelog/|src/main/java/dev/eugenlinde/activitytracker/authentication/|src/main/java/dev/eugenlinde/activitytracker/config/SecurityConfig\.java$|build\.gradle$|frontend/package\.json$|frontend/yarn\.lock$|\.github/|\.factory/|infra/|factory/)
-java_version=26
+protected_paths=^(db/changelog/|backend-go/internal/web/(jwt|router)\.go$|backend-go/internal/api/auth\.go$|backend-go/go\.(mod|sum)$|backend-go/(migrate\.)?Dockerfile|frontend/package\.json$|frontend/yarn\.lock$|\.github/|\.factory/|infra/|factory/)
 node_version=22
 agent_artifacts=frontend/test-results

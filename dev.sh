@@ -11,7 +11,11 @@ export OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-not-set}
 export OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
 export OPENROUTER_MODEL=${OPENROUTER_MODEL:-not-set}
 
-./gradlew bootRun &
+docker compose up -d --wait postgres
+docker compose run --rm --build migrate
+
+(cd backend-go && go build -o ../build/tracker .)
+./build/tracker &
 backend=$!
 trap 'kill "$backend" 2>/dev/null || true' EXIT
 

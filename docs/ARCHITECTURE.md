@@ -19,8 +19,8 @@ every pull request is checked there automatically and every merge to
 |---|---|---|
 | Server | One Hetzner cloud server (CPX22: 2 vCPU, 4 GB, 80 GB), Ubuntu 26.04, Helsinki | Hetzner |
 | `web` | Caddy: gets and renews the HTTPS certificate by itself (Let's Encrypt), serves the built frontend, forwards `/api/*` and `/actuator/health` to the backend. The only container with public ports (80, 443) | container on the server |
-| `api` | The Go backend (`backend-go/`, since the switch in the pull request after 205; Spring before). Reachable only from `web`, inside Docker's network. Memory limit 256 MB; uses about 15–25 MB | container on the server |
-| `migrate` | One-shot container before every start of `api`: the Liquibase CLI applies new changesets from `src/main/resources/db/changelog`, then exits. `api` starts only if it exited 0 | container on the server, stopped after it ran |
+| `api` | The Go backend (`backend-go/`; Spring until 2026-12-04, removed from the repo the same day). Reachable only from `web`, inside Docker's network. Memory limit 256 MB; uses about 15–25 MB | container on the server |
+| `migrate` | One-shot container before every start of `api`: the Liquibase CLI applies new changesets from `db/changelog/`, then exits. `api` starts only if it exited 0 | container on the server, stopped after it ran |
 | `postgres` | Postgres 17. Reachable only from `api` | container on the server |
 | Data | Database, uploaded media and certificates live in Docker volumes on the server's disk (`tracker_pgdata`, `tracker_media`, `tracker_caddy_data`) — they survive restarts and redeploys, **not** the loss of the server. For that there is the nightly backup — see "Backups and how to restore" | server disk |
 | Images | `ghcr.io/eugenlinde/activity-tracker-api:<commit>` (Go backend), `activity-tracker-api:migrate-<commit>` (migration) and `activity-tracker-web:<commit>`, one set per commit on `main`, public like the repo. Commits before the switch have a Spring image under `activity-tracker-api:<commit>`, which is what makes a rollback possible | GitHub's registry (GHCR) |
@@ -48,12 +48,12 @@ more is there.)
 
 | Piece | What it is | Where it runs |
 |---|---|---|
-| Backend | Spring Boot app (Gradle), REST API under `/api`, JWT auth | laptop, `./gradlew bootRun`, port 8080 |
-| Database | Postgres 17, schema managed by Liquibase | laptop, `docker-compose.yml` |
+| Backend | Go app in `backend-go/` (`net/http`, `pgx`, plain SQL), REST API under `/api`, JWT auth | laptop, started by `./dev.sh` (builds `build/tracker` and runs it), port 8080 |
+| Database | Postgres 17, schema managed by Liquibase (changelog in `db/changelog/`, applied by the `migrate` service: `docker compose run --rm migrate`, which `dev.sh` does) | laptop, `docker-compose.yml` |
 | Media files | Uploaded images on the local filesystem | laptop, `storage/` (git-ignored) |
 | Frontend | React + Vite + TypeScript in `frontend/`, Ant Design components with the prototype's dark theme | laptop, Vite dev server, proxies `/api` to the backend |
 | LLM calls | OpenRouter API, used by the CSV import — see "CSV import" below | called from the backend |
-| Tests | JUnit suite (323 tests); database tests start their own Postgres via Testcontainers — image `postgres:17-alpine`, the same as the dev and production database | laptop, `./gradlew test`, and CI |
+| Tests | Go tests (`go test ./...` in `backend-go/`); the database tests need `TEST_DATABASE_URL` pointing at a database the migrate image built, and skip without it. `.factory/check.sh backend` sets that up | laptop and CI |
 | Code | Public GitHub repo `eugenlinde/activity-tracker` (MIT licence), default branch `main`, protected | GitHub |
 | CI | `.github/workflows/ci.yml` — jobs `backend` and `frontend`, on every pull request and every push to `main` | GitHub Actions runners (GitHub's machines) |
 
@@ -62,17 +62,14 @@ more is there.)
 1. A change is made on a branch, never on `main`.
 2. The branch is pushed and a pull request (PR) is opened against `main`.
 3. GitHub starts four checks on fresh machines of its own:
-   - **`backend`** installs Java 26, runs `./gradlew build`: compiles the
-     app with Error Prone (a bug-pattern checker inside the compiler:
-     an ERROR-level finding fails the build, warnings only show in the
-     log), checks the Java files with Spotless against one fixed layout
-     (palantir-java-format since 2026-12-03, audit gap F-15; fix locally
-     with `./gradlew spotlessApply` — the factory's agents get the same
-     through `factory-check backend`, and an interactive Claude session
-     through the edit hook in `.claude/settings.json`) and runs the whole test suite. Database
-     tests start a real Postgres in Docker on that machine
-     (Testcontainers), which is why the runner needs Docker. Takes about
-     two minutes.
+   - **`backend`** (Go since 2026-12-04; Spring's Gradle build before)
+     builds the migrate image and migrates an empty test database with
+     it, checks that the changelog still fits what production applied
+     (the migrate image production runs is applied first, then this
+     commit's: an error means a changeset would run twice), then gofmt
+     (any file not in gofmt's layout fails), `go vet` and `go test`
+     including the handler tests against the test database. About a
+     minute.
    - **`frontend`** installs Node 22, runs `yarn install`, `yarn lint`,
      `yarn test` (Vitest: tests of the plain functions under
      `frontend/src/lib/`, in `*.test.ts` files beside them; no browser
@@ -83,11 +80,6 @@ more is there.)
      React rules that only flagged the codebase's usual patterns are
      switched off in `frontend/.oxlintrc.json` (why: `.claude/DECISIONS.md`,
      2026-12-03).
-   - **`go`** (since the prod switch; before that `go.yml`) builds the
-     migrate image, migrates two empty databases with it, runs gofmt,
-     `go vet` and `go test` (handler tests against one of them), builds
-     the Spring jar and runs the parity oracle: Spring and Go side by
-     side, 210 requests, same answers. About 2 minutes.
    - **`infra`** runs `shellcheck` (a linter for shell scripts) over the
      server scripts and the project's factory scripts in `.factory/`, and
      then the server scripts' tests (`infra/test/run.sh`). The factory's
@@ -152,9 +144,7 @@ pivot are kept privately by the developer and are not in the repo.
 
 **What CI costs:** nothing. GitHub Actions is free for public
 repositories. A newer push to the same PR cancels the older run; runs on
-`main` are never cancelled, so every merged commit gets verified. The
-Gradle cache uses the plain GitHub cache (`cache-provider: basic`), not the
-action's default commercial caching service.
+`main` are never cancelled, so every merged commit gets verified.
 
 ## Where secrets live today
 
@@ -403,7 +393,7 @@ one database transaction — all of it or none.
 
 **What the AI model is asked, and what it is not.** The file's text goes
 to OpenRouter (a third party; the page says so before upload). **The
-model never copies a value.** It only says where things are; Java reads
+model never copies a value.** It only says where things are; the backend reads
 every number and every name from the cells itself. The first call sees
 only the first 40 rows and answers one question: is this a workout grid,
 a date/value table, a sheet with the days across the columns, or none of
@@ -414,7 +404,7 @@ these?
   out with a number on every row and every column, and answers with the
   layout only — which column holds the exercise names, which columns
   belong to each week block (weight, repetitions, reps in reserve,
-  comment), and which rows belong to each workout. Java checks that
+  comment), and which rows belong to each workout. The backend checks that
   answer against the sheet before using it:
   - every column is named once;
   - every week block has its columns in the same order and spacing as
@@ -426,7 +416,7 @@ these?
     (a name and repetitions) is left outside every workout.
 
   If a check fails, the model is asked once more with the list of
-  problems; if it still fails, the import is refused. Then Java walks
+  problems; if it still fails, the import is refused. Then the backend walks
   the cells: a workout in a week is taken when at least one of its
   exercises has repetitions written; an exercise whose repetitions or
   weight are not plain numbers (`3x10`, `raske`, `kehakaal`) is skipped,
@@ -434,7 +424,7 @@ these?
   and workout.
 - *Date/value table* (weight, steps): the model only says which column is
   the date and which is the value, and guesses the order of day, month
-  and year. Java reads every row itself — and does not take the date
+  and year. The backend reads every row itself — and does not take the date
   order on trust: it uses the order under which the most rows are real
   dates, and when that does not settle it, the order that keeps the dates
   closest together.
@@ -443,11 +433,11 @@ these?
   a block — a row of dates, and under it a row for weight, a row for
   steps and rows for other habits): the model names the label of the
   date rows, of the weight rows and of the steps rows. No second call.
-  Java finds every block by those labels and reads the cells under each
+  the backend finds every block by those labels and reads the cells under each
   date. What it refuses, counting the values instead of reading them:
   - a week whose days do not follow each other column by column, or that
     holds a date that does not exist (this catches a date the
-    spreadsheet exported oddly, and it is how Java settles
+    spreadsheet exported oddly, and it is how the backend settles
     day-before-month by itself);
   - a week that repeats an earlier one, or starts more than 62 days
     after the week before it;
@@ -1268,12 +1258,21 @@ check cannot run (no Docker, a broken install), the agent commits anyway
 and CI decides as before. To switch it off: remove the two `Bash(...)`
 entries from `factory-agent.yml`.
 
-**Still Spring on the agent's machine.** `factory-check` builds and
-starts the backend with Gradle and `dev.sh`, which run Spring, while
-production runs Go since the switch. Until the factory is moved to Go
-(after the factory moves to its own repository, pull request 204), an
-agent's browser check runs against Spring; CI's `e2e` and the parity
-oracle run against Go and catch a difference.
+**Go on the agent's machine (since 2026-12-04, when Spring was removed).**
+`factory-check backend` now formats the Go code with gofmt, runs
+`go vet`, builds a fresh test database with the migrate image and runs
+`go test`; `factory-check e2e` starts the app through `dev.sh`, which runs
+the Go backend. `.factory/setup.sh` installs Go at the version in
+`backend-go/go.mod` (downloaded from go.dev, checked against a fixed
+sha256; it stops with a message if `go.mod` asks for another version),
+fetches the Go modules, the database image and builds the migrate image,
+so the checks need no network later. The agents may write in
+`backend-go/` and `db/changelog/`. Unlike `build.gradle` before, the
+dependency list `backend-go/go.mod`/`go.sum` sits inside a writable
+place: the prompts forbid touching it, and a pull request that does is
+labelled `protected-area` and waits for the developer. Go modules run no
+code of their own while building, which was the reason `build.gradle`
+was kept out of reach (below).
 
 **A look at the running app (2026-12-03, audit gap F-14).** A third
 command, `factory-check e2e`, starts the database, the backend and the
@@ -2260,9 +2259,11 @@ its code use `workflow_run` after CI, like "Staging", "Review" and
 **The label `protected-area`.** The workflow "Protected areas"
 (`.github/workflows/protected.yml`) runs after every CI run of a pull
 request, looks at the pull request's list of files and adds the label when it touches the database changelog
-(`src/main/resources/db/changelog/`), the authentication package or
-`SecurityConfig`, `build.gradle` or the frontend's package files (a new
-dependency), anything under `.github/` (workflows, Dependabot), `.factory/`, `infra/` or `factory/`.
+(`db/changelog/`; `src/main/resources/db/changelog/` until 2026-12-04), the token and
+route-rule code (`backend-go/internal/web/jwt.go`, `router.go`,
+`backend-go/internal/api/auth.go`; the Spring authentication package and
+`SecurityConfig` before), `backend-go/go.mod`/`go.sum` or the frontend's
+package files (a new dependency), the Dockerfiles in `backend-go/`, anything under `.github/` (workflows, Dependabot), `.factory/`, `infra/` or `factory/`.
 Since 2026-12-04 the list is the key `protected_paths` in `.factory/config`. It removes the label
 when a later push no longer touches them. It only reads the file list
 through GitHub's API and never checks out the pull request's code, so a
@@ -2280,15 +2281,19 @@ morning and shows the table on its run page (Actions → Factory numbers);
 it can also be started by hand. Nothing depends on it; if it fails there
 are simply no numbers that week.
 
-## Go backend in production (switch prepared 2026-12-04; Spring before)
+## Go backend in production (since 2026-12-04; Spring before)
 
 **What changed.** The backend in production is the Go app in
-`backend-go/` instead of the Spring app in `src/`. Same database tables,
-same HTTP API, same settings, same media volume. Spring's source and its
-tests stay in the repo for now: CI still builds and tests it, and the
-parity oracle compares the two on every pull request, which is what
-keeps a rollback to Spring honest. Whether and when Spring is deleted is
-the developer's call.
+`backend-go/`. Spring ran production until 2026-12-04 and was removed
+from the repository the same day (source, Gradle build, parity oracle);
+it lives on in git history and in the images of older commits. Same
+database tables, same HTTP API, same settings, same media volume. The
+changelog moved from `src/main/resources/db/changelog/` to
+`db/changelog/`; inside the migrate image it sits at the same place as
+before, so Liquibase sees the same file names (`db/changelog/2026/...`)
+that production's `databasechangelog` holds, and runs nothing twice. CI's
+`backend` job checks that on every pull request against the migrate
+image production runs.
 
 **Memory.** Spring took about 960 MB of the 4 GB server (prod) and 322 MiB
 on staging; Go about 13–25 MB. On staging the switch freed about 290 MB of
@@ -2324,7 +2329,10 @@ is sent by either. `SPRING_JPA_SHOW_SQL` was dropped from `compose.yml`
   side reads the workouts and images the other wrote; the pre-switch dump
   restores to the Spring state.
 
-**Rollback to Spring.** `<spring>` is the full SHA of the last commit
+**Rollback to Spring** still works after Spring was removed: the deploy
+job checks out the commit it is given, so it ships that commit's compose
+file and scripts, and the images of that commit are in the registry.
+`<spring>` is the full SHA of the last commit
 before the switch on `main` (the merge of pull request 205,
 `d8b91c764b97989febec9d4e74d1f8e006d51a7e`, unless another Spring commit
 was deployed after it).

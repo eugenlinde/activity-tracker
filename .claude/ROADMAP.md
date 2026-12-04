@@ -202,11 +202,11 @@ by the developer, outside the repo.
 Goes through whatever part of the loop exists at the time. Order is the
 developer's call; this is the suggested one.
 
-- [ ] Backend in Go (developer's decision 2026-12-03, for memory):
-      rewrite and parity in PR 205 (merged 2026-12-04, Go on staging by
-      hand); prod switch PR open 2026-12-04, waits for the developer.
-      Then: move the factory (`factory-check`, `dev.sh`, prompts) to Go,
-      and decide whether Spring is deleted.
+- [x] Backend in Go (developer's decision 2026-12-03, for memory):
+      rewrite and parity in PR 205, prod switch PR 206 (2026-12-04),
+      Spring removed and the factory moved to Go (2026-12-04, PR after
+      206). Open: `CLAUDE.md` "Code quality"/"Commands" still name Spring
+      (developer's file).
 - [ ] CI hardening (from the F1 review and the factory audit
       `docs/factory-audit.md`): `oxlint --deny-warnings` and TypeScript
       `strict` (issue 163, 2026-12-03, by hand); pin the Testcontainers

@@ -2,17 +2,38 @@
 set -uo pipefail
 
 clean() {
-  env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="${JAVA_HOME:-}" LANG=C.UTF-8 CI=true "$@"
+  env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 CI=true "$@"
 }
 
 case "${1:-}" in
   backend)
-    clean ./gradlew --console=plain spotlessApply build > "${TMPDIR:-/tmp}/check-backend.log" 2>&1
-    status=$?
-    grep -E 'FAILED|error:|warning: \[|violations|> Task .* FAILED|BUILD|tests completed' "${TMPDIR:-/tmp}/check-backend.log" | head -n 60
+    log="${TMPDIR:-/tmp}/check-backend.log"
+    : > "$log"
+    status=0
+    unformatted=$(cd backend-go && gofmt -l .)
+    if [ -n "$unformatted" ]; then
+      (cd backend-go && gofmt -w .)
+      echo "gofmt rewrote these files into the standard layout; commit them as they are now:"
+      echo "$unformatted"
+    fi
+    if ! (cd backend-go && clean go vet ./...) >> "$log" 2>&1; then
+      echo "go vet FAILED"
+      tail -n 60 "$log"
+      exit 1
+    fi
+    echo "go vet ok"
+    if ! { docker compose up -d --wait postgres \
+      && docker compose exec -T postgres psql -U tracker -d postgres -q -c "drop database if exists tracker_test with (force)" -c "create database tracker_test" \
+      && MIGRATE_DATABASE=tracker_test docker compose run --rm --build migrate; } >> "$log" 2>&1; then
+      echo "The test database could not be set up"
+      tail -n 40 "$log"
+      exit 1
+    fi
+    (cd backend-go && clean TEST_DATABASE_URL=postgres://tracker:tracker@localhost:5432/tracker_test go test -p 1 ./...) > "$log" 2>&1 || status=$?
+    grep -E '^(ok|FAIL|---|panic)|_test\.go:[0-9]+' "$log" | head -n 80
     if [ "$status" -ne 0 ]; then
-      echo "--- last lines of the build log ---"
-      tail -n 60 "${TMPDIR:-/tmp}/check-backend.log"
+      echo "--- last lines of the test log ---"
+      tail -n 60 "$log"
     fi
     exit "$status"
     ;;

@@ -2058,3 +2058,29 @@ developer says when to merge.
     see "Staging" in ARCHITECTURE). Changing that would need a merge and
     a prod deploy first, so the overlay is applied once by hand on the
     staging directory; the next normal staging deploy undoes it.
+
+## 2026-12-04 — Production switches from Spring to Go
+
+- **Decision (developer's, relayed by the project-lead session):** prod
+  runs the Go backend; the PR waits for the developer's ok (protected area).
+- **Builder's calls:**
+  - Spring source and its tests stay. CI keeps `./gradlew build` and the
+    parity oracle compares the two on every pull request, so a rollback
+    to Spring stays possible and a Spring-only change shows up red.
+  - `go.yml` folded into `ci.yml` as job `go`, so `images` (and thus the
+    prod deploy) waits for the Go tests. `e2e` runs against Go.
+    `infra/api.Dockerfile` (Spring) and `infra/compose.go.yml` deleted.
+  - Image names unchanged: `activity-tracker-api:<sha>` is now Go, the
+    migrate image is `activity-tracker-api:migrate-<sha>`. No new package,
+    no server or `.env` change.
+  - Memory limit 256 MB for `api` (Go uses 13–25 MB), 384 MB for
+    `migrate` while it runs; staging's api limit lowered 768 → 256 MB.
+  - Rollback: the manual CI run with a `tag` now checks out that commit,
+    so it ships that commit's compose file and scripts with its images.
+    Before, it shipped `main`'s compose with an old image, which after
+    the switch would ask for a migrate image a Spring commit does not
+    have. Backup: the existing pre-deploy dump in `deploy.sh` (named
+    after the previous tag) plus the nightly restic backup; no new
+    step needed.
+  - Rehearsed on the laptop with the real `deploy.sh`; staging rehearsal
+    commands for the lead session are in the pull request.

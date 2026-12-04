@@ -1160,3 +1160,14 @@ maps onto this project. Nothing decided yet. Proposals given:
   diff). Staging deploy of Go: blocked — this session was not allowed
   to log in to the server; the manual step is in ARCHITECTURE ("Go
   backend").
+- 2026-12-04, Go on staging (PR 205, by hand from the lead session with
+  the developer's approval): staging api 13 MiB (Spring about 322 MiB),
+  server available memory 1615 → 1901 MB, prod untouched and healthy.
+  PR 205 merged.
+- 2026-12-04, prod switch PR (session "Go backend"): `compose.yml` gets
+  `migrate` and the Go api, `ci.yml` builds Go and migrate images and
+  runs the Go tests and e2e against Go; the manual deploy by tag ships
+  that commit's compose. Laptop rehearsal with the real `deploy.sh`:
+  failing migration rolls back to Spring; Spring → Go → Spring → Go
+  without data loss; the pre-switch dump restores. Not merged, no SSH.
+  Follow-up: the factory still builds and runs Spring.

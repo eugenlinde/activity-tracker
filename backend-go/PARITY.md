@@ -3,9 +3,9 @@
 The Go app in `backend-go/` is meant to replace the Spring app in `src/`
 without changing the database or the HTTP API: same Postgres schema
 (Liquibase still creates it), same paths, status codes and JSON bodies,
-same environment variables. Production still runs Spring; the Go app
-reaches staging only by the manual step in `docs/ARCHITECTURE.md`
-("Go backend").
+same environment variables. Production switches to it with the pull
+request after 205; rollback and restore are in `docs/ARCHITECTURE.md`
+("Go backend in production").
 
 ## How it was checked
 
@@ -20,9 +20,11 @@ reaches staging only by the manual step in `docs/ARCHITECTURE.md`
 | Migrate image on an empty database | `docker build -f backend-go/migrate.Dockerfile -t tracker-migrate .` (from the repo root), run against an empty database | 26 changesets applied; schema (`pg_dump -s`) and `databasechangelog` rows (id, author, file name, checksum) identical to the Spring-migrated database |
 | Migrate image on a Spring-migrated database | same image against a copy of `gopar_base` | 0 run, 26 previously run |
 | Parity and e2e on a database only the migrate image built | `-base-db gopar_mig_new`, `BASE_DB=gopar_mig_new parity/e2e.sh go` | 210/210, Playwright 5/5; Spring started on it too and found nothing to run |
-| Compose wiring | `infra/compose.yml` + `compose.staging.yml` + `compose.go.yml`, empty volume | migrate exits 0, then the Go api starts and answers UP; api 12 MiB, database 29 MiB |
+| Compose wiring | `infra/compose.yml` + `compose.staging.yml` (the overlay `compose.go.yml` at the time, now folded in), empty volume | migrate exits 0, then the Go api starts and answers UP; api 12 MiB, database 29 MiB |
 | Handler tests | `go test -p 1 ./internal/api/` with `TEST_DATABASE_URL` | login, entry ownership, activities, shares, media; a mutation that drops the user filter from `GET /api/activities/{id}` is caught |
-| CI | `.github/workflows/go.yml` on every pull request and push to `main` | gofmt, vet, all tests with a database built by the migrate image, the parity oracle, both images built |
+| CI | job `go` in `ci.yml` (was `go.yml`) on every pull request and push to `main` | gofmt, vet, all tests with a database built by the migrate image, the parity oracle; `e2e` runs the browser tests against Go |
+| Staging, by hand (2026-12-04, commit `dabee5e`) | overlay deploy on the staging slot | health UP over HTTPS; migrate exit 0; staging api 13 MiB (Spring there: about 322 MiB); server available memory 1615 → 1901 MB; prod container not restarted, prod health 200 before and after |
+| Switch and rollback rehearsal, laptop (2026-12-04) | the real `deploy.sh` in a copy of `/opt/tracker`, local images, `docker compose pull` skipped | failing migration → automatic rollback to Spring and its compose; Spring → Go (0 changesets) → Spring → Go keeps all data, each reads workouts and images the other wrote; pre-switch dump restores to the Spring state |
 
 **What the parity oracle does.** It copies one Liquibase-migrated database
 (`gopar_base`) into `gopar_spring` and `gopar_go`, seeds the same users
@@ -159,16 +161,17 @@ the PostgreSQL driver 42.7.11 (the one Spring uses), and the changelog
 copied in at `db/changelog/...`, so the file names Liquibase records
 are the same as Spring's (`db/changelog/2026/...`). Spring and the CLI
 can therefore take turns on one database: neither re-runs the other's
-changesets. `infra/compose.go.yml` runs it as the service `migrate`
+changesets. `infra/compose.yml` runs it as the service `migrate`
 before `api` starts (`service_completed_successfully`). If the
 migration fails, the api is not started, the health check never says
 UP and `deploy.sh` goes back to the previous version.
 
 ## Not done
 
-- **Production.** Prod still runs Spring. Its compose files, scripts and
-  images are untouched by this change; switching is a later pull request
-  with the developer's ok. That pull request has to fold
-  `compose.go.yml` into `compose.yml` and ship it through the deploy job.
 - **Real outside services**: Garmin, GitHub issues and OpenRouter were
-  only exercised against fakes. No paid call was made.
+  only exercised against fakes. No paid call was made. In production
+  they meet the real services for the first time.
+- **The factory still writes Spring.** `factory-check`, `dev.sh` and the
+  agent prompts build and run Spring. After the switch a feature written
+  only in Spring makes the parity oracle red. Moving the factory to Go
+  is a separate change.

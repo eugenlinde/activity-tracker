@@ -19,10 +19,11 @@ every pull request is checked there automatically and every merge to
 |---|---|---|
 | Server | One Hetzner cloud server (CPX22: 2 vCPU, 4 GB, 80 GB), Ubuntu 26.04, Helsinki | Hetzner |
 | `web` | Caddy: gets and renews the HTTPS certificate by itself (Let's Encrypt), serves the built frontend, forwards `/api/*` and `/actuator/health` to the backend. The only container with public ports (80, 443) | container on the server |
-| `api` | The Spring Boot backend. Reachable only from `web`, inside Docker's network | container on the server |
+| `api` | The Go backend (`backend-go/`, since the switch in the pull request after 205; Spring before). Reachable only from `web`, inside Docker's network. Memory limit 256 MB; uses about 15–25 MB | container on the server |
+| `migrate` | One-shot container before every start of `api`: the Liquibase CLI applies new changesets from `src/main/resources/db/changelog`, then exits. `api` starts only if it exited 0 | container on the server, stopped after it ran |
 | `postgres` | Postgres 17. Reachable only from `api` | container on the server |
 | Data | Database, uploaded media and certificates live in Docker volumes on the server's disk (`tracker_pgdata`, `tracker_media`, `tracker_caddy_data`) — they survive restarts and redeploys, **not** the loss of the server. For that there is the nightly backup — see "Backups and how to restore" | server disk |
-| Images | `ghcr.io/eugenlinde/activity-tracker-api` and `-web`, one tag per commit on `main`, public like the repo | GitHub's registry (GHCR) |
+| Images | `ghcr.io/eugenlinde/activity-tracker-api:<commit>` (Go backend), `activity-tracker-api:migrate-<commit>` (migration) and `activity-tracker-web:<commit>`, one set per commit on `main`, public like the repo. Commits before the switch have a Spring image under `activity-tracker-api:<commit>`, which is what makes a rollback possible | GitHub's registry (GHCR) |
 | Settings and secrets | `/opt/tracker/.env` | server |
 
 **Path of a request:** browser → DNS gives the server's address → Caddy
@@ -82,13 +83,18 @@ more is there.)
      React rules that only flagged the codebase's usual patterns are
      switched off in `frontend/.oxlintrc.json` (why: `.claude/DECISIONS.md`,
      2026-12-03).
+   - **`go`** (since the prod switch; before that `go.yml`) builds the
+     migrate image, migrates two empty databases with it, runs gofmt,
+     `go vet` and `go test` (handler tests against one of them), builds
+     the Spring jar and runs the parity oracle: Spring and Go side by
+     side, 210 requests, same answers. About 2 minutes.
    - **`infra`** runs `shellcheck` (a linter for shell scripts) over the
      server and factory scripts and then their tests (`infra/test/run.sh`,
      `factory/test/*.sh`). Takes under a minute. A required check since
      2026-12-03 (audit gap F-08).
    - **`e2e`** (since 2026-12-03, audit gap F-05) starts the whole app on
-     the runner the way `make dev` does — database in Docker, backend,
-     frontend — and drives a real browser (Playwright, headless Chromium)
+     the runner — database in Docker, migrated by the migrate image, the
+     Go backend (since the prod switch; Spring before), frontend — and drives a real browser (Playwright, headless Chromium)
      through `frontend/e2e/demo.spec.ts`: a visitor opens `/demo`, sees
      the dashboard with a weight and the list of workouts, and an owner
      page sends a visitor to the login page. `frontend/e2e/demo-pages.spec.ts`
@@ -197,7 +203,8 @@ Everything the server runs comes from `infra/`. Rehearsed on the laptop on
 
 | Piece | What it is |
 |---|---|
-| `infra/api.Dockerfile` | The backend as a container image: Java 26 runtime plus the app's jar, running as a non-root user |
+| `backend-go/Dockerfile` | The backend as a container image: the Go binary on Alpine, running as a non-root user (uid 100, the same as the old Spring image, so the media volume needs no change). Until the switch this was `infra/api.Dockerfile` with the Spring jar |
+| `backend-go/migrate.Dockerfile` | The Liquibase CLI with the changelog copied in; run once before the backend starts |
 | `infra/web.Dockerfile` + `infra/Caddyfile` | Caddy with the built frontend inside. It serves the pages, forwards `/api/*` and `/actuator/health` to the backend, and nothing else |
 | `infra/compose.yml` | Starts three containers together — `web`, `api`, `postgres` — and keeps the database, uploaded media and certificates in volumes so they survive restarts and redeploys |
 | `infra/env.example` | The names of the settings a server needs. Real values will exist only on the server |
@@ -227,7 +234,7 @@ running app and keep it backed up. All of them wait for a server.
 |---|---|---|---|
 | `infra/provision.sh` | Run once as root on a fresh Ubuntu 24.04 or 26.04. Installs Docker, the firewall and restic; creates the user `deploy`; turns off password logins; opens only ports 22, 80, 443; writes `/opt/tracker/.env` with a freshly generated database password and JWT secret; installs the nightly backup timer | A new server is an open, empty machine. This makes it safe and ready in one repeatable step instead of a list of hand-typed commands | It stops at the first error and can simply be run again — it never overwrites an existing `.env` |
 | `infra/deploy.sh <tag>` | Runs on the server. Dumps the database, swaps in the new `compose.yml` if one arrived (keeping the old one aside), pulls the images for `<tag>`, restarts the containers, then asks `https://<site>/actuator/health` every 5 s for up to 2 minutes | One command that either ends with the new version healthy or puts the old one back | Pull fails → the old `compose.yml` is put back, nothing else was changed. Containers do not start, or the new version is not healthy → saves the last 50 lines of the backend log to `/opt/tracker/last-failed-deploy.log` (on the server only — the log may contain users' data and the workflow log is public), switches back to the previous tag and the previous `compose.yml`, restarts, exits with an error so the workflow goes red |
-| `images` job in `ci.yml` | After green checks on `main`: builds the jar and the frontend, packs them into the two images, pushes them to GHCR tagged with the commit SHA | The server needs something to pull; the SHA tag means every version can be named and redeployed | Job goes red, `deploy` does not run, the server is untouched |
+| `images` job in `ci.yml` | After green checks on `main`: builds the Go backend, the migrate image and the frontend image, pushes them to GHCR tagged with the commit SHA (`migrate-<sha>` for the migrate image) | The server needs something to pull; the SHA tag means every version can be named and redeployed | Job goes red, `deploy` does not run, the server is untouched |
 | `deploy` job in `ci.yml` | Copies the scripts to `/opt/tracker/` and the new `compose.yml` to `/opt/tracker/incoming/` over SSH, then runs `deploy.sh <sha>`. The script's output goes to `/opt/tracker/last-deploy.log` on the server and is shown in the workflow when it finishes, so a dropped connection cannot kill a deploy half-way | The only automated path to prod. It runs only on `main`, only after `images`, only with the secrets of the GitHub environment `production` | Job goes red; GitHub emails the owner. The site keeps running the previous version |
 | `infra/backup.sh` | Started by a timer on the server at 03:30 every night. Dumps the database, sends the dump and the media files to off-server storage with restic, thins out old snapshots (7 daily, 4 weekly, 6 monthly), checks the repository on Sundays, then touches `/opt/tracker/last-backup-ok` | The server's disk is the only copy of the data otherwise | Any failing step stops the script before the marker file is touched, so the freshness check below notices |
 | `backup-check.yml` | Every day at 06:17 UTC: logs in to the server and fails unless `last-backup-ok` is younger than 26 hours | A backup that silently stopped is worse than none, because everyone believes it exists | The workflow goes red and GitHub emails the owner |
@@ -1260,6 +1267,13 @@ check cannot run (no Docker, a broken install), the agent commits anyway
 and CI decides as before. To switch it off: remove the two `Bash(...)`
 entries from `factory-agent.yml`.
 
+**Still Spring on the agent's machine.** `factory-check` builds and
+starts the backend with Gradle and `dev.sh`, which run Spring, while
+production runs Go since the switch. Until the factory is moved to Go
+(after the factory moves to its own repository, pull request 204), an
+agent's browser check runs against Spring; CI's `e2e` and the parity
+oracle run against Go and catch a difference.
+
 **A look at the running app (2026-12-03, audit gap F-14).** A third
 command, `factory-check e2e`, starts the database, the backend and the
 frontend on the agent's machine and runs the browser tests in
@@ -2264,55 +2278,97 @@ morning and shows the table on its run page (Actions → Factory numbers);
 it can also be started by hand. Nothing depends on it; if it fails there
 are simply no numbers that week.
 
-## Go backend (pull request 205; staging only, by hand; prod stays Spring)
+## Go backend in production (switch prepared 2026-12-04; Spring before)
 
-**What it is.** A second implementation of the backend in `backend-go/`,
-written to cut memory (Go about 20 MB against Spring's 800–960 MB). Same
-database tables, same HTTP API, same settings, so the frontend and the
-data do not change. Proof that it answers the same: `backend-go/PARITY.md`.
+**What changed.** The backend in production is the Go app in
+`backend-go/` instead of the Spring app in `src/`. Same database tables,
+same HTTP API, same settings, same media volume. Spring's source and its
+tests stay in the repo for now: CI still builds and tests it, and the
+parity oracle compares the two on every pull request, which is what
+keeps a rollback to Spring honest. Whether and when Spring is deleted is
+the developer's call.
 
-**The pieces.**
+**Memory.** Spring took about 960 MB of the 4 GB server (prod) and 322 MiB
+on staging; Go about 13–25 MB. On staging the switch freed about 290 MB of
+the server's available memory (1615 → 1901 MB).
 
-| Piece | What it does | When it fails |
-|---|---|---|
-| `backend-go/` | The Go app; image `ghcr.io/eugenlinde/activity-tracker-api:go-<tag>` | Health check not UP → `deploy.sh` goes back to the previous version |
-| `backend-go/migrate.Dockerfile` | One-shot image `activity-tracker-api:migrate-<tag>`: the Liquibase CLI (same version as Spring's) with the changelog from `src/main/resources/db/changelog` copied in. Runs `update` and exits | Exits non-zero → the api is not started (see below) |
-| `infra/compose.go.yml` | Overlay on top of `compose.yml` + `compose.staging.yml`: adds the service `migrate` (after the database is healthy) and swaps the `api` image for the Go one, starting only after `migrate` finished successfully; memory limits 384 MB (migrate, only while it runs) and 128 MB (api) | |
-| `.github/workflows/go.yml` | Every pull request and push to `main`: gofmt, vet, the Go tests against a database built by the migrate image, the parity oracle (Spring and Go side by side, 210 requests), both images built. For pull requests from this repository it pushes them tagged `go-pr-<number>-<commit>` and `migrate-pr-<number>-<commit>` into the existing public `activity-tracker-api` package (the workflow token may not create new packages) | Red check on the pull request |
+**How a deploy runs now.** `ci.yml` (`images`) builds three images per
+commit: the Go backend, the migrate image and the web image. `deploy.sh`
+is unchanged: dump the database, swap in the new `compose.yml`, pull,
+`up -d`, wait for the health check. In `compose.yml` the new `migrate`
+service runs after the database is healthy; `api` starts only after it
+exited 0.
 
-**Why production cannot change by merging it.** The prod deploy job in
-`ci.yml` builds the api image from `infra/api.Dockerfile` (Spring) and
-ships only `compose.yml`, `compose.staging.yml` and the four scripts to
-the server. None of those, nor `ci.yml`, `staging.yml`, `Caddyfile` or
-`.dockerignore`, is changed by pull request 205 (`git diff
-origin/main...HEAD` on them is empty). `go.yml` pushes only tags starting
-`go-` or `migrate-`; production pulls only the bare commit tag. `compose.go.yml`
-never reaches the server through a workflow.
+**Settings.** The Go app reads the same names as Spring:
+`SPRING_DATASOURCE_URL`/`_USERNAME`/`_PASSWORD`, `JWT_SECRET`,
+`STORAGE_ROOT_PATH` (`/data/media`, same volume), `OPENROUTER_API_KEY`/
+`_BASE_URL`/`_MODEL`, `ERROR_REPORT_GITHUB_TOKEN`/`_REPO`, and the
+optional `GARMIN_BASE_URL`, `OPENROUTER_TIMEOUT`, `E2E_PASSWORD`. No mail
+is sent by either. `SPRING_JPA_SHOW_SQL` was dropped from `compose.yml`
+(Go does not read it). Nothing in `/opt/tracker/.env` has to change.
 
-**Why staging does not get it by itself.** Staging takes only the images
-from a pull request; the compose files and scripts it uses are the ones
-production runs (see "Staging"). So the overlay is put on staging by
-hand, as `deploy` on the server, after the normal staging deploy of the
-same commit has finished (otherwise that deploy overwrites it):
+**What protects the data at the switch.**
+
+- `deploy.sh` dumps the database to `/opt/tracker/predeploy/<time>-<previous tag>.sql.gz`
+  before every deploy; the dump named after the last Spring commit is
+  the Spring state. Only the 5 newest dumps are kept, so copy that one
+  aside after the switch (`cp predeploy/<file> /root/`), or rely on the
+  nightly restic backup of the night before.
+- The media files are not touched by the switch (same volume, same file
+  names: a UUID per file, from either app).
+- Rehearsed on the laptop with the real `deploy.sh` (2026-12-04):
+  a Go deploy whose migration fails rolls back to Spring and Spring's
+  compose by itself; Spring → Go → Spring → Go keeps all data, and each
+  side reads the workouts and images the other wrote; the pre-switch dump
+  restores to the Spring state.
+
+**Rollback to Spring.** `<spring>` is the full SHA of the last commit
+before the switch on `main` (the merge of pull request 205,
+`d8b91c764b97989febec9d4e74d1f8e006d51a7e`, unless another Spring commit
+was deployed after it).
+
+1. Normal way: GitHub → Actions → CI → Run workflow → `tag` = `<spring>`.
+   The deploy job checks out that commit, so it ships that commit's
+   (Spring) `compose.yml` and scripts together with its images. Going
+   forward again is the same with the Go commit's SHA.
+2. If GitHub Actions is not available, as `deploy` on the server:
+
+   ```
+   cd /opt/tracker
+   mkdir -p incoming
+   curl -fsSL https://raw.githubusercontent.com/eugenlinde/activity-tracker/<spring>/infra/compose.yml -o incoming/compose.yml
+   curl -fsSL https://raw.githubusercontent.com/eugenlinde/activity-tracker/<spring>/infra/compose.staging.yml -o incoming/compose.staging.yml
+   ./deploy.sh <spring> > last-deploy.log 2>&1; cat last-deploy.log
+   ```
+
+   Never deploy a Spring tag with the Go-era `compose.yml` already on the
+   server: it asks for a `migrate-<spring>` image that does not exist, and
+   the pull fails (nothing changes). Shipping the matching compose file
+   is what the two ways above do.
+
+Spring starts on a database Go has used: it runs its own Liquibase (no
+changesets to run, same file names) and reads everything Go wrote. If a
+schema change was merged after the switch, Spring's code may not fit the
+new schema; then restore the pre-switch dump first:
 
 ```
-cd /opt/tracker-staging
-curl -fsSL https://raw.githubusercontent.com/eugenlinde/activity-tracker/<commit>/infra/compose.go.yml -o go.compose.yml
-flock -n .lock env COMPOSE_FILE=base.compose.yml:staging.compose.yml:go.compose.yml ./deploy.sh pr-205-<commit>
+cd /opt/tracker
+docker compose stop api web
+docker compose exec -T postgres dropdb -U tracker --force tracker
+docker compose exec -T postgres createdb -U tracker tracker
+gunzip -c /root/<spring-dump>.sql.gz | docker compose exec -T postgres psql -U tracker -q tracker
 ```
 
-It pulls the Go, migrate and web images for that tag, runs the migration, starts the
-Go api and waits for the health check. The next pull request that goes
-to staging through the normal path brings Spring back by itself (it
-uses the `COMPOSE_FILE` in `.env`, without the overlay) and removes the
-leftover `migrate` container. If the Go start fails, going back does not
-work either (the previous tag has no Go image): staging is down until
-the next normal staging deploy; re-running the pull request's checks
-does that. Production is not involved in any of it.
+then roll back as above. Anything written after the dump is lost.
 
-**Not done.** The prod switch (fold the overlay into `compose.yml`, ship
-it, developer's ok); Garmin, GitHub issues and OpenRouter tried only
-against fakes.
+**If the switch deploy itself fails** (migration error, Go not healthy):
+`deploy.sh` puts back the previous `compose.yml` and the Spring tag by
+itself, like any failed deploy. The migration runs each changeset in a
+transaction, so a failed one leaves the database as it was.
+
+**Staging.** After the merge, staging copies production's compose files,
+so every pull request runs on Go there with the `migrate` step, the same
+as production.
 
 ## Target (not built yet)
 

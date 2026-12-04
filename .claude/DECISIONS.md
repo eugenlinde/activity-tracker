@@ -2027,3 +2027,28 @@ developer says when to merge.
   834 MB on the same run (no heap limit, macOS). Image 31 MB.
 - **Not decided here (developer's):** when and how prod switches, and
   whether the Spring code is then deleted.
+
+## 2026-12-04 — Go backend: Liquibase as a one-shot container; staging by hand; prod untouched
+
+- **Decision (developer's, relayed by the project-lead session):** make
+  pull request 205 testable on staging with Go, without merging it
+  changing production; schema changes applied by the Liquibase CLI as a
+  one-shot container from the existing changelog.
+- **Builder's calls:**
+  - Migrate image = official `liquibase/liquibase:5.0.3-alpine` pinned by
+    digest (5.0.3 is what Spring Boot uses, so checksums match) plus the
+    PostgreSQL driver 42.7.11 downloaded with a fixed sha256 (`lpm`
+    failed its own checksum once in CI, so it is not used). The
+    changelog is copied in under `db/changelog/`, so the file names in
+    `databasechangelog` are the same as Spring's and the two can take
+    turns on one database. Checked: identical schema and changelog rows
+    from an empty database; 0 changesets on a Spring-migrated one.
+  - `infra/compose.go.yml` is a separate overlay instead of a change to
+    `compose.yml`: production's files stay byte-for-byte the same.
+  - `go.yml` is its own workflow (not in `ci.yml`, which another pull
+    request changes). It runs the parity oracle too: about 2 minutes for
+    the whole test job, under the 5-minute bar.
+  - Staging cannot take compose changes from a pull request (by design,
+    see "Staging" in ARCHITECTURE). Changing that would need a merge and
+    a prod deploy first, so the overlay is applied once by hand on the
+    staging directory; the next normal staging deploy undoes it.

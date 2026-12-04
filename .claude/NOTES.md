@@ -1150,3 +1150,13 @@ maps onto this project. Nothing decided yet. Proposals given:
   schema migrations without Spring, CI for `backend-go/`, deploy.
   Draft pull request only; nothing merged, nothing deployed. Go 1.27
   installed with Homebrew on the developer's machine for this.
+- 2026-12-04, session "Go backend", second part (asked by the
+  project-lead session): migrate image (`backend-go/migrate.Dockerfile`),
+  staging overlay `infra/compose.go.yml`, `.github/workflows/go.yml`
+  (gofmt, vet, tests with a migrated database, parity oracle, images),
+  handler tests answering the factory review of `e1d40df`. Proved
+  locally: empty database → migrate → parity 210/210 and Playwright 5/5;
+  compose wiring migrate → api UP. Prod path files unchanged (empty
+  diff). Staging deploy of Go: blocked — this session was not allowed
+  to log in to the server; the manual step is in ARCHITECTURE ("Go
+  backend").

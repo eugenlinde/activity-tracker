@@ -3,7 +3,9 @@
 The Go app in `backend-go/` is meant to replace the Spring app in `src/`
 without changing the database or the HTTP API: same Postgres schema
 (Liquibase still creates it), same paths, status codes and JSON bodies,
-same environment variables. Nothing here is deployed yet.
+same environment variables. Production still runs Spring; the Go app
+reaches staging only by the manual step in `docs/ARCHITECTURE.md`
+("Go backend").
 
 ## How it was checked
 
@@ -15,6 +17,12 @@ same environment variables. Nothing here is deployed yet.
 | Browser tests against Go | `GO_BINARY=<built Go app> parity/e2e.sh go` | **5 of 5 Playwright tests pass** |
 | Browser tests against Spring (for the RAM baseline) | `SPRING_JAR=<jar> JAVA=<java 26> parity/e2e.sh spring` | 5 of 5 pass |
 | Container | `docker build -t tracker-go .`, then 1,200 API requests | starts, serves, 16 MiB |
+| Migrate image on an empty database | `docker build -f backend-go/migrate.Dockerfile -t tracker-migrate .` (from the repo root), run against an empty database | 26 changesets applied; schema (`pg_dump -s`) and `databasechangelog` rows (id, author, file name, checksum) identical to the Spring-migrated database |
+| Migrate image on a Spring-migrated database | same image against a copy of `gopar_base` | 0 run, 26 previously run |
+| Parity and e2e on a database only the migrate image built | `-base-db gopar_mig_new`, `BASE_DB=gopar_mig_new parity/e2e.sh go` | 210/210, Playwright 5/5; Spring started on it too and found nothing to run |
+| Compose wiring | `infra/compose.yml` + `compose.staging.yml` + `compose.go.yml`, empty volume | migrate exits 0, then the Go api starts and answers UP; api 12 MiB, database 29 MiB |
+| Handler tests | `go test -p 1 ./internal/api/` with `TEST_DATABASE_URL` | login, entry ownership, activities, shares, media; a mutation that drops the user filter from `GET /api/activities/{id}` is caught |
+| CI | `.github/workflows/go.yml` on every pull request and push to `main` | gofmt, vet, all tests with a database built by the migrate image, the parity oracle, both images built |
 
 **What the parity oracle does.** It copies one Liquibase-migrated database
 (`gopar_base`) into `gopar_spring` and `gopar_go`, seeds the same users
@@ -142,17 +150,25 @@ reading the two codebases side by side turned up.
    Apple Health sync too); Spring has no cap for JSON.
 10. **Logs** are Go `slog` text lines, not Logback.
 
+## Schema: who applies Liquibase changesets
+
+The changelog stays in `src/main/resources/db/changelog` (one source of
+truth). `backend-go/migrate.Dockerfile` builds a one-shot image: the
+Liquibase CLI 5.0.3 (the version Spring Boot uses, pinned by digest),
+the PostgreSQL driver 42.7.11 (the one Spring uses), and the changelog
+copied in at `db/changelog/...`, so the file names Liquibase records
+are the same as Spring's (`db/changelog/2026/...`). Spring and the CLI
+can therefore take turns on one database: neither re-runs the other's
+changesets. `infra/compose.go.yml` runs it as the service `migrate`
+before `api` starts (`service_completed_successfully`). If the
+migration fails, the api is not started, the health check never says
+UP and `deploy.sh` goes back to the previous version.
+
 ## Not done
 
-- **Schema ownership.** Go does not run Liquibase. Today the schema
-  exists because Spring ran it. Before Go replaces Spring in prod, the
-  deploy needs a way to apply new changesets without Spring (the
-  Liquibase CLI image as a one-shot container is the smallest option).
-  Until that exists, a schema change still needs the Spring app to run
-  once.
-- **Deploy.** No change to `infra/`, CI or `docs/ARCHITECTURE.md`; the
-  image is built only locally. Switching prod is the developer's call.
-- **CI** does not build or test `backend-go/` yet (`.github/` belongs to
-  another session tonight).
+- **Production.** Prod still runs Spring. Its compose files, scripts and
+  images are untouched by this change; switching is a later pull request
+  with the developer's ok. That pull request has to fold
+  `compose.go.yml` into `compose.yml` and ship it through the deploy job.
 - **Real outside services**: Garmin, GitHub issues and OpenRouter were
   only exercised against fakes. No paid call was made.

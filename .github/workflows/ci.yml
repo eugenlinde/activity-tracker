@@ -21,8 +21,21 @@ permissions:
 jobs:
   backend:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
+    uses: eugenlinde/factory/.github/workflows/stack-go.yml@v0.2.0
+    with:
+      directory: backend-go
+      postgres: true
+
+  frontend:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
+    uses: eugenlinde/factory/.github/workflows/stack-node-web.yml@v0.2.0
+    with:
+      directory: frontend
+
+  changelog:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:17-alpine
@@ -41,21 +54,9 @@ jobs:
       PROD_MIGRATE_IMAGE: ghcr.io/eugenlinde/activity-tracker-api:migrate-8c595d4a5f868aa1ba4db339d1b1e1d9990a0b3d
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: backend-go/go.mod
-          cache-dependency-path: backend-go/go.sum
-      - name: Migrate an empty test database with this commit's migrate image
-        run: |
-          docker build -f backend-go/migrate.Dockerfile -t tracker-migrate .
-          PGPASSWORD=tracker psql -h localhost -U tracker -d tracker -q -c "create database tracker_test"
-          docker run --rm --network host \
-            -e LIQUIBASE_COMMAND_URL=jdbc:postgresql://localhost:5432/tracker_test \
-            -e LIQUIBASE_COMMAND_USERNAME=tracker \
-            -e LIQUIBASE_COMMAND_PASSWORD=tracker \
-            tracker-migrate
       - name: Changelog still matches what production applied
         run: |
+          docker build -f backend-go/migrate.Dockerfile -t tracker-migrate .
           PGPASSWORD=tracker psql -h localhost -U tracker -d tracker -q -c "create database prod_like"
           for image in "$PROD_MIGRATE_IMAGE" tracker-migrate; do
             echo "--- $image"
@@ -65,38 +66,6 @@ jobs:
               -e LIQUIBASE_COMMAND_PASSWORD=tracker \
               "$image" | grep -E 'Run:|Previously run:|successfully'
           done
-      - name: Format, vet, test
-        working-directory: backend-go
-        env:
-          TEST_DATABASE_URL: postgres://tracker:tracker@localhost:5432/tracker_test
-        run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then
-            echo "Not gofmt-formatted:" >&2
-            echo "$unformatted" >&2
-            exit 1
-          fi
-          go vet ./...
-          go test -p 1 ./...
-
-  frontend:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: yarn
-          cache-dependency-path: frontend/yarn.lock
-      - run: yarn install --frozen-lockfile
-      - run: yarn lint
-      - run: yarn test
-      - run: yarn build
 
   infra:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
@@ -107,6 +76,7 @@ jobs:
       - run: shellcheck infra/*.sh infra/test/run.sh infra/test/stubs/*
       - run: bash infra/test/run.sh
       - run: shellcheck .factory/*.sh
+      - run: shellcheck -s bash .factory/stacks/go/before.sh
 
   e2e:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
@@ -145,7 +115,7 @@ jobs:
         run: tail -n 80 dev.log
 
   images:
-    needs: [backend, frontend, infra, e2e]
+    needs: [backend, frontend, changelog, infra, e2e]
     if: >-
       ${{
         (vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.tag == '')))

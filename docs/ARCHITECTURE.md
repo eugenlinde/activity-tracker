@@ -2509,7 +2509,7 @@ database image, the migrate image, the frontend's libraries and Chromium.
 (`factory: check not allowed`). A broken pack in a new factory version
 shows as a failing `backend / check` or `frontend / check` on the
 Dependabot pull request that bumps the tag; going back is changing the
-seven `@v0.2.0` back to `@v0.1.0` (and `.factory/` back to its old
+seven `@v0.2.1` back to `@v0.1.0` (and `.factory/` back to its old
 `check.sh`), from git history.
 
 ## Break-glass deploy: production from the laptop while GitHub is down (checked 2026-12-04, not tried)

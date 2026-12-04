@@ -21,14 +21,14 @@ permissions:
 jobs:
   backend:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
-    uses: eugenlinde/factory/.github/workflows/stack-go.yml@v0.2.0
+    uses: eugenlinde/factory/.github/workflows/stack-go.yml@v0.2.1
     with:
       directory: backend-go
       postgres: true
 
   frontend:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
-    uses: eugenlinde/factory/.github/workflows/stack-node-web.yml@v0.2.0
+    uses: eugenlinde/factory/.github/workflows/stack-node-web.yml@v0.2.1
     with:
       directory: frontend
 

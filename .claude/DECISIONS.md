@@ -2151,3 +2151,25 @@ developer says when to merge.
     that formats `.java` files. Both are the developer's to change; the
     proposed text is in the pull request. The review prompt tells the
     reviewer to read the Spring words in "Code quality" as the Go rules.
+
+## 2026-12-04 — Activity-tracker on factory v0.2.0 (stack packs)
+
+- **Decision (developer's):** stack packs, approach B; the factory
+  `v0.2.0` tag published with the developer's ok.
+- **Project lead's calls:**
+  - `checks=go:test go:build node-web:lint node-web:test node-web:build e2e`;
+    `go:build` added beyond the plan, since the agent should catch a build
+    break as CI does.
+  - `before.sh` tells CI from the laptop/agent by `POSTGRES=true`, the
+    variable `stack-go.yml` sets. A port test (the README's example) cannot
+    tell them apart here: the local compose Postgres also listens on 5432,
+    with other credentials. If wrong: tests fail with "before.sh failed",
+    never pass silently.
+  - gofmt now only reports (the pack prints the diff); the agent applies it
+    by hand. The old project check rewrote files. If agents stumble on it,
+    a project override of `go:test` can bring the rewrite back.
+  - The "changelog matches production" check is its own CI job,
+    `changelog`, since the go pack has no place for it.
+  - Required status checks must change to `backend / check`,
+    `frontend / check`, `changelog`, `infra`, `e2e`; a settings change, so
+    the developer's.

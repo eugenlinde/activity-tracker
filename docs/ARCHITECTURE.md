@@ -2396,7 +2396,7 @@ those files now live in the factory repository under the same paths.
 | `eugenlinde/factory`, `.github/workflows/` | the workflows, callable from other repositories (`on: workflow_call`): `spec`, `implement`, `agent` (was `factory-agent`), `review`, `queue`, `protected`, `stats` |
 | here, `.github/workflows/spec.yml` and five more | thin callers: the triggers, the concurrency groups and the permissions, then `uses: eugenlinde/factory/.github/workflows/<name>.yml@v0.1.0` |
 | here, `.factory/config` | open limit, places the agents may write, the checks they may run, the rule book the reviewer reads, protected paths, Java and Node versions, the folder of screenshots |
-| here, `.factory/check.sh` | the `factory-check backend|frontend|e2e` commands (was `factory/check.sh`) |
+| here, `.factory/check.sh` | the `factory-check e2e` command (since v0.2.0; `backend` and `frontend` became the packs' `go:*` and `node-web:*`) |
 | here, `.factory/setup.sh` | installs the frontend's libraries and Chromium on the agent's machine |
 | here, `.factory/prompts/` | what the agents must know about this project (checks, places, code rules, browser tests), appended under "This project" to each core prompt; `rubric.md` to the review rubric |
 | here, `.github/dependabot.yml` | opens a pull request when a new factory version is tagged |
@@ -2462,6 +2462,55 @@ pull request would fail at the start. So the pull request is a draft
 and should be merged only after the factory repository is public.
 
 **To stop it.** Unchanged: `FACTORY_ENABLED` to anything but `true`.
+
+## Stack packs: the factory runs Go and the web frontend through packs (factory v0.2.0, 2026-12-04)
+
+**What changed.** The factory's core no longer knows any language. Since
+`v0.2.0` a project names stack packs in `.factory/config`; this one has
+`stacks=go@backend-go node-web@frontend`. A pack is a folder in
+`eugenlinde/factory` (`stacks/go/`, `stacks/node-web/`) with its checks,
+the tool version it needs, and the coding rules its agents read.
+
+| Command the agents run | What it does | Where it comes from |
+|---|---|---|
+| `factory-check go:test` | `before.sh`, then gofmt (prints the diff and fails; it no longer rewrites), `go vet`, `go test ./...` in `backend-go/` | go pack, `before.sh` from here |
+| `factory-check go:build` | `go build` in `backend-go/` | go pack |
+| `factory-check node-web:lint`, `:test`, `:build` | `yarn lint`, `yarn test`, `yarn build` in `frontend/` | node-web pack |
+| `factory-check e2e` | the whole app plus the browser tests | here, `.factory/check.sh` |
+
+**`.factory/stacks/go/before.sh`** prepares the Go tests' database and
+exports `TEST_DATABASE_URL`. It is sourced, so it ends with `return`, not
+`exit`. Two cases:
+- On the agent's machine and on the laptop: `docker compose` starts
+  Postgres, recreates `tracker_test` and runs the `migrate` service on it
+  (the same as the old `factory-check backend`).
+- In CI (`stack-go.yml` sets `POSTGRES=true` and starts a Postgres
+  service with user and password `postgres`): it recreates `tracker_test`
+  with `psql`, builds the migrate image and runs it against that database.
+If it fails, the check prints `factory: before.sh failed` and its last
+lines instead of a confusing test failure.
+
+**CI.** Jobs `backend` and `frontend` in `ci.yml` call
+`stack-go.yml@v0.2.0` (`directory: backend-go`, `postgres: true`) and
+`stack-node-web.yml@v0.2.0` (`directory: frontend`), so CI runs the same
+checks the agents run. The check "changelog still matches what
+production applied" moved into its own job, `changelog`. Because the
+packs' jobs run inside a called workflow, GitHub names their checks
+`backend / check` and `frontend / check`; the branch protection's
+required checks have to name those (and `changelog`), not `backend` and
+`frontend`.
+
+**Agent's machine.** The factory's job sets up Go from `backend-go/go.mod`
+and Node from `node_version=22` (`factory/tools.sh`), so
+`.factory/setup.sh` no longer installs Go; it fetches the Go modules, the
+database image, the migrate image, the frontend's libraries and Chromium.
+
+**When it fails.** A check name the config does not list is refused
+(`factory: check not allowed`). A broken pack in a new factory version
+shows as a failing `backend / check` or `frontend / check` on the
+Dependabot pull request that bumps the tag; going back is changing the
+seven `@v0.2.0` back to `@v0.1.0` (and `.factory/` back to its old
+`check.sh`), from git history.
 
 ## Break-glass deploy: production from the laptop while GitHub is down (checked 2026-12-04, not tried)
 

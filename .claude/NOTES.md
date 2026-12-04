@@ -1207,3 +1207,11 @@ maps onto this project. Nothing decided yet. Proposals given:
   (check, setup, config, prompts) on Go; CI `backend` is the Go job.
   `factory-check backend` 8 s locally; e2e 5/5 through `dev.sh`.
   CLAUDE.md and the `.java` hook left for the developer.
+- 2026-12-04, factory v0.2.0 (stack packs) published: eugenlinde/factory#1
+  squash-merged, tag `v0.2.0`. Activity-tracker adoption on branch
+  `claude/factory-v0.2.0`: `stacks=go@backend-go node-web@frontend`,
+  `.factory/stacks/go/before.sh`, CI `backend`/`frontend` through
+  `stack-*.yml`, `changelog` job split out, callers `@v0.2.0`. Local:
+  `go:test` green with DB tests running (0 skipped, 14 passed in
+  `internal/api`), `go:build` and the three `node-web:*` green, old name
+  `backend` refused.

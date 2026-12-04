@@ -1,0 +1,18 @@
+log:
+  level: info
+runner:
+  file: /data/.runner
+  capacity: 1
+  timeout: 30m
+  labels:
+    - docker:docker://node:22-bookworm
+cache:
+  enabled: true
+container:
+  network: forgejo
+  options: --memory=1g --cpus=1
+  docker_host: automount
+  valid_volumes:
+    - /var/run/docker.sock
+    - /usr/bin/docker
+    - /usr/libexec/docker/cli-plugins

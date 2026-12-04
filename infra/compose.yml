@@ -58,6 +58,7 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:?}
       STAGING_ADDRESS: ${STAGING_ADDRESS:-http://staging.invalid}
       STAGING_UPSTREAM: ${STAGING_UPSTREAM:-tracker-staging-web-1:80}
+      FORGE_ADDRESS: ${FORGE_ADDRESS:-http://forge.invalid}
       APPLE_HEALTH_SHORTCUT_NAME: ${APPLE_HEALTH_SHORTCUT_NAME:-Tracker Health Sync}
     ports:
       - "80:80"

@@ -18,7 +18,7 @@ every pull request is checked there automatically and every merge to
 | Piece | What it is | Where it runs |
 |---|---|---|
 | Server | One Hetzner cloud server (CPX22: 2 vCPU, 4 GB, 80 GB), Ubuntu 26.04, Helsinki | Hetzner |
-| `web` | Caddy: gets and renews the HTTPS certificate by itself (Let's Encrypt), serves the built frontend, forwards `/api/*` and `/actuator/health` to the backend. The only container with public ports (80, 443) | container on the server |
+| `web` | Caddy: gets and renews the HTTPS certificate by itself (Let's Encrypt), serves the built frontend, forwards `/api/*` and `/actuator/health` to the backend; also the front door for staging and for Forgejo (`git.eugen.ee`, see `docs/forgejo.md`). The only container with public ports (80, 443) | container on the server |
 | `api` | The Go backend (`backend-go/`; Spring until 2026-12-04, removed from the repo the same day). Reachable only from `web`, inside Docker's network. Memory limit 256 MB; uses about 15–25 MB | container on the server |
 | `migrate` | One-shot container before every start of `api`: the Liquibase CLI applies new changesets from `db/changelog/`, then exits. `api` starts only if it exited 0 | container on the server, stopped after it ran |
 | `postgres` | Postgres 17. Reachable only from `api` | container on the server |
@@ -2511,6 +2511,20 @@ shows as a failing `backend / check` or `frontend / check` on the
 Dependabot pull request that bumps the tag; going back is changing the
 seven `@v0.2.1` back to `@v0.1.0` (and `.factory/` back to its old
 `check.sh`), from git history.
+
+## Forgejo: own git server and CI at git.eugen.ee (2026-12-04)
+
+A private Forgejo with its runner runs on the same server in
+`/opt/forgejo`, outside production's compose project. It mirrors
+`activity-tracker` and `audio-looper` from GitHub every 10 minutes and
+runs `.forgejo/workflows/ci.yml` (Go tests with Postgres, frontend lint,
+test, build). Production's Caddy forwards `git.eugen.ee` to it when
+`FORGE_ADDRESS` is set in `/opt/tracker/.env`. GitHub stays the source of
+truth; nothing deploys from Forgejo. CI jobs get the server's Docker
+socket, so they can touch every container (developer's call). Memory:
+Forgejo about 110 MB, runner about 25 MB, a CI run took available memory
+from 2560 to 2141 MB. Everything else — signing in, limits, how to stop
+it: `docs/forgejo.md`.
 
 ## Break-glass deploy: production from the laptop while GitHub is down (checked 2026-12-04, not tried)
 

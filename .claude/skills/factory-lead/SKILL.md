@@ -9,7 +9,7 @@ Drive work through the factory instead of writing it by hand. Design and limits:
 
 ## What the factory can build
 
-Only changes under `src/`, `frontend/src/`, `http/`, `docs/`. No new dependency, no workflow, `infra/`, `factory/`, `CLAUDE.md`, `.claude/`, root files, deleting or renaming files. Anything else: build it in an interactive pull request, same path (issue → PR → CI → merge).
+Only changes under `src/`, `frontend/src/`, `http/`, `docs/`. No new dependency, no workflow, `infra/`, `.factory/`, `CLAUDE.md`, `.claude/`, root files, deleting or renaming files. Anything else: build it in an interactive pull request, same path (issue → PR → CI → merge).
 
 ## The loop, with the commands
 
@@ -31,4 +31,4 @@ Only changes under `src/`, `frontend/src/`, `http/`, `docs/`. No new dependency,
 
 ## Numbers
 
-`factory/stats.sh eugenlinde/activity-tracker 7`
+`~/Projects/Personal/factory/factory/stats.sh eugenlinde/activity-tracker 7` (the core lives in `eugenlinde/factory`)

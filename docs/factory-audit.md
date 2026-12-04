@@ -238,6 +238,24 @@
 - **Why it matters:** One replay shows today's prompts work; the next change is unprotected unless the replay becomes part of making it.
 - **Fix idea:** Add the replay to the `factory-lead` skill's steps for a prompt change and record each result in `docs/agent-lessons.md`.
 
+### F-25 – Gate every agent run on the author's role, in code, before the factory goes public
+- **Dimension:** D6
+- **Impact:** high
+- **Effort:** S
+- **Status:** done (2026-12-04)
+- **Resolution:** `factory/trust.sh` and `factory/test/config.sh` in `eugenlinde/factory`, called first by its spec and implement workflows; review not gated (see `docs/ARCHITECTURE.md`, "The factory in its own repository"). Not yet seen in a real run.
+- **Why it matters:** The agents read issue and comment text. Today each workflow and script compares the author's login with the repository owner, in several places; there is no one tested rule, and a reusable factory used by other repositories (some public) needs one that holds whatever the project's settings are.
+- **Fix idea:** One script that allows a run only when the event's `author_association` is `OWNER` or `COLLABORATOR` (manual starts need write access and pass), called first by the spec, implement and review workflows; a test for each association.
+
+### F-26 – Pull the factory's GitHub calls behind one adapter and the project's specifics into one config
+- **Dimension:** D8
+- **Impact:** medium
+- **Effort:** L
+- **Status:** done (2026-12-04)
+- **Resolution:** `eugenlinde/factory` v0.1.0 (`factory/forge.sh`, `factory/config.sh`), `.factory/` and six caller workflows here, `.github/dependabot.yml`. Callable only once the factory repository is public.
+- **Why it matters:** About 90 `gh` calls are spread over 15 scripts and 7 workflows, and the build commands, writable paths and code rules are written into the core prompts and scripts. An improvement to the factory cannot reach another project, and moving off GitHub means touching every script.
+- **Fix idea:** `factory/forge.sh` with one function per forge operation; `.factory/config` plus `.factory/` prompt add-ons and `check.sh` per project; the core in its own repository, consumed as versioned reusable workflows.
+
 ## Next steps
 
 1. F-24 – The only medium-impact gap left; a habit, not a build.
@@ -258,3 +276,5 @@
 | 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-15–F-20 fixed (F-16 built by the factory); D3 2→3, D4 2→3; new gaps F-21–F-24, all about habits or one-line follow-ups |
 | 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-23 fixed (screenshots linked on the pull request); D6 stays 2 |
 | 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | Evidence added, no score change: browser-test rule in prompts and rubric (PR 191), all three golden tasks pass after it; screenshots link seen on PR 195 |
+| 2026-12-03 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | Re-run before extracting the factory into its own repository: no score change; new gaps F-25 (author-role gate in code) and F-26 (forge adapter, per-project config) |
+| 2026-12-04 | L5 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | F-25, F-26 done on a draft pull request (factory core in `eugenlinde/factory`); no score change, nothing run for real yet |

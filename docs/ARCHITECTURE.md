@@ -89,8 +89,9 @@ more is there.)
      the Spring jar and runs the parity oracle: Spring and Go side by
      side, 210 requests, same answers. About 2 minutes.
    - **`infra`** runs `shellcheck` (a linter for shell scripts) over the
-     server and factory scripts and then their tests (`infra/test/run.sh`,
-     `factory/test/*.sh`). Takes under a minute. A required check since
+     server scripts and the project's factory scripts in `.factory/`, and
+     then the server scripts' tests (`infra/test/run.sh`). The factory's
+     own tests run in its own repository since 2026-12-04. Takes under a minute. A required check since
      2026-12-03 (audit gap F-08).
    - **`e2e`** (since 2026-12-03, audit gap F-05) starts the whole app on
      the runner — database in Docker, migrated by the migrate image, the
@@ -1796,7 +1797,7 @@ of the line."
 
 **Why 2.** Staging has one slot and the developer tests one pull
 request at a time; more open at once gains nothing and makes conflicts
-more likely. The number lives in `factory/limits.sh`.
+more likely. The number lives in `.factory/config`, key `open_limit` (since 2026-12-04; before, `factory/limits.sh`).
 
 **Why a rebuild and not an agent that edits the conflict.** The spec
 is the source of truth and the branch is disposable (the developer's
@@ -2261,7 +2262,8 @@ its code use `workflow_run` after CI, like "Staging", "Review" and
 request, looks at the pull request's list of files and adds the label when it touches the database changelog
 (`src/main/resources/db/changelog/`), the authentication package or
 `SecurityConfig`, `build.gradle` or the frontend's package files (a new
-dependency), a workflow, `infra/` or `factory/`. It removes the label
+dependency), anything under `.github/` (workflows, Dependabot), `.factory/`, `infra/` or `factory/`.
+Since 2026-12-04 the list is the key `protected_paths` in `.factory/config`. It removes the label
 when a later push no longer touches them. It only reads the file list
 through GitHub's API and never checks out the pull request's code, so a
 pull request cannot change what it does. The label blocks nothing: it
@@ -2369,6 +2371,147 @@ transaction, so a failed one leaves the database as it was.
 **Staging.** After the merge, staging copies production's compose files,
 so every pull request runs on Go there with the `migrate` step, the same
 as production.
+
+## The factory in its own repository (2026-12-04, draft pull request; audit gaps F-25, F-26)
+
+**What changed.** The factory's core — the scripts, the generic prompts,
+the review rubric, the tests and the workflows — moved out of this
+repository into `eugenlinde/factory` (local clone
+`~/Projects/Personal/factory`; created private, to be made public by the
+developer). This repository keeps only what is particular to it. Older
+sections of this file still name paths like `factory/spec/collect.sh`;
+those files now live in the factory repository under the same paths.
+
+| Where | What |
+|---|---|
+| `eugenlinde/factory`, `factory/` | the scripts and generic prompts, with their tests |
+| `eugenlinde/factory`, `.github/workflows/` | the workflows, callable from other repositories (`on: workflow_call`): `spec`, `implement`, `agent` (was `factory-agent`), `review`, `queue`, `protected`, `stats` |
+| here, `.github/workflows/spec.yml` and five more | thin callers: the triggers, the concurrency groups and the permissions, then `uses: eugenlinde/factory/.github/workflows/<name>.yml@v0.1.0` |
+| here, `.factory/config` | open limit, places the agents may write, the checks they may run, the rule book the reviewer reads, protected paths, Java and Node versions, the folder of screenshots |
+| here, `.factory/check.sh` | the `factory-check backend|frontend|e2e` commands (was `factory/check.sh`) |
+| here, `.factory/setup.sh` | installs the frontend's libraries and Chromium on the agent's machine |
+| here, `.factory/prompts/` | what the agents must know about this project (checks, places, code rules, browser tests), appended under "This project" to each core prompt; `rubric.md` to the review rubric |
+| here, `.github/dependabot.yml` | opens a pull request when a new factory version is tagged |
+
+**How a run gets its code.** A caller here starts the factory's workflow
+at a tag, for example `v0.1.0`. That workflow checks out the factory's
+scripts at the same tag (into `core/`) and this repository's `main` (into
+`project/`, for `.factory/`). Nothing is taken from a pull request, as
+before. The agent's own run still deletes both folders before it starts,
+so the agent sees only the branch it works on.
+
+**How an improvement arrives.** A fix to the factory is a pull request to
+`eugenlinde/factory`, with a test. After it is merged, `./release.sh
+v0.2.0` there rewrites the tag the workflows pin, commits and tags; `git
+push origin main v0.2.0` publishes it. Dependabot here then opens a pull
+request changing `@v0.1.0` to `@v0.2.0` in the six callers. It touches
+`.github/`, so it gets `protected-area` and waits for whoever may merge
+protected areas.
+
+**Who may start an agent (new, in code).** `factory/trust.sh` runs first
+in the spec and implementation workflows. It lets the run go on only when
+GitHub says the issue's or comment's author is `OWNER` or `COLLABORATOR`
+of the repository (`author_association`); a manual start passes because
+it needs write access. Anyone else's run stops red, before any text
+reaches an agent. The older checks stay: the scripts still accept only the
+owner's issues, comments and `approved` label. The review is not gated
+this way: factory pull requests are opened by `github-actions[bot]`,
+whose association is `CONTRIBUTOR`; the review already refuses pull
+requests from forks and from authors other than the owner and
+`FACTORY_AUTHORS`, and a branch in this repository needs write access.
+
+**Every GitHub call in one file.** `factory/forge.sh` holds one function
+per operation (`forge_issue_label`, `forge_pr_comment`, `forge_compare`,
+…). The scripts and workflows call only these. Each function makes
+exactly the `gh` call the script made before, which is how the existing
+tests — they record every `gh` call — show that nothing changed. Moving
+to Forgejo means a second version of that file returning the same JSON
+shapes; the workflow syntax is the other part of that work.
+
+**Small changes in behaviour, on purpose.**
+- `protected-area` now also covers `.github/` as a whole (Dependabot's
+  file) and `.factory/`.
+- The labels `prod-error` and `prod-down` are this project's, not the
+  factory's: `labels.sh` in the factory no longer creates them. They
+  already exist here.
+- An issue written by someone who is neither owner nor collaborator and
+  labelled `approved` by the owner used to get a comment ("builds only
+  issues written by the repository owner"); now the run stops red before
+  that comment.
+
+**What was verified (2026-12-04, night).** All factory tests (594) and
+`shellcheck` pass locally and in the factory repository's own CI; the
+six callers and seven factory workflows parse as YAML. Not verified: any
+real run of the new workflows. They cannot run before the factory
+repository is public — see below.
+
+**Why it cannot run yet.** This repository is public. GitHub lets a
+public repository call workflows only from public repositories; a
+private repository's workflows can be called only by private repositories
+of the same owner (the factory repository's Actions access is set to
+that). Until `eugenlinde/factory` is public, every factory run from this
+pull request would fail at the start. So the pull request is a draft
+and should be merged only after the factory repository is public.
+
+**To stop it.** Unchanged: `FACTORY_ENABLED` to anything but `true`.
+
+## Break-glass deploy: production from the laptop while GitHub is down (checked 2026-12-04, not tried)
+
+**Today a deploy needs GitHub twice.** CI builds the two images and
+pushes them to GitHub's registry (GHCR); the `deploy` job copies the
+compose files and scripts to the server over SSH and runs
+`/opt/tracker/deploy.sh TAG`, which pulls the images from GHCR. If GitHub
+is down, the site keeps running — nothing on the server depends on
+GitHub while it runs — but nothing new can be deployed that way.
+
+**What already works from the laptop.**
+- The developer's own SSH key logs in to the server as `deploy` (see
+  "Where secrets live today").
+- The laptop builds the same three images as the `images` job: the Go
+  api from `backend-go/`, the `migrate` image from
+  `backend-go/migrate.Dockerfile`, and `web` from `infra/web.Dockerfile`
+  after `yarn build` in `frontend/`, each with `docker buildx build
+  --platform linux/amd64`. The base images come from Docker Hub, not
+  GitHub. The laptop is an arm64 Mac; buildx here lists
+  `linux/amd64`, so the images can be built for the server.
+- Images move without a registry: `docker save IMAGE | gzip | ssh
+  deploy@SERVER 'gunzip | docker load'`.
+
+**What is missing, exactly.**
+1. **`deploy.sh` always pulls.** `docker compose pull` fails for an image
+   that exists only on the server, and the script then stops with
+   "nothing was changed". Fix: an option such as `SKIP_PULL=1` that skips
+   the pull when all three images are already present locally (a few lines and
+   a test in `infra/test/run.sh`; `infra/` is a protected area, so not
+   done tonight).
+2. **The server's address must be known without GitHub.** It is stored
+   only as the secret `DEPLOY_HOST`, which nobody can read back, and the
+   laptop's SSH configuration has no entry for it. Put the address in the
+   password manager next to the restic password.
+3. **The deploy steps are not one script.** The `deploy` job's copy of
+   `infra/compose.yml` and the scripts into `/opt/tracker` would have to
+   be repeated by hand (`tar … | ssh … 'tar -C /opt/tracker -xf -'`).
+   A `infra/break-glass.sh` could hold steps 1–3 below.
+4. **Not rehearsed.** Never run; the server's CPU type (expected
+   `x86_64` for a Hetzner CPX server) was not checked tonight.
+
+**The procedure once 1 and 2 are done** (on the laptop, from a clean
+`main` checkout):
+1. The checks CI would have run: `go test ./...` in `backend-go/`, and
+   `cd frontend && yarn lint && yarn test && yarn build`.
+2. `TAG=glass-$(git rev-parse --short HEAD)`; build with `docker buildx
+   build --platform linux/amd64 --load` the three images the `images`
+   job builds, with the same names: `activity-tracker-api:$TAG`
+   (`backend-go`), `activity-tracker-api:migrate-$TAG`
+   (`-f backend-go/migrate.Dockerfile .`) and `activity-tracker-web:$TAG`
+   (`-f infra/web.Dockerfile .`), all under `ghcr.io/eugenlinde/`.
+3. `docker save` the three images and `docker load` them on the server as
+   above; copy the compose files and scripts as the `deploy` job does.
+4. `ssh deploy@SERVER "SKIP_PULL=1 /opt/tracker/deploy.sh $TAG"` — the
+   usual pre-deploy database dump, health check and rollback run as
+   always.
+5. When GitHub is back, merge the same commit through a pull request, so
+   `main` and production agree again.
 
 ## Target (not built yet)
 

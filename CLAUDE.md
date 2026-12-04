@@ -46,7 +46,7 @@ factory that works but is a black box to its owner is a failure.
   `.claude/DECISIONS.md`, 2026-12-03.
   The delegation holds only in a session where the developer has said
   so. In any other session a pull request labelled `protected-area`
-  (schema, authentication, dependencies, workflows, `infra/`, `factory/`)
+  (schema, authentication, dependencies, workflows, `infra/`, `.factory/`)
   waits for the developer's own "ok"; the rest may be merged when every
   required check is green and the review passed.
 - **Bare minimum only.** No nice-to-have tools, features, or spend. Budget
@@ -123,10 +123,12 @@ Dropped: Google Sheets.
   Docker): `./gradlew build` · fix formatting: `./gradlew spotlessApply`
 - Frontend (in `frontend/`): `yarn install --frozen-lockfile`,
   `yarn lint`, `yarn test`, `yarn build`
-- Factory and server scripts: `shellcheck factory/*.sh`,
-  `bash factory/test/run.sh` (and `review.sh`, `implement.sh`, `spec.sh`,
-  `queue.sh`), `bash infra/test/run.sh`
-- Factory numbers: `factory/stats.sh eugenlinde/activity-tracker 7`
+- Server scripts: `shellcheck infra/*.sh .factory/*.sh`, `bash infra/test/run.sh`
+- The factory's core lives in its own repository `eugenlinde/factory`
+  (local clone `~/Projects/Personal/factory`), pinned by tag in
+  `.github/workflows/`; this project's part is `.factory/` (config, checks,
+  prompt add-ons). Factory tests run there: `bash factory/test/run.sh` etc.
+- Factory numbers: `~/Projects/Personal/factory/factory/stats.sh eugenlinde/activity-tracker 7`
 
 ## Lessons
 

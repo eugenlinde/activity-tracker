@@ -2084,3 +2084,41 @@ developer says when to merge.
     step needed.
   - Rehearsed on the laptop with the real `deploy.sh`; staging rehearsal
     commands for the lead session are in the pull request.
+
+## 2026-12-04 — The factory's core in its own repository
+
+- **Developer's decisions (said to the project-lead session the evening
+  before):** extract the factory into `eugenlinde/factory` so other hobby
+  projects can use it and receive fixes by a version bump; the factory
+  repository becomes public (portfolio), created private and made public
+  by the developer after a review; product repositories keep their own
+  visibility; agents run only for `OWNER` or `COLLABORATOR`, as a rule in
+  code with a test, because issue text is untrusted.
+- **Builder's calls:**
+  - Fresh history in the new repository, no `subtree split` (as asked).
+  - Project specifics in `.factory/config` as plain `key=value` lines,
+    read with `sed`, not YAML: no `yq` on the laptop, and a file that is
+    never sourced cannot run code. Prompt add-ons are plain Markdown
+    appended under "This project".
+  - The core keeps assuming the default branch is `main` and the CI
+    workflow is called `CI`; both are written in the README instead of
+    becoming settings nobody needs yet.
+  - Every forge call in `factory/forge.sh`, each function making exactly
+    the old `gh` call, so the existing tests prove the refactor changed
+    nothing. Read functions return GitHub's JSON; a Forgejo adapter must
+    return the same shapes.
+  - The reusable workflows pin the core by tag in two kinds of places
+    (`ref: vX` of the core checkout, `@vX` of the nested agent workflow);
+    `release.sh` rewrites both and `pins.sh` (in the factory's CI) fails
+    if they disagree. Rejected: passing the version as an input, which
+    Dependabot would not bump.
+  - The author-role gate covers the spec and implementation agents, not
+    the review: factory pull requests are opened by `github-actions[bot]`
+    (`CONTRIBUTOR`), and the review already accepts only same-repository
+    pull requests from the owner or `FACTORY_AUTHORS`.
+  - The old owner-login checks stay. They are stricter than the new gate;
+    the gate is the floor that holds for any project using the factory.
+  - `protected-area` now covers all of `.github/` and `.factory/`.
+- **Consequence the developer must know:** this repository is public, and
+  a public repository cannot call workflows of a private one. The draft
+  pull request must not be merged before `eugenlinde/factory` is public.

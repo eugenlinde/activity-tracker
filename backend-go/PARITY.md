@@ -140,9 +140,9 @@ reading the two codebases side by side turned up.
    The frontend sends neither.
 3. **`WWW-Authenticate` header wording** on 401/403 differs slightly; the
    status codes and the empty bodies are the same.
-4. **List order**: activities use the same unordered SQL as Spring, so
-   the order is the database's; the share lists are ordered by id in Go
-   and unordered in Spring.
+4. **List order**: the activity list is ordered in Go (newest start
+   time first, then newest id first) while Spring's was unordered; the
+   share lists are ordered by id in Go and unordered in Spring.
 5. **500 error reports**: the issue title and fingerprint come from Go
    type and function names, so an issue opened by Spring for the same bug
    will not be recognised as a duplicate after the switch.

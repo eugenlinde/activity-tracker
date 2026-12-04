@@ -143,7 +143,7 @@ func (s *Server) listActivities(w http.ResponseWriter, r *http.Request) error {
 	if !allowed {
 		return web.AccessDenied()
 	}
-	rows, err := s.DB.Query(r.Context(), `select `+activityColumns+` from activities where user_id = $1`, ownerID)
+	rows, err := s.DB.Query(r.Context(), `select `+activityColumns+` from activities where user_id = $1 order by started_at desc, id desc`, ownerID)
 	if err != nil {
 		return err
 	}

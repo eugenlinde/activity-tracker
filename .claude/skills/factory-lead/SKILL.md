@@ -19,7 +19,7 @@ Only changes under `src/`, `frontend/src/`, `http/`, `docs/`. No new dependency,
    - `spec-ready`: read "Assumed", "Risk", `## Tests`, `## Done when`. Wrong → comment what to change. Right → `gh issue edit N --add-label approved`.
    - At most 2 factory pull requests are open; more wait as `queued`.
 3. **Pull request** `factory/issue-N` appears within minutes. Labels tell the state: `review-round-1..3`, `review-passed`, `needs-fix`, `needs-human`, `protected-area`.
-4. **Before merging** read the diff (`gh pr diff N`), the review comment and the "Round" line. Required checks: `backend`, `frontend`, `infra`. A `protected-area` label means: read that part twice.
+4. **Before merging** read the diff (`gh pr diff N`), the review comment and the "Round" line. This holds for every pull request, also the ones you wrote by hand: the review agent comments on those too (report only), so fetch it with `gh pr view N --json comments` and settle every critical or major finding before merging. Required checks: `backend / check`, `frontend / check`, `changelog`, `infra`, `e2e`. A `protected-area` label means: read that part twice.
 5. **Merge**: `gh pr merge N --merge --delete-branch`. `main` requires the branch to be up to date: `gh pr update-branch N`, wait for CI, then merge. One at a time.
 6. **Deploy**: the CI run on `main` ends with job `deploy`; its log ends with `Deployed <sha>, health check UP`. `gh run list --workflow ci.yml --branch main --limit 1`.
 

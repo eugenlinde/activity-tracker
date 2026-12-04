@@ -1215,3 +1215,11 @@ maps onto this project. Nothing decided yet. Proposals given:
   `go:test` green with DB tests running (0 skipped, 14 passed in
   `internal/api`), `go:build` and the three `node-web:*` green, old name
   `backend` refused.
+- 2026-12-04, proof run issue 209: the spec agent stopped with "no Claude
+  token". `spec.yml` in the factory never declared the secret under
+  `workflow_call` (review and implement did); first spec run since the
+  factory moved out. Fixed in factory v0.2.1 (eugenlinde/factory#2, with
+  `factory/test/secrets.sh`); the spec caller here passes the token.
+  Also `make check` still called the removed `check.sh backend`; the
+  review agent on #208 reported it and I merged without reading the
+  review. Fixed with the same pull request.

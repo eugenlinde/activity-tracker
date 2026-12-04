@@ -23,6 +23,8 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: eugenlinde/factory/.github/workflows/spec.yml@v0.2.0
+    uses: eugenlinde/factory/.github/workflows/spec.yml@v0.2.1
     with:
       issue: ${{ inputs.issue }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

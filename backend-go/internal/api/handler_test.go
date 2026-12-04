@@ -11,6 +11,7 @@ import (
 	"net/textproto"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -194,6 +195,71 @@ func TestActivitiesAndShares(t *testing.T) {
 
 	h.expect(call{method: "DELETE", path: path, token: ann}, 204)
 	h.expect(call{method: "GET", path: path, token: ann}, 404)
+}
+
+func TestActivitiesListNewestFirst(t *testing.T) {
+	h := newHarness(t)
+	annID := addUser(t, h.s, "ann@example.test", "USER")
+	ann := h.token(annID, "USER")
+	bobID := addUser(t, h.s, "bob@example.test", "USER")
+	bob := h.token(bobID, "USER")
+	owner := "/api/activities?ownerId=" + strconv.FormatInt(annID, 10)
+
+	create := func(token, startedAt, notes string) int64 {
+		body := []byte(`{"activityType":"RUNNING","startedAt":"` + startedAt + `","duration":"PT30M","notes":"` + notes + `"}`)
+		got := decode[map[string]any](t, h.expect(call{method: "POST", path: "/api/activities", token: token, body: body}, 201))
+		return int64(got["id"].(float64))
+	}
+	middleFirst := create(ann, "2026-12-01T06:00:00Z", "middle-first")
+	newest := create(ann, "2026-12-03T06:00:00Z", "newest")
+	oldest := create(ann, "2026-11-20T06:00:00Z", "oldest")
+	middleSecond := create(ann, "2026-12-01T06:00:00Z", "middle-second")
+	wantIDs := []int64{newest, middleSecond, middleFirst, oldest}
+	wantNotes := []string{"newest", "middle-second", "middle-first", "oldest"}
+
+	read := func(path, token string) ([]int64, []string) {
+		list := decode[[]map[string]any](t, h.expect(call{method: "GET", path: path, token: token}, 200))
+		ids := []int64{}
+		notes := []string{}
+		for _, a := range list {
+			ids = append(ids, int64(a["id"].(float64)))
+			notes = append(notes, a["notes"].(string))
+		}
+		return ids, notes
+	}
+
+	ids, notes := read("/api/activities", ann)
+	if !reflect.DeepEqual(ids, wantIDs) || !reflect.DeepEqual(notes, wantNotes) {
+		t.Fatalf("own list ids %v notes %v", ids, notes)
+	}
+	again, _ := read("/api/activities", ann)
+	if !reflect.DeepEqual(again, ids) {
+		t.Errorf("second read %v, first %v", again, ids)
+	}
+
+	h.expect(call{method: "POST", path: "/api/shares", token: ann,
+		body: []byte(`{"email":"viewer@example.test","name":"Vi"}`)}, 201)
+	var viewerID int64
+	if err := h.s.DB.QueryRow(context.Background(), `select id from users where email = 'viewer@example.test'`).Scan(&viewerID); err != nil {
+		t.Fatal(err)
+	}
+	viewer := h.token(viewerID, "VIEWER")
+
+	bobActivity := create(bob, "2026-12-03T09:00:00Z", "bobs")
+
+	shared, _ := read(owner, viewer)
+	if !reflect.DeepEqual(shared, wantIDs) {
+		t.Errorf("shared list %v, want %v", shared, wantIDs)
+	}
+	own, _ := read("/api/activities", ann)
+	if !reflect.DeepEqual(own, wantIDs) {
+		t.Errorf("ann sees %v after bob's create", own)
+	}
+	bobs, _ := read("/api/activities", bob)
+	if !reflect.DeepEqual(bobs, []int64{bobActivity}) {
+		t.Errorf("bob sees %v", bobs)
+	}
+	h.expect(call{method: "GET", path: owner, token: bob}, 403)
 }
 
 func multipartImage(t *testing.T, data []byte) ([]byte, string) {

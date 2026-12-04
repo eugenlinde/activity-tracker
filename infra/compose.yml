@@ -16,13 +16,24 @@ services:
       retries: 5
     restart: unless-stopped
 
+  migrate:
+    image: ghcr.io/eugenlinde/activity-tracker-api:migrate-${IMAGE_TAG:?}
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/tracker
+      LIQUIBASE_COMMAND_USERNAME: tracker
+      LIQUIBASE_COMMAND_PASSWORD: ${POSTGRES_PASSWORD:?}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 384m
+    restart: "no"
+
   api:
     image: ghcr.io/eugenlinde/activity-tracker-api:${IMAGE_TAG:?}
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tracker
       SPRING_DATASOURCE_USERNAME: tracker
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?}
-      SPRING_JPA_SHOW_SQL: "false"
       STORAGE_ROOT_PATH: /data/media
       JWT_SECRET: ${JWT_SECRET:?}
       SIGNUP_ALLOWED_EMAILS: ${SIGNUP_ALLOWED_EMAILS:-}
@@ -36,6 +47,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 256m
     restart: unless-stopped
 
   web:

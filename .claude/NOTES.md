@@ -1140,3 +1140,23 @@ maps onto this project. Nothing decided yet. Proposals given:
   tests (only where `dev.sh` starts the app), first signed-in test
   `frontend/e2e/owner.spec.ts`; prompts and rubric widened from the
   demo pages to the whole app.
+- Night 2026-12-03/04, unattended session "Go backend" (branch
+  `claude/go-backend-660f52`): Go rewrite of the backend in
+  `backend-go/`. All 43 routes ported, including Garmin, Apple Health,
+  the CSV import with the OpenRouter mapping, demo data (a port of
+  `java.util.Random`, so the demo is byte-identical) and the error
+  reporter. Parity oracle: 210/210 requests identical to Spring.
+  Playwright 5/5 against Go. RSS 23 MB peak vs Spring 834 MB. Not done:
+  schema migrations without Spring, CI for `backend-go/`, deploy.
+  Draft pull request only; nothing merged, nothing deployed. Go 1.27
+  installed with Homebrew on the developer's machine for this.
+- 2026-12-04, session "Go backend", second part (asked by the
+  project-lead session): migrate image (`backend-go/migrate.Dockerfile`),
+  staging overlay `infra/compose.go.yml`, `.github/workflows/go.yml`
+  (gofmt, vet, tests with a migrated database, parity oracle, images),
+  handler tests answering the factory review of `e1d40df`. Proved
+  locally: empty database → migrate → parity 210/210 and Playwright 5/5;
+  compose wiring migrate → api UP. Prod path files unchanged (empty
+  diff). Staging deploy of Go: blocked — this session was not allowed
+  to log in to the server; the manual step is in ARCHITECTURE ("Go
+  backend").

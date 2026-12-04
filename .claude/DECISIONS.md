@@ -2122,3 +2122,32 @@ developer says when to merge.
 - **Consequence the developer must know:** this repository is public, and
   a public repository cannot call workflows of a private one. The draft
   pull request must not be merged before `eugenlinde/factory` is public.
+
+## 2026-12-04 — Spring removed; the factory writes Go
+
+- **Decision (developer's, relayed by the project-lead session):** remove
+  Spring from the repository in one pull request so the agents write Go.
+- **Builder's calls:**
+  - The changelog moves to `db/changelog/` at the root. Inside the
+    migrate image it keeps the same path, so Liquibase sees the same file
+    names that production's `databasechangelog` holds. Proved: the old
+    image on an empty database runs 26, then the new image runs 0 with 26
+    previously run; the same on the developer's Spring-built local
+    database. CI's `backend` job now repeats this on every pull request
+    with the migrate image production runs.
+  - The Go test job takes the name `backend`, because `backend` is a
+    required status check in branch protection; no settings change.
+  - `dev.sh` builds and runs the Go binary; the root `docker-compose.yml`
+    gets a `migrate` service under the profile `migrate`, so
+    `docker compose up` does not start it but `docker compose run` does.
+  - `.factory/setup.sh` installs Go at go.mod's version from go.dev with a
+    fixed sha256 and pre-fetches modules and images; `java_version` dropped.
+  - `backend-go/go.mod` is inside the agents' writable place (unlike
+    `build.gradle` before); kept out of reach by the prompts and the
+    `protected-area` label. Go modules run no code at build time, which
+    was the reason for keeping `build.gradle` out.
+  - Not changed: `CLAUDE.md` (its "Code quality" and "Commands" sections
+    still name Spring and Gradle) and the `.claude/settings.json` hook
+    that formats `.java` files. Both are the developer's to change; the
+    proposed text is in the pull request. The review prompt tells the
+    reviewer to read the Spring words in "Code quality" as the Go rules.

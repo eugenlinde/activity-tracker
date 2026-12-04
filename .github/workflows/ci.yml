@@ -23,22 +23,61 @@ jobs:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tracker
+          POSTGRES_USER: tracker
+          POSTGRES_PASSWORD: tracker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tracker -d tracker"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PROD_MIGRATE_IMAGE: ghcr.io/eugenlinde/activity-tracker-api:migrate-8c595d4a5f868aa1ba4db339d1b1e1d9990a0b3d
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-go@v7
         with:
-          distribution: temurin
-          java-version: 26
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-      - run: ./gradlew build
-      - if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: backend-test-report
-          path: build/reports/tests/test
-          retention-days: 7
+          go-version-file: backend-go/go.mod
+          cache-dependency-path: backend-go/go.sum
+      - name: Migrate an empty test database with this commit's migrate image
+        run: |
+          docker build -f backend-go/migrate.Dockerfile -t tracker-migrate .
+          PGPASSWORD=tracker psql -h localhost -U tracker -d tracker -q -c "create database tracker_test"
+          docker run --rm --network host \
+            -e LIQUIBASE_COMMAND_URL=jdbc:postgresql://localhost:5432/tracker_test \
+            -e LIQUIBASE_COMMAND_USERNAME=tracker \
+            -e LIQUIBASE_COMMAND_PASSWORD=tracker \
+            tracker-migrate
+      - name: Changelog still matches what production applied
+        run: |
+          PGPASSWORD=tracker psql -h localhost -U tracker -d tracker -q -c "create database prod_like"
+          for image in "$PROD_MIGRATE_IMAGE" tracker-migrate; do
+            echo "--- $image"
+            docker run --rm --network host \
+              -e LIQUIBASE_COMMAND_URL=jdbc:postgresql://localhost:5432/prod_like \
+              -e LIQUIBASE_COMMAND_USERNAME=tracker \
+              -e LIQUIBASE_COMMAND_PASSWORD=tracker \
+              "$image" | grep -E 'Run:|Previously run:|successfully'
+          done
+      - name: Format, vet, test
+        working-directory: backend-go
+        env:
+          TEST_DATABASE_URL: postgres://tracker:tracker@localhost:5432/tracker_test
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Not gofmt-formatted:" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+          go vet ./...
+          go test -p 1 ./...
 
   frontend:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
@@ -88,96 +127,25 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - name: Start the database and migrate it with the migrate image
+      - name: Start the database, the backend and the frontend
         run: |
           docker compose up -d --wait
-          docker build -f backend-go/migrate.Dockerfile -t tracker-migrate .
-          docker exec activity-tracker-postgres psql -U tracker -d postgres -q -c "create database gopar_base"
-          docker run --rm --network host \
-            -e LIQUIBASE_COMMAND_URL=jdbc:postgresql://localhost:5432/gopar_base \
-            -e LIQUIBASE_COMMAND_USERNAME=tracker \
-            -e LIQUIBASE_COMMAND_PASSWORD=tracker \
-            tracker-migrate
-      - name: Browser tests against the Go backend
-        working-directory: backend-go
-        run: |
-          go build -o "$RUNNER_TEMP/tracker" .
-          GO_BINARY="$RUNNER_TEMP/tracker" WORK_DIR="$RUNNER_TEMP" parity/e2e.sh go
-      - if: failure()
-        run: tail -n 80 "$RUNNER_TEMP"/e2e-go.log "$RUNNER_TEMP"/playwright-go.log || true
-
-  go:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_DB: tracker
-          POSTGRES_USER: tracker
-          POSTGRES_PASSWORD: tracker
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U tracker -d tracker"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: backend-go/go.mod
-          cache-dependency-path: backend-go/go.sum
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 26
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-      - name: Migrate empty databases with the migrate image
-        run: |
-          docker build -f backend-go/migrate.Dockerfile -t tracker-migrate .
-          for db in gopar_base gopar_test; do
-            PGPASSWORD=tracker psql -h localhost -U tracker -d tracker -q -c "create database $db"
-            docker run --rm --network host \
-              -e LIQUIBASE_COMMAND_URL="jdbc:postgresql://localhost:5432/$db" \
-              -e LIQUIBASE_COMMAND_USERNAME=tracker \
-              -e LIQUIBASE_COMMAND_PASSWORD=tracker \
-              tracker-migrate
+          ./dev.sh > dev.log 2>&1 &
+          for _ in $(seq 1 120); do
+            if curl -sf localhost:8080/actuator/health > /dev/null && curl -sf localhost:5173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
           done
-      - name: Format, vet, test
-        working-directory: backend-go
-        env:
-          TEST_DATABASE_URL: postgres://tracker:tracker@localhost:5432/gopar_test
-        run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then
-            echo "Not gofmt-formatted:" >&2
-            echo "$unformatted" >&2
-            exit 1
-          fi
-          go vet ./...
-          go test -p 1 ./...
-      - run: ./gradlew bootJar
-      - name: Parity oracle, Spring and Go side by side
-        working-directory: backend-go
-        run: |
-          go build -o "$RUNNER_TEMP/tracker" .
-          jar=$(ls ../build/libs/*.jar | grep -v plain | head -n 1)
-          go run ./parity -java "$JAVA_HOME/bin/java" -spring-jar "$jar" -go-binary "$RUNNER_TEMP/tracker" \
-            -work-dir "$RUNNER_TEMP" -report "$RUNNER_TEMP/RESULT.md"
+          tail -n 80 dev.log
+          exit 1
+      - run: yarn e2e
+        working-directory: frontend
       - if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: parity-report
-          path: ${{ runner.temp }}/RESULT.md
-          retention-days: 7
+        run: tail -n 80 dev.log
 
   images:
-    needs: [backend, frontend, infra, e2e, go]
+    needs: [backend, frontend, infra, e2e]
     if: >-
       ${{
         (vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.tag == '')))

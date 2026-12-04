@@ -1,5 +1,11 @@
 # Go backend — parity with the Spring backend
 
+**History.** This file records how the Go backend was shown to answer
+like the Spring backend before it replaced it (December 2026). Spring and
+the parity oracle (`backend-go/parity/`) were removed on 2026-12-04; the
+commands below that need them work only on older commits (up to
+`8c595d4`).
+
 The Go app in `backend-go/` is meant to replace the Spring app in `src/`
 without changing the database or the HTTP API: same Postgres schema
 (Liquibase still creates it), same paths, status codes and JSON bodies,

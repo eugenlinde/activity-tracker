@@ -16,5 +16,18 @@ services:
       timeout: 5s
       retries: 5
 
+  migrate:
+    build:
+      context: .
+      dockerfile: backend-go/migrate.Dockerfile
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/${MIGRATE_DATABASE:-tracker}
+      LIQUIBASE_COMMAND_USERNAME: tracker
+      LIQUIBASE_COMMAND_PASSWORD: tracker
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: [migrate]
+
 volumes:
   postgres_data:
